@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>奶蛙中学 · 多角度</title>
+<meta name="description" content="奶蛙中学的八个切面：沿革、校训、课程、风物、招生、学籍、校史馆、软件下载。">
+<meta name="color-scheme" content="dark">
+<style nonce="{{NONCE}}">
+  :root{
+    --black:#050506; --paper:#f5f5f7; --ink:#8a8a8f; --ink-soft:#63636a;
+    --hair:rgba(255,255,255,.085); --hair-strong:rgba(255,255,255,.16);
+    --hover-fill:rgba(255,255,255,.03);
+    --ok:#7ad0a0;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--black);color:var(--paper);font-family:var(--sans)}
+  body{overflow-x:hidden;min-height:100%}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(70% 50% at 50% -10%,rgba(255,255,255,.075),transparent 72%),
+      radial-gradient(40% 30% at 12% 8%,rgba(255,255,255,.035),transparent 70%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:clamp(24px,5vw,64px) clamp(18px,4vw,28px) 80px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,5vw,52px)}
+  .back{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;border:1px solid var(--hair-strong);
+    color:var(--paper);text-decoration:none;font-size:12.5px;transition:background-color .25s var(--ease),border-color .25s var(--ease)}
+  .back:hover{background:var(--hover-fill);border-color:#4d4d54}
+  .back svg{width:13px;height:13px}
+  .kicker{margin:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft)}
+  h1{margin:.3em 0 0;font-size:clamp(26px,5.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.12}
+  .lead{margin:16px 0 0;font-size:14px;line-height:1.95;color:var(--ink);max-width:56ch}
+  .lead em{font-style:normal;color:var(--paper)}
+  .seam{height:1px;margin:clamp(26px,4vw,40px) 0 0;
+    background:linear-gradient(90deg,transparent,var(--hair-strong) 20%,var(--hair-strong) 80%,transparent)}
+  .angles{margin:0;padding:0;list-style:none;counter-reset:a}
+  .angle{position:relative;padding:clamp(20px,3.4vw,28px) 0;border-bottom:1px solid var(--hair)}
+  .angle:last-child{border-bottom:0}
+  .angle .head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .angle .no{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#5b5b62}
+  .angle h2{margin:0;font-size:clamp(16px,2.6vw,19px);font-weight:600;letter-spacing:-.01em}
+  .angle .en{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#6b6b73;margin-left:2px}
+  .angle p{margin:10px 0 0;font-size:13.5px;line-height:1.95;color:#b6b6be}
+  .angle p + p{margin-top:6px}
+  .angle b{font-weight:600;color:var(--paper)}
+  .angle .tag{display:inline-block;margin-top:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--hair);
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* 软件下载：故意是空的 */
+  .dl{margin:clamp(34px,5vw,52px) 0 0;border:1px solid var(--hair);border-radius:14px;overflow:hidden}
+  .dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--hair)}
+  .dl-head h2{margin:0;font-size:15px;font-weight:600}
+  .dl-head .kicker{font-size:9px}
+  .dl-count{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .dl-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .dl-table th{text-align:left;padding:10px 18px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;
+    text-transform:uppercase;color:#6f6f77;font-weight:400;border-bottom:1px solid var(--hair)}
+  .dl-table th:last-child,.dl-table td:last-child{text-align:right}
+  .dl-table td.dl-empty{padding:34px 18px;text-align:center}
+  .dl-empty .big{margin:0;font-family:var(--mono);font-size:34px;color:#3f3f46;letter-spacing:.1em}
+  .dl-empty p{margin:10px 0 0;font-size:12.5px;line-height:1.9;color:var(--ink-soft)}
+  .dl-table td{padding:14px 18px;border-bottom:1px solid var(--hair);vertical-align:middle}
+  .dl-name{display:block;font-size:13.5px;font-weight:600;color:var(--paper)}
+  .dl-file{display:block;margin-top:3px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#5b5b62}
+  .dl-mono{font-family:var(--mono);font-size:11.5px;color:#9a9aa2}
+  .dl-btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;text-decoration:none;
+    background:var(--paper);color:#0a0a0c;font-size:12.5px;font-weight:500;white-space:nowrap;
+    transition:background-color .25s var(--ease),transform .25s var(--ease)}
+  .dl-btn:hover{background:#fff;transform:translateY(-1px)}
+  .dl-btn:focus-visible{outline:2px solid var(--hair-strong);outline-offset:3px}
+  .dl-foot{padding:14px 18px;border-top:1px solid var(--hair);font-size:11px;line-height:1.8;color:#5b5b62}
+  .dl-foot code{font-family:var(--mono);font-size:10.5px;color:#8a8a92}
+
+  .end{margin:clamp(34px,5vw,54px) 0 0;display:flex;flex-wrap:wrap;gap:10px}
+  .end a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;text-decoration:none;
+    font-size:13px;border:1px solid var(--hair-strong);color:var(--paper);transition:background-color .25s var(--ease),transform .25s var(--ease)}
+  .end a:hover{background:var(--hover-fill);transform:translateY(-1px)}
+  .end a.solid{background:var(--paper);color:#0a0a0c;border-color:transparent}
+  .end a.solid:hover{background:#fff}
+  .foot{margin:26px 0 0;font-size:11px;line-height:1.9;color:#4d4d54;max-width:58ch}
+
+  /* 入场：逐条上浮；减少动效直接到位 */
+  .fx{opacity:0;transform:translateY(18px)}
+  .fx.in{opacity:1;transform:none;transition:opacity .8s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0) * 1ms)}
+  @media (prefers-reduced-motion: reduce){ .fx{opacity:1;transform:none} }
+
+  @media (max-width:560px){
+    .dl-table thead{display:none}
+    .dl-head{padding:14px}
+    .dl-foot{font-size:10.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <p class="kicker">Naiwa Middle School · A Portrait in Eight Angles</p>
+    <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>返回首页</a>
+  </div>
+
+  <h1>奶蛙中学 · 多角度</h1>
+  <p class="lead">从一个角度描述一所学校，得到的是一份简介；从八个角度描述，得到的才是一所<em>真的学校</em>。以下每一段都只回答一个问题，并且只围绕同一件事：奶蛙。</p>
+  <div class="seam"></div>
+
+  <ol class="angles">
+    <li class="angle fx">
+      <div class="head"><span class="no">01</span><h2>沿革</h2><span class="en">Origin</span></div>
+      <p>奶蛙中学的前身是一张壁纸。某一天它被下载到本地，随后被裁成圆形，成为一所学校的全部校舍。</p>
+      <p>建校年份写的是 <b>2026</b>，但真正的起点很难考证——毕竟在此之前，它已经在无数台电脑的桌面上站了很久。</p>
+      <span class="tag">2026 · 江苏</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">02</span><h2>校训</h2><span class="en">Motto</span></div>
+      <p>四个字：<b>胸有成竹</b>。</p>
+      <p>不解释，不展开，不做阅读理解。用姿势表达态度，是这所学校唯一被写进章程的教学法。</p>
+      <span class="tag">四字 · 不解释</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">03</span><h2>课程</h2><span class="en">Curriculum</span></div>
+      <p>三门必修：<b>叉腰</b>、<b>指点</b>、<b>被截图</b>。选修课是「在不同分辨率的屏幕上保持同一副表情」。</p>
+      <p>没有考试。因为每次有人打开这个网站，就已经是一场随堂测试。</p>
+      <span class="tag">3 必修 · 0 考试</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">04</span><h2>风物</h2><span class="en">Scenery</span></div>
+      <p>校园里唯一的地标就是它自己。校门没有，操场没有，只有一圈很细的边线，像博物馆用来隔开观众的那道线。</p>
+      <p>导览手册只有一句话：<b>常设展，无需门票</b>。</p>
+      <span class="tag">1 处地标 · 0 张门票</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">05</span><h2>招生</h2><span class="en">Admissions</span></div>
+      <p>不招生，只招<b>宿主机</b>。录取标准是「能打开一个网页」，录取通知就是页面加载完成的那一下。</p>
+      <p>毕业条件同样宽松：关掉标签页即视为毕业，学籍保留在计数器的某一位上。</p>
+      <span class="tag">全年招生 · 无需材料</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">06</span><h2>学籍</h2><span class="en">Registry</span></div>
+      <p>这所学校没有花名册，只有计数器。你是第几位来到这个网站的访客，你就是第几号学生。</p>
+      <p>编号单调递增，不可转让，也不办理挂失——刷新一次是同一个人，换个浏览器就是转学。</p>
+      <span class="tag">编号制 · 不可转让</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">07</span><h2>校史馆</h2><span class="en">Museum</span></div>
+      <p>首页本身就是展厅：一件展品、一段展签、一面可以留言的墙，以及一份由访客共同编写的访客记录。</p>
+      <p>馆内不设讲解员。需要讲解时，展品会用一条飞过去的弹幕自己说。</p>
+      <span class="tag">常设 · 无需门票</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">08</span><h2>校园之外</h2><span class="en">Off Campus</span></div>
+      <p>护送的这头是虚构的，路口那头是真的：树人堂、体育馆、联培部，十一栋楼按公开资料推拟过一版体块模型。</p>
+      <p>那一版已经下线存档了。它认真做过的作业，现在收在抽屉里。</p>
+      <span class="tag">已下线 · 存档</span>
+    </li>
+  </ol>
+
+  <!-- 软件下载：只有模块，没有软件 -->
+  <section class="dl fx" aria-labelledby="dl-title">
+    <div class="dl-head">
+      <div>
+        <p class="kicker">Downloads</p>
+        <h2 id="dl-title">软件下载</h2>
+      </div>
+      <span class="dl-count">1 个条目</span>
+    </div>
+    <table class="dl-table">
+      <thead>
+        <tr><th>名称</th><th>版本</th><th>大小</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="dl-name">紫域工具箱</span><span class="dl-file">zygjx.exe</span></td>
+          <td class="dl-mono">1.2.5</td>
+          <td class="dl-mono">1.45 MB</td>
+          <td><a class="dl-btn" href="/dl/zygjx.exe" download>下载</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="dl-foot">
+      直链 <code>/dl/zygjx.exe</code>，Windows 可执行文件，站内未做任何改动。
+      SHA256 前 16 位 <code>c2b70bfaaf4246af</code>，下载后可自行核对；其余条目暂缺。
+    </div>
+  </section>
+
+  <div class="end fx">
+    <a class="solid" href="/">回到首页</a>
+  </div>
+  <p class="foot">以上八个角度均为同一件展品的不同切面；校舍、校训、课程、学籍、校史馆都在描述同一只奶蛙。它不提供学历，只提供一次访问。</p>
+</div>
+
+<script nonce="{{NONCE}}">
+(function () {
+  "use strict";
+  var els = Array.prototype.slice.call(document.querySelectorAll(".fx"));
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    els.forEach(function (el) { el.classList.add("in"); });
+    return;
+  }
+  els.forEach(function (el, i) { el.style.setProperty("--d", String(Math.min(180, i * 60))); });
+  if (!("IntersectionObserver" in window)) {
+    els.forEach(function (el) { el.classList.add("in"); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: "0px 0px -10% 0px", threshold: 0.1 });
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>

@@ -82,6 +82,11 @@ class_name = "Counter"
 name = "VAULT"
 class_name = "Vault"
 
+# /talk 社区（用户、token、帖子、评论、点赞）
+[[durable_objects.bindings]]
+name = "SITE"
+class_name = "Site"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Counter"]
@@ -89,6 +94,10 @@ new_sqlite_classes = ["Counter"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Vault"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Site"]
 
 # ---------------------------------------------------------------------------
 # KV 回退（可选）：`wrangler kv namespace create VISITS` 后取消注释并填 id。

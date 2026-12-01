@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>奶蛙中学 · 谈</title>
+<meta name="description" content="奶蛙中学社区：注册、发帖、评论、点赞。">
+<meta name="color-scheme" content="dark">
+<style nonce="{{NONCE}}">
+  :root{
+    --black:#050506; --paper:#f5f5f7; --ink:#8a8a8f; --ink-soft:#63636a;
+    --hair:rgba(255,255,255,.085); --hair-strong:rgba(255,255,255,.16);
+    --panel:#0b0b0e; --hover-fill:rgba(255,255,255,.03);
+    --btn-bg:#f5f5f7; --btn-fg:#0a0a0c; --btn-bg-hover:#fff;
+    --ok:#7ad0a0; --warn:#e0b060;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--black);color:var(--paper);font-family:var(--sans)}
+  body{min-height:100%;overflow-x:hidden}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(70% 46% at 50% -8%,rgba(255,255,255,.07),transparent 72%);
+  }
+  .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,4vw,24px) 80px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+  .back{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--hair);
+    color:var(--paper);text-decoration:none;font-size:12.5px}
+  .back:hover{background:var(--hover-fill)}
+  .kicker{margin:0;font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft)}
+  h1{margin:.28em 0 0;font-size:clamp(22px,4.4vw,30px);font-weight:600;letter-spacing:-.02em}
+  .sub{margin:10px 0 0;font-size:13px;line-height:1.85;color:var(--ink)}
+  .card{border:1px solid var(--hair);border-radius:14px;padding:16px;margin-top:16px;background:rgba(255,255,255,.012)}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tab{flex:1;padding:9px 0;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink);
+    font:inherit;font-size:12.5px;cursor:pointer}
+  .tab[aria-selected="true"]{color:var(--paper);border-color:var(--hair-strong);background:var(--hover-fill)}
+  .field{width:100%;margin-top:10px;padding:11px 12px;border-radius:10px;border:1px solid var(--hair);
+    background:transparent;color:var(--paper);font:inherit;font-size:13px}
+  .field::placeholder{color:var(--ink-soft)}
+  .field:focus{outline:2px solid var(--hair-strong);outline-offset:1px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row .field{margin-top:10px}
+  .btn{padding:11px 18px;border-radius:999px;border:0;background:var(--btn-bg);color:var(--btn-fg);
+    font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--btn-bg-hover)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:transparent;border:1px solid var(--hair-strong);color:var(--paper)}
+  .btn.ghost:hover{background:var(--hover-fill)}
+  .btn.sm{padding:8px 14px;font-size:12px}
+  .hint{margin:10px 0 0;font-size:11.5px;line-height:1.7;color:var(--ink-soft)}
+  .msg{margin:10px 0 0;font-size:12px;line-height:1.7;min-height:1em}
+  .msg.err{color:#e08a8a}
+  .msg.ok{color:var(--ok)}
+
+  /* 登录后 */
+  .me{display:flex;align-items:center;gap:12px}
+  .avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--hover-fill);flex:none;border:1px solid var(--hair)}
+  .avatar.lg{width:64px;height:64px}
+  .me-name{font-size:14px;font-weight:600}
+  .me-meta{font-size:11px;color:var(--ink-soft);margin-top:2px}
+  .composer textarea{width:100%;min-height:76px;padding:12px;border-radius:12px;border:1px solid var(--hair);
+    background:transparent;color:var(--paper);font:inherit;font-size:13.5px;line-height:1.7;resize:vertical}
+  .composer textarea:focus{outline:2px solid var(--hair-strong);outline-offset:1px}
+  .composer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .count{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)}
+
+  .post{border:1px solid var(--hair);border-radius:14px;padding:14px;margin-top:12px}
+  .post-head{display:flex;align-items:center;gap:10px}
+  .post-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .post-name{font-size:13px;font-weight:600;cursor:pointer}
+  .post-name:hover{text-decoration:underline}
+  .post-time{font-family:var(--mono);font-size:9.5px;color:var(--ink-soft)}
+  .post-body{margin:10px 0 0;font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+  .post-acts{display:flex;gap:14px;margin-top:12px;align-items:center}
+  .act{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font:inherit;
+    font-size:12px;cursor:pointer;padding:4px 0}
+  .act:hover{color:var(--paper)}
+  .act.on{color:var(--paper)}
+  .act svg{width:14px;height:14px}
+  .comments{margin-top:10px;border-top:1px solid var(--hair);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+  .comment{display:flex;gap:8px;align-items:flex-start}
+  .comment .avatar{width:24px;height:24px}
+  .comment-body{font-size:12.5px;line-height:1.7;color:#c9c9d0}
+  .comment .who{font-size:11px;color:var(--ink-soft);margin-right:6px}
+  .comment-form{display:flex;gap:8px;margin-top:10px}
+  .comment-form .field{margin-top:0;flex:1;padding:8px 10px;font-size:12.5px}
+
+  /* 个人资料浮层 */
+  dialog.sheet{width:min(480px,calc(100vw - 28px));max-height:84vh;overflow:auto;padding:0;border:1px solid var(--hair-strong);
+    border-radius:16px;background:var(--panel);color:var(--paper)}
+  dialog.sheet::backdrop{background:rgba(0,0,0,.66)}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--hair)}
+  .sheet-head h2{margin:6px 0 0;font-size:16px;font-weight:600}
+  .sheet-x{width:28px;height:28px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--ink);cursor:pointer}
+  .sheet-body{padding:16px 18px 20px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12px;color:var(--ink)}
+  .kv b{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:400}
+  .sec-title{margin:18px 0 0;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+  .empty{padding:26px 0;text-align:center;color:var(--ink-soft);font-size:12.5px}
+
+  @media (max-width:520px){ .row{flex-wrap:wrap} .row .btn{width:100%} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <p class="kicker">Naiwa Middle School · Talk</p>
+      <h1>奶蛙中学 · 谈</h1>
+      <p class="sub">注册后可以发帖、评论、点赞，也能看看别人的主页与头像。</p>
+    </div>
+    <a class="back" href="/">返回首页</a>
+  </div>
+
+  <!-- 未登录 -->
+  <section id="auth" hidden>
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="login" aria-selected="true">登录</button>
+        <button class="tab" role="tab" data-tab="register" aria-selected="false">注册</button>
+        <button class="tab" role="tab" data-tab="reset" aria-selected="false">重置密码</button>
+      </div>
+
+      <div data-pane="login">
+        <input class="field" id="li-email" type="email" placeholder="QQ 邮箱" autocomplete="username">
+        <input class="field" id="li-pass" type="password" placeholder="密码" autocomplete="current-password">
+        <p class="msg" id="li-msg"></p>
+        <div class="row"><button class="btn" id="li-go" type="button">登录</button></div>
+      </div>
+
+      <div data-pane="register" hidden>
+        <input class="field" id="rg-email" type="email" placeholder="QQ 邮箱（@qq.com / @foxmail.com）">
+        <input class="field" id="rg-nick" type="text" placeholder="昵称（2–16 字）" maxlength="16">
+        <input class="field" id="rg-pass" type="password" placeholder="密码（8–72 位，含字母与数字）" autocomplete="new-password">
+        <div class="row">
+          <input class="field" id="rg-code" type="text" inputmode="numeric" placeholder="6 位验证码" maxlength="6">
+          <button class="btn ghost sm" id="rg-send" type="button">获取验证码</button>
+        </div>
+        <p class="msg" id="rg-msg"></p>
+        <div class="row"><button class="btn" id="rg-go" type="button">注册并登录</button></div>
+        <p class="hint" id="bridge-state" style="margin-top:8px">发信端状态：检测中…</p>
+        <p class="hint">验证码由服务端签发、服务端校验。Cloudflare 免费计划不能直接发信，<b>若投递通道未配置，验证码需向站长索取</b>。</p>
+      </div>
+
+      <div data-pane="reset" hidden>
+        <input class="field" id="rs-email" type="email" placeholder="QQ 邮箱">
+        <div class="row">
+          <input class="field" id="rs-code" type="text" inputmode="numeric" placeholder="6 位验证码" maxlength="6">
+          <button class="btn ghost sm" id="rs-send" type="button">获取验证码</button>
+        </div>
+        <input class="field" id="rs-pass" type="password" placeholder="新密码（8–72 位）" autocomplete="new-password">
+        <p class="msg" id="rs-msg"></p>
+        <div class="row"><button class="btn" id="rs-go" type="button">重置密码</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 登录后 -->
+  <section id="app" hidden>
+    <div class="card">
+      <div class="me">
+        <img class="avatar" id="me-avatar" alt="我的头像">
+        <div style="flex:1;min-width:0">
+          <div class="me-name" id="me-name">—</div>
+          <div class="me-meta" id="me-meta"></div>
+        </div>
+        <button class="btn ghost sm" id="me-settings" type="button">个人管理</button>
+        <button class="btn ghost sm" id="me-logout" type="button">退出</button>
+      </div>
+    </div>
+
+    <div class="card composer">
+      <textarea id="post-body" maxlength="500" placeholder="说点什么…（1–500 字）"></textarea>
+      <div class="composer-foot">
+        <span class="count" id="post-count">0 / 500</span>
+        <button class="btn" id="post-send" type="button">发布</button>
+      </div>
+      <p class="msg" id="post-msg"></p>
+    </div>
+
+    <div id="feed"></div>
+    <p class="empty" id="feed-empty" hidden>还没有帖子，来写第一条。</p>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="btn ghost sm" id="feed-more" type="button" hidden>加载更多</button>
+    </div>
+  </section>
+</div>
+
+<!-- 个人管理 -->
+<dialog class="sheet" id="dlg-settings" aria-labelledby="s-t">
+  <div class="sheet-head">
+    <div><p class="kicker">Account</p><h2 id="s-t">个人管理</h2></div>
+    <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+  </div>
+  <div class="sheet-body">
+    <div class="me">
+      <img class="avatar lg" id="set-avatar" alt="头像">
+      <div>
+        <button class="btn ghost sm" id="set-avatar-go" type="button">更换头像</button>
+        <p class="hint" style="margin-top:6px">浏览器本地压到 1024×1024 后上传。</p>
+      </div>
+    </div>
+    <input type="file" id="set-avatar-file" accept="image/jpeg,image/png,image/webp" hidden>
+
+    <p class="sec-title">昵称</p>
+    <div class="row">
+      <input class="field" id="set-nick" maxlength="16" placeholder="新昵称">
+      <button class="btn sm" id="set-nick-go" type="button">保存</button>
+    </div>
+    <p class="msg" id="set-nick-msg"></p>
+
+    <p class="sec-title">密码</p>
+    <input class="field" id="set-old" type="password" placeholder="当前密码" autocomplete="current-password">
+    <input class="field" id="set-new" type="password" placeholder="新密码（8–72 位）" autocomplete="new-password">
+    <div class="row"><button class="btn sm" id="set-pass-go" type="button">修改密码</button></div>
+    <p class="msg" id="set-pass-msg"></p>
+    <p class="hint">改密或改名后，其它设备上的登录会立即失效；当前设备会自动换发新令牌。</p>
+
+    <p class="sec-title">登录状态</p>
+    <div class="kv" id="set-session"></div>
+  </div>
+</dialog>
+
+<!-- 他人主页 -->
+<dialog class="sheet" id="dlg-user" aria-labelledby="u-t">
+  <div class="sheet-head">
+    <div><p class="kicker">Profile</p><h2 id="u-t">主页</h2></div>
+    <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+  </div>
+  <div class="sheet-body" id="u-body"></div>
+</dialog>
+
+<script nonce="{{NONCE}}">
+(function () {
+  "use strict";
+  var KEY = "talk_token";
+  var state = { token: localStorage.getItem(KEY) || "", me: null, cursor: null };
+  var byId = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function when(ts) {
+    var d = new Date(ts), now = Date.now(), diff = (now - ts) / 1000;
+    if (diff < 60) return "刚刚";
+    if (diff < 3600) return Math.floor(diff / 60) + " 分钟前";
+    if (diff < 86400) return Math.floor(diff / 3600) + " 小时前";
+    return (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
+  }
+  function setMsg(id, text, kind) {
+    var el = byId(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+  function api(path, init) {
+    init = init || {};
+    init.headers = Object.assign({}, init.headers);
+    if (state.token) init.headers.authorization = "Bearer " + state.token;
+    if (init.body && !init.headers["content-type"]) init.headers["content-type"] = "application/json";
+    return fetch("/api/talk" + path, init).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { status: res.status, data: data };
+      });
+    });
+  }
+  function applyToken(d) {
+    if (d && d.token) { state.token = d.token; localStorage.setItem(KEY, d.token); }
+  }
+
+  /* ---------------- 登录态 ---------------- */
+  function showAuth() {
+    byId("auth").hidden = false;
+    byId("app").hidden = true;
+  }
+  function showApp(me) {
+    state.me = me;
+    byId("auth").hidden = true;
+    byId("app").hidden = false;
+    byId("me-name").textContent = me.nickname;
+    byId("me-meta").textContent = "#" + me.id.slice(0, 6) + " · 加入于 " + new Date(me.created).toLocaleDateString("zh-CN") + " · " + me.posts + " 帖";
+    paintAvatar(byId("me-avatar"), me);
+    paintAvatar(byId("set-avatar"), me);
+    byId("set-nick").value = me.nickname;
+    byId("set-session").innerHTML = "";
+    addKv("令牌", state.token ? state.token.slice(0, 10) + "…" : "—");
+    addKv("有效期", "7 天自动换发");
+    loadFeed(true);
+  }
+  function addKv(k, v) {
+    var box = byId("set-session");
+    var b = document.createElement("b"); b.textContent = k;
+    var s = document.createElement("span"); s.textContent = v;
+    box.appendChild(b); box.appendChild(s);
+  }
+  function paintAvatar(img, user) {
+    if (!img) return;
+    if (user.avatar) { img.src = user.avatar + "?t=" + (user.created || 0); img.alt = user.nickname; }
+    else { img.removeAttribute("src"); img.alt = user.nickname; img.style.background = hueBg(user.nickname); }
+  }
+  function hueBg(name) {
+    var h = 0;
+    for (var i = 0; i < String(name).length; i += 1) h = (h * 31 + String(name).charCodeAt(i)) % 360;
+    return "linear-gradient(135deg,hsl(" + h + " 18% 26%),hsl(" + ((h + 40) % 360) + " 20% 16%))";
+  }
+
+  function boot() {
+    if (!state.token) { showAuth(); return; }
+    api("/me").then(function (r) {
+      if (r.status === 200 && r.data.ok) { showApp(r.data.user); scheduleRefresh(r.data.expires); }
+      else { state.token = ""; localStorage.removeItem(KEY); showAuth(); }
+    }).catch(function () { showAuth(); });
+  }
+
+  /* 7 天轮换：临近过期或每次打开超过 6 天时换新令牌 */
+  function scheduleRefresh(expires) {
+    var left = (expires || 0) - Date.now();
+    var wait = Math.max(60000, Math.min(left - 6 * 86400000, 6 * 3600000));
+    setTimeout(function () {
+      api("/refresh", { method: "POST" }).then(function (r) {
+        if (r.status === 200 && r.data.ok) { applyToken(r.data); scheduleRefresh(r.data.expires); }
+      });
+    }, wait);
+  }
+
+  /* ---------------- 标签 ---------------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
+    tab.addEventListener("click", function () {
+      var name = tab.getAttribute("data-tab");
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-pane]"), function (p) {
+        p.hidden = p.getAttribute("data-pane") !== name;
+      });
+    });
+  });
+
+  /* ---------------- 验证码 ---------------- */
+  function sendCode(emailEl, msgId, purpose) {
+    var email = byId(emailEl).value.trim();
+    if (!email) { setMsg(msgId, "先填邮箱", "err"); return; }
+    setMsg(msgId, "发送中…");
+    api("/code", { method: "POST", body: JSON.stringify({ email: email, purpose: purpose }) }).then(function (r) {
+      if (r.status !== 200) { setMsg(msgId, r.data.error || "获取失败", "err"); return; }
+      if (r.data.delivered) setMsg(msgId, r.data.hint, "ok");
+      else setMsg(msgId, r.data.hint + (r.data.code ? "（管理员取码：" + r.data.code + "）" : "：请联系站长索取"), "ok");
+    }).catch(function () { setMsg(msgId, "网络错误", "err"); });
+  }
+  byId("rg-send").addEventListener("click", function () { sendCode("rg-email", "rg-msg", "register"); });
+  byId("rs-send").addEventListener("click", function () { sendCode("rs-email", "rs-msg", "reset"); });
+
+  /* ---------------- 注册 / 登录 / 重置 ---------------- */
+  byId("rg-go").addEventListener("click", function () {
+    var body = {
+      email: byId("rg-email").value.trim(),
+      nickname: byId("rg-nick").value.trim(),
+      password: byId("rg-pass").value,
+      code: byId("rg-code").value.trim()
+    };
+    setMsg("rg-msg", "提交中…");
+    api("/register", { method: "POST", body: JSON.stringify(body) }).then(function (r) {
+      if (r.status !== 201) { setMsg("rg-msg", r.data.error || "注册失败", "err"); return; }
+      applyToken(r.data);
+      showApp(r.data.user);
+      scheduleRefresh(r.data.expires);
+      setMsg("rg-msg", "", "");
+    });
+  });
+
+  byId("li-go").addEventListener("click", function () {
+    var body = { email: byId("li-email").value.trim(), password: byId("li-pass").value };
+    setMsg("li-msg", "登录中…");
+    api("/login", { method: "POST", body: JSON.stringify(body) }).then(function (r) {
+      if (r.status !== 200) { setMsg("li-msg", r.data.error || "登录失败", "err"); return; }
+      applyToken(r.data);
+      showApp(r.data.user);
+      scheduleRefresh(r.data.expires);
+      setMsg("li-msg", "", "");
+    });
+  });
+
+  byId("rs-go").addEventListener("click", function () {
+    var body = {
+      email: byId("rs-email").value.trim(),
+      code: byId("rs-code").value.trim(),
+      next: byId("rs-pass").value
+    };
+    setMsg("rs-msg", "提交中…");
+    api("/password/reset", { method: "POST", body: JSON.stringify(body) }).then(function (r) {
+      if (r.status !== 200) { setMsg("rs-msg", r.data.error || "重置失败", "err"); return; }
+      setMsg("rs-msg", "密码已重置，请去「登录」用新密码进入", "ok");
+    });
+  });
+
+  byId("me-logout").addEventListener("click", function () {
+    api("/logout", { method: "POST" }).then(function () {
+      state.token = ""; localStorage.removeItem(KEY); showAuth();
+    });
+  });
+
+  /* ---------------- 发帖 ---------------- */
+  byId("post-body").addEventListener("input", function (e) {
+    byId("post-count").textContent = e.target.value.length + " / 500";
+  });
+  byId("post-send").addEventListener("click", function () {
+    var text = byId("post-body").value.trim();
+    if (!text) return;
+    setMsg("post-msg", "发布中…");
+    api("/posts", { method: "POST", body: JSON.stringify({ body: text }) }).then(function (r) {
+      if (r.status !== 201) { setMsg("post-msg", r.data.error || "发布失败", "err"); return; }
+      byId("post-body").value = "";
+      byId("post-count").textContent = "0 / 500";
+      setMsg("post-msg", "", "");
+      loadFeed(true);
+    });
+  });
+
+  /* ---------------- 列表 ---------------- */
+  function loadFeed(reset) {
+    if (reset) { state.cursor = null; byId("feed").innerHTML = ""; }
+    var qs = "?limit=20" + (state.cursor ? "&before=" + state.cursor : "");
+    api("/posts" + qs).then(function (r) {
+      if (r.status !== 200) return;
+      state.cursor = r.data.next;
+      var posts = r.data.posts || [];
+      byId("feed-empty").hidden = posts.length > 0 || !!state.cursor;
+      byId("feed-more").hidden = !state.cursor;
+      posts.forEach(function (p) { byId("feed").appendChild(renderPost(p)); });
+    });
+  }
+  byId("feed-more").addEventListener("click", function () { loadFeed(false); });
+
+  function renderPost(p) {
+    var el = document.createElement("article");
+    el.className = "post";
+    el.dataset.id = p.id;
+
+    var head = document.createElement("div");
+    head.className = "post-head";
+    var img = document.createElement("img");
+    img.className = "avatar"; img.alt = p.author ? p.author.nickname : "?";
+    paintAvatar(img, p.author || { nickname: "?", created: 0 });
+    var who = document.createElement("div");
+    who.className = "post-who";
+    var name = document.createElement("span");
+    name.className = "post-name";
+    name.textContent = p.author ? p.author.nickname : "已注销";
+    if (p.author) name.addEventListener("click", function () { openUser(p.author.id, p.author.nickname); });
+    var time = document.createElement("span");
+    time.className = "post-time";
+    time.textContent = when(p.created);
+    who.appendChild(name); who.appendChild(time);
+    head.appendChild(img); head.appendChild(who);
+
+    var body = document.createElement("p");
+    body.className = "post-body";
+    body.textContent = p.body;
+
+    var acts = document.createElement("div");
+    acts.className = "post-acts";
+    var likeBtn = document.createElement("button");
+    likeBtn.className = "act" + (p.liked ? " on" : "");
+    likeBtn.type = "button";
+    likeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>';
+    var likeNum = document.createElement("span"); likeNum.textContent = String(p.likes);
+    likeBtn.appendChild(likeNum);
+    likeBtn.addEventListener("click", function () {
+      if (!state.token) { showAuth(); return; }
+      api("/posts/" + p.id + "/like", { method: "POST" }).then(function (r) {
+        if (r.status !== 200) return;
+        var liked = r.data.liked;
+        likeBtn.classList.toggle("on", liked);
+        likeNum.textContent = String(Number(likeNum.textContent) + (liked ? 1 : -1));
+      });
+    });
+
+    var cmBtn = document.createElement("button");
+    cmBtn.className = "act"; cmBtn.type = "button";
+    cmBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg><span>' + p.comments + "</span>";
+    var cmBox = document.createElement("div");
+    cmBox.className = "comments"; cmBox.hidden = true;
+    cmBtn.addEventListener("click", function () {
+      cmBox.hidden = !cmBox.hidden;
+      if (!cmBox.hidden && !cmBox.dataset.loaded) { loadComments(p.id, cmBox); }
+    });
+
+    acts.appendChild(likeBtn); acts.appendChild(cmBtn);
+    el.appendChild(head); el.appendChild(body); el.appendChild(acts); el.appendChild(cmBox);
+    return el;
+  }
+
+  function loadComments(postId, box) {
+    box.dataset.loaded = "1";
+    api("/posts/" + postId + "/comments").then(function (r) {
+      box.innerHTML = "";
+      (r.data.comments || []).forEach(function (c) { box.appendChild(renderComment(c)); });
+      box.appendChild(commentForm(postId, box));
+    });
+  }
+  function renderComment(c) {
+    var wrap = document.createElement("div"); wrap.className = "comment";
+    var img = document.createElement("img"); img.className = "avatar"; img.alt = "";
+    paintAvatar(img, c.author || { nickname: "?", created: 0 });
+    var body = document.createElement("div"); body.className = "comment-body";
+    var who = document.createElement("span"); who.className = "who";
+    who.textContent = (c.author ? c.author.nickname : "已注销") + " · " + when(c.created);
+    body.appendChild(who);
+    body.appendChild(document.createTextNode(c.body));
+    wrap.appendChild(img); wrap.appendChild(body);
+    return wrap;
+  }
+  function commentForm(postId, box) {
+    var form = document.createElement("div"); form.className = "comment-form";
+    var input = document.createElement("input");
+    input.className = "field"; input.maxLength = 300; input.placeholder = "写条评论…";
+    var btn = document.createElement("button");
+    btn.className = "btn sm"; btn.type = "button"; btn.textContent = "发送";
+    btn.addEventListener("click", function () {
+      var text = input.value.trim();
+      if (!text) return;
+      if (!state.token) { showAuth(); return; }
+      api("/posts/" + postId + "/comments", { method: "POST", body: JSON.stringify({ body: text }) }).then(function (r) {
+        if (r.status !== 201) return;
+        input.value = "";
+        box.insertBefore(renderComment({ body: text, created: Date.now(), author: state.me }), form);
+      });
+    });
+    form.appendChild(input); form.appendChild(btn);
+    return form;
+  }
+
+  /* ---------------- 他人主页 ---------------- */
+  function openUser(id, nickname) {
+    var d = byId("dlg-user");
+    var body = byId("u-body");
+    body.innerHTML = '<p class="hint">加载中…</p>';
+    d.showModal();
+    api("/users/" + id).then(function (r) {
+      if (r.status !== 200) { body.innerHTML = '<p class="hint">看不到这个主页。</p>'; return; }
+      var u = r.data.user, posts = r.data.posts || [];
+      body.innerHTML = "";
+      var me = document.createElement("div"); me.className = "me";
+      var img = document.createElement("img"); img.className = "avatar lg"; img.alt = u.nickname;
+      paintAvatar(img, u);
+      var info = document.createElement("div");
+      var n = document.createElement("div"); n.className = "me-name"; n.textContent = u.nickname;
+      var m = document.createElement("div"); m.className = "me-meta";
+      m.textContent = "#" + u.id.slice(0, 6) + " · 加入于 " + new Date(u.created).toLocaleDateString("zh-CN") + " · " + u.posts + " 帖";
+      info.appendChild(n); info.appendChild(m);
+      me.appendChild(img); me.appendChild(info);
+      body.appendChild(me);
+      if (u.bio) { var b = document.createElement("p"); b.className = "sub"; b.textContent = u.bio; body.appendChild(b); }
+      var t = document.createElement("p"); t.className = "sec-title"; t.textContent = "最近发帖";
+      body.appendChild(t);
+      if (!posts.length) { var e = document.createElement("p"); e.className = "hint"; e.textContent = "还没发过帖子。"; body.appendChild(e); }
+      posts.forEach(function (p) {
+        var row = document.createElement("div"); row.className = "post";
+        var bd = document.createElement("p"); bd.className = "post-body"; bd.textContent = p.body;
+        var meta = document.createElement("p"); meta.className = "post-time";
+        meta.textContent = when(p.created) + " · " + p.likes + " 赞 · " + p.comments + " 评论";
+        row.appendChild(bd); row.appendChild(meta); body.appendChild(row);
+      });
+    });
+  }
+
+  /* ---------------- 个人管理 ---------------- */
+  byId("me-settings").addEventListener("click", function () {
+    byId("set-avatar").src = byId("me-avatar").src || "";
+    byId("dlg-settings").showModal();
+  });
+  byId("set-nick-go").addEventListener("click", function () {
+    var nick = byId("set-nick").value.trim();
+    setMsg("set-nick-msg", "保存中…");
+    api("/nickname", { method: "POST", body: JSON.stringify({ nickname: nick }) }).then(function (r) {
+      if (r.status !== 200) { setMsg("set-nick-msg", r.data.error || "保存失败", "err"); return; }
+      applyToken(r.data);
+      state.me = r.data.user;
+      byId("me-name").textContent = r.data.user.nickname;
+      paintAvatar(byId("me-avatar"), r.data.user);
+      paintAvatar(byId("set-avatar"), r.data.user);
+      setMsg("set-nick-msg", "已保存；其它设备的登录已失效", "ok");
+    });
+  });
+  byId("set-pass-go").addEventListener("click", function () {
+    var body = { current: byId("set-old").value, next: byId("set-new").value };
+    setMsg("set-pass-msg", "提交中…");
+    api("/password/change", { method: "POST", body: JSON.stringify(body) }).then(function (r) {
+      if (r.status !== 200) { setMsg("set-pass-msg", r.data.error || "修改失败", "err"); return; }
+      applyToken(r.data);
+      byId("set-old").value = ""; byId("set-new").value = "";
+      setMsg("set-pass-msg", "密码已更新，当前设备已换发新令牌", "ok");
+    });
+  });
+
+  /* 头像：本地压到 1024×1024 再上传 */
+  byId("set-avatar-go").addEventListener("click", function () { byId("set-avatar-file").click(); });
+  byId("set-avatar-file").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setMsg("set-nick-msg", "正在压缩并上传…");
+    compress(file).then(function (blob) {
+      return api("/avatar", { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
+    }).then(function (r) {
+      if (r.status !== 201) { setMsg("set-nick-msg", r.data.error || "上传失败", "err"); return; }
+      var url = r.data.avatar + "?t=" + Date.now();
+      byId("me-avatar").src = url;
+      byId("set-avatar").src = url;
+      setMsg("set-nick-msg", "头像已更新", "ok");
+    }).catch(function () { setMsg("set-nick-msg", "上传失败", "err"); });
+  });
+
+  function compress(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var S = 1024;
+        var canvas = document.createElement("canvas");
+        canvas.width = S; canvas.height = S;
+        var ctx = canvas.getContext("2d");
+        var min = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, S, S);
+        canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error("压缩失败")); }, "image/jpeg", 0.86);
+      };
+      img.onerror = function () { reject(new Error("读不出这张图")); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  /* 浮层关闭 */
+  Array.prototype.forEach.call(document.querySelectorAll("dialog.sheet [data-close]"), function (b) {
+    b.addEventListener("click", function () { b.closest("dialog").close(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("dialog.sheet"), function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+  });
+
+  /* 发信端在线状态：离线时按钮直接禁用，点也不发 */
+  function paintBridge(online) {
+    var el = byId("bridge-state");
+    var send = byId("rg-send");
+    var rs = byId("rs-send");
+    if (el) {
+      el.textContent = online ? "发信端：在线" : "发信端：未开机（暂时收不到验证码）";
+      el.style.color = online ? "var(--ok)" : "var(--warn)";
+    }
+    [send, rs].forEach(function (b) { if (b) b.disabled = !online; });
+  }
+  function checkBridge() {
+    fetch("/api/talk/mail/status", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { paintBridge(!!d.online); })
+      .catch(function () { paintBridge(false); });
+  }
+  checkBridge();
+  setInterval(checkBridge, 15000);
+
+  boot();
+})();
+</script>
+</body>
+</html>

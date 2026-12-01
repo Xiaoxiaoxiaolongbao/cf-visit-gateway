@@ -20,7 +20,8 @@
 
 import PAGE from "./page.html";
 import MAIL_PAGE from "./mail.html";
-import MAP3D from "./map3d.html";
+import ABOUT from "./about.html";
+import TALK from "./talk.html";
 import {
   handleWallGet,
   handleDanmakuPost,
@@ -42,11 +43,13 @@ import GALLERY_6 from "../assets/gallery/6.jpg";
 import FAVICON_ICO from "../assets/favicon.ico";
 import FAVICON_PNG from "../assets/favicon.png";
 import { createStore } from "./store.js";
+import { handleTalkApi, handleAvatarGet } from "./talk.js";
 import { emptyView } from "./stats.js";
 import { DEFAULT_SECRET, derivePaths, mintToken, randomId, safeEqual, verifyToken } from "./secret.js";
 
 export { Counter } from "./durable.js";
 export { Vault } from "./vault.js";
+export { Site } from "./site.js";
 
 const VERSION = "1.0.0";
 
@@ -69,8 +72,10 @@ export default {
   async fetch(request, env, ctx) {
     try {
       return await route(request, env, ctx);
-    } catch {
-      // 异常一律折叠成同一个 404：不泄露堆栈、不回显 env、不暴露内部结构
+    } catch (err) {
+      // 异常一律折叠成同一个 404：不泄露堆栈、不回显 env、不暴露内部结构；
+      // 但服务端日志要留下堆栈，否则线上只能看到空 404
+      console.error("[route]", (err && err.stack) || err);
       return notFound();
     }
   },
@@ -82,7 +87,13 @@ async function route(request, env, ctx) {
 
   const isMailHost = url.hostname.startsWith("mail.");
   if ((url.pathname === "/" || url.pathname === "/index.html") && isMailHost) return serveMailPage(cfg, url);
-  if (url.pathname === "/3dmap") return serveMap3d(cfg);
+  if (url.pathname === "/about") return serveAbout();
+  if (url.pathname === "/talk") return serveTalk();
+  if (url.pathname.startsWith("/api/talk")) return handleTalkApi(request, env, url);
+  {
+    const av = /^\/av\/([A-Za-z0-9_-]{6,24})$/.exec(url.pathname);
+    if (av) return handleAvatarGet(env, av[1]);
+  }
   if (url.pathname === "/") return servePage(cfg, env);
   if (url.pathname === "/index.html") return servePage(cfg);
   if (url.pathname === "/favicon.ico") return icon(FAVICON_ICO, "image/x-icon");
@@ -201,30 +212,11 @@ function truthy(value) {
 /** 全站统一的 HSTS（一年 + 子域） */
 const HSTS = "max-age=31536000; includeSubDomains";
 
-/** 扬州中学立体图：纯前端 Canvas 2D，无外部依赖 */
-function serveMap3d() {
-  const nonce = randomId(16);
-  const html = MAP3D.replaceAll("{{NONCE}}", nonce);
-  return new Response(html, {
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      // 内容基本不变，允许边缘缓存，减轻大陆访客的往返
-      "cache-control": "public, max-age=3600",
-      "strict-transport-security": HSTS,
-      "content-security-policy":
-        `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; ` +
-        "img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-      "referrer-policy": "no-referrer",
-      "x-content-type-options": "nosniff",
-    },
-  });
-}
-
 /** 从 KV 直下文件：attachment 触发下载；noindex，不列目录 */
 async function serveDownload(request, env, name) {
   if (request.method !== "GET" && request.method !== "HEAD") return notFound();
   if (!env.UPLOADS) return notFound();
-  const obj = await env.UPLOADS.getWithMetadata(`dl:${name.toLowerCase()}`, { type: "arrayBuffer" });
+  const obj = await env.UPLOADS.getWithMetadata(`dl:${String(name).toLowerCase()}`, { type: "arrayBuffer" });
   if (!obj || !obj.value) return notFound();
   const type = (obj.metadata && obj.metadata.contentType) || guessType(name);
   // 清单类（json/txt）给 inline + 短缓存：否则更新源会被 immutable 钉死一年
@@ -256,6 +248,7 @@ function guessType(name) {
     "7z": "application/x-7z-compressed",
     dmg: "application/x-apple-diskimage",
     exe: "application/octet-stream",
+    msix: "application/octet-stream",
     pdf: "application/pdf",
     txt: "text/plain; charset=utf-8",
     md: "text/plain; charset=utf-8",
@@ -266,6 +259,42 @@ function guessType(name) {
     webp: "image/webp",
   };
   return map[ext] || "application/octet-stream";
+}
+
+/** 奶蛙中学 · 多角度（纯静态宣传页，含下载模块） */
+function serveAbout() {
+  const nonce = randomId(16);
+  const html = ABOUT.replaceAll("{{NONCE}}", nonce);
+  return new Response(html, {
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, max-age=600",
+      "strict-transport-security": HSTS,
+      "content-security-policy":
+        `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' data:; ` +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "referrer-policy": "no-referrer",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+/** /talk 社区页（纯前端，数据全走 /api/talk） */
+function serveTalk() {
+  const nonce = randomId(16);
+  const html = TALK.replaceAll("{{NONCE}}", nonce);
+  return new Response(html, {
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "strict-transport-security": HSTS,
+      "content-security-policy":
+        `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' data: blob:; connect-src 'self'; ` +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "referrer-policy": "no-referrer",
+      "x-content-type-options": "nosniff",
+    },
+  });
 }
 
 async function servePage(cfg, env) {

@@ -697,6 +697,53 @@ test("配色：四套主题可选，切换按钮在右上角且默认跟随黑",
   assert.ok(themeIdx > cornerIdx, "切换按钮必须在右上角容器内");
 });
 
+test("直下：命中 KV 时按 attachment 返回，未知文件名 404", async () => {
+  const bytes = new TextEncoder().encode("hello-download").buffer;
+  const env = makeEnv({
+    COUNTER: mockDO(),
+    UPLOADS: {
+      async getWithMetadata(key) {
+        if (key === "dl:zygjx.exe") return { value: bytes, metadata: null };
+        return { value: null, metadata: null };
+      },
+    },
+  });
+
+  const ok = await hit(env, "/dl/zygjx.exe");
+  assert.equal(ok.res.status, 200, "已知文件应 200");
+  assert.match(ok.res.headers.get("content-disposition") || "", /^attachment;/, "二进制应触发下载");
+  assert.equal(ok.res.headers.get("content-type"), "application/octet-stream");
+  assert.equal((await ok.res.arrayBuffer()).byteLength, bytes.byteLength, "字节应原样返回");
+
+  const miss = await hit(env, "/dl/nope.tgz");
+  assert.equal(miss.res.status, 404, "未知文件名应 404");
+
+  const upper = await hit(env, "/dl/ZYGJX.EXE");
+  assert.equal(upper.res.status, 200, "大小写应归一化后命中同一小写键");
+});
+
+test("路由：/about 与 /dl 同时在线（防止删改时连带丢失）", async () => {
+  const env = makeEnv({
+    COUNTER: mockDO(),
+    UPLOADS: {
+      async getWithMetadata(key) {
+        if (key === "dl:zygjx.exe") return { value: new TextEncoder().encode("x").buffer, metadata: null };
+        return { value: null, metadata: null };
+      },
+    },
+  });
+
+  const about = await hit(env, "/about");
+  assert.equal(about.res.status, 200, "/about 必须 200");
+  const html = await about.res.text();
+  assert.ok(html.includes("奶蛙中学 · 多角度"), "关于页标题应在");
+  assert.ok(html.includes("软件下载"), "关于页应有下载模块");
+  assert.ok(/nonce="[^"]+"/.test(html), "关于页内联样式应带 nonce");
+
+  const dl = await hit(env, "/dl/zygjx.exe");
+  assert.equal(dl.res.status, 200, "/dl 直下必须 200");
+});
+
 /* ------------------------------------------------------------------ 运行 */
 
 let failed = 0;

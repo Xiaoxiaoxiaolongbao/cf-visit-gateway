@@ -771,6 +771,86 @@ var page_default = `<!DOCTYPE html>
     }
     .fx { opacity: 1; transform: none; filter: none; }
   }
+
+  /* ---------------- 介绍段 ---------------- */
+  .bridge {
+    margin: var(--gap-lg) 0 0; padding: 0 2px; text-align: left;
+    animation: reveal 1s .36s var(--ease) both;
+  }
+  .bridge h2 {
+    margin: 10px 0 0; font-size: clamp(20px, 3.2vw, 26px); font-weight: 600;
+    letter-spacing: -.02em; line-height: 1.3;
+  }
+  .bridge p { margin: 14px 0 0; font-size: 14px; line-height: 1.95; color: var(--ink); }
+  .bridge .kicker { margin: 0; }
+  .bridge-foot { color: var(--ink) !important; }
+
+  /* ---------------- 底部两个小方框 ---------------- */
+  .tile-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: var(--gap-md) 0 0; }
+  .tile {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    padding: 16px 16px 15px; border: 1px solid var(--hair); border-radius: var(--radius-card);
+    background: transparent; color: var(--paper); font: inherit; text-align: left; cursor: pointer;
+    transition: border-color .25s var(--ease), background-color .25s var(--ease), transform .25s var(--ease);
+  }
+  .tile:hover { border-color: var(--hair-strong); background: var(--hover-fill); transform: translateY(-1px); }
+  .tile:focus-visible { outline: 2px solid var(--hair-strong); outline-offset: 3px; }
+  .tile-kicker { font-family: var(--mono); font-size: 8.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+  .tile-title { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .tile-hint { font-size: 10.5px; color: var(--ink-soft); }
+  .tile::after {
+    content: "›"; position: absolute; right: 14px; top: 14px; color: var(--ink-soft); font-size: 14px;
+    transition: transform .25s var(--ease), color .25s var(--ease);
+  }
+  .tile:hover::after { transform: translateX(2px); color: var(--paper); }
+
+  /* ---------------- 浮层 ---------------- */
+  dialog.sheet {
+    width: min(520px, calc(100vw - 28px)); max-height: min(82vh, 720px); overflow: auto;
+    padding: 0; border: 1px solid var(--hair-strong); border-radius: 16px;
+    background: var(--panel); color: var(--paper);
+    box-shadow: 0 40px 120px -40px rgba(0, 0, 0, .95);
+  }
+  dialog.sheet::backdrop { background: rgba(0, 0, 0, .66); }
+  dialog.sheet[open] { animation: sheetIn .34s var(--ease) both; }
+  @keyframes sheetIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+  .sheet-head {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 16px 18px 13px; border-bottom: 1px solid var(--hair); background: var(--panel);
+  }
+  .sheet-head h2 { margin: 6px 0 0; font-size: 16px; font-weight: 600; }
+  .sheet-x {
+    flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--hair);
+    background: transparent; color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .sheet-x:hover { border-color: var(--hair-strong); color: var(--paper); }
+  .sheet-body { padding: 16px 18px 20px; }
+
+  /* 下载条目 */
+  .dl-item { position: relative; border: 1px solid var(--hair); border-radius: 12px; padding: 14px 15px 15px; }
+  .dl-item h3 { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .dl-item-meta { margin: 6px 0 12px; font-size: 11.5px; color: var(--ink-soft); }
+  .dl-item-link {
+    position: absolute; right: 12px; top: 11px; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: var(--mono); font-size: 9px; letter-spacing: .02em; color: var(--ink-soft); text-decoration: none;
+    border-bottom: 1px dashed transparent; transition: color .2s, border-color .2s;
+  }
+  .dl-item-link:hover { color: var(--paper); border-bottom-color: var(--hair-strong); }
+  .dl-item-btn {
+    display: inline-flex; align-items: center; padding: 8px 18px; border-radius: 999px; text-decoration: none;
+    background: var(--btn-bg); color: var(--btn-fg); font-size: 12.5px; font-weight: 500;
+  }
+  .dl-item-btn:hover { background: var(--btn-bg-hover); }
+  .dl-note { display: block; margin: 12px 0 0; }
+
+  @media (max-width: 420px) {
+    .tile-row { grid-template-columns: 1fr; }
+    .dl-item-link { position: static; display: block; max-width: none; margin-bottom: 8px; }
+  }
+
+  /* 减少动效：浮层不做位移动画 */
+  @media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
 </style>
 <script nonce="{{NONCE}}">
   (function () {
@@ -838,9 +918,18 @@ var page_default = `<!DOCTYPE html>
     <p class="dest">{{HOST}}</p>
   </div>
 
-  <a class="gallery-entry model-entry" href="/3dmap">
-    <span class="gallery-kicker">Model</span>
-    <span class="gallery-title">扬州中学立体图<small>单击前往</small></span>
+  <!-- 奶蛙中学 × 扬州中学：把虚构的校名和真实的那所中学接在一起 -->
+  <section class="bridge">
+    <p class="kicker">Naiwa &times; Yangzhou</p>
+    <h2>这个站点，一半是玩笑，一半是路标</h2>
+    <p>奶蛙中学是虚构的：成立于一张壁纸，校训四个字，课程三门，没有校门也没有操场。它唯一的职能，是把人送到对面的江苏省扬州中学。</p>
+    <p>对面是真的。清末创办的江淮名校，如今在淮海路一带——树人堂的砖楼、体育馆的大跨屋盖、2024 年 7 月翻修启用的联培部，都还在用。</p>
+    <p class="bridge-foot">所以你在这页看到的每一处玩笑，终点都指向一所正在上课的学校。</p>
+  </section>
+
+  <a class="gallery-entry model-entry" href="/about">
+    <span class="gallery-kicker">About</span>
+    <span class="gallery-title">奶蛙中学 · 多角度<small>八个切面</small></span>
     <svg class="gallery-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
   </a>
 
@@ -859,24 +948,72 @@ var page_default = `<!DOCTYPE html>
     <p class="upload-note">支持 1KB – 10MB 的 JPG / PNG / GIF / WebP，上传后会出现在「奶蛙中学风采 · 自主上传」里；管理员可在 /admin 删除。</p>
   </section>
 
-  <section class="msg-card">
-    <div class="upload-head"><b>给站长留言</b><span>Private</span></div>
-    <div class="msg-row">
+  <!-- 底部两个小方框：点开是浮层 -->
+  <div class="tile-row">
+    <button class="tile" type="button" data-open="dlg-mail" aria-haspopup="dialog">
+      <span class="tile-kicker">Mail</span>
+      <span class="tile-title">站长信箱</span>
+      <span class="tile-hint">私信与回复</span>
+    </button>
+    <button class="tile" type="button" data-open="dlg-dl" aria-haspopup="dialog">
+      <span class="tile-kicker">Downloads</span>
+      <span class="tile-title">软件下载</span>
+      <span class="tile-hint">1 个条目</span>
+    </button>
+  </div>
+
+  <!-- 社区入口：放在两个方框下面 -->
+  <a class="gallery-entry talk-entry" href="/talk">
+    <span class="gallery-kicker">Talk</span>
+    <span class="gallery-title">奶蛙中学 · 谈<small>注册后发帖、评论、点赞</small></span>
+    <svg class="gallery-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <dialog class="sheet" id="dlg-mail" aria-labelledby="dlg-mail-t">
+    <div class="sheet-head">
+      <div>
+        <p class="tile-kicker">Private</p>
+        <h2 id="dlg-mail-t">给站长留言</h2>
+      </div>
+      <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <div class="msg-row">
       <input class="msg-field" id="msg-name" maxlength="20" placeholder="怎么称呼你（可留空）" autocomplete="off">
       <input class="msg-field" id="msg-contact" maxlength="60" placeholder="QQ / 邮箱（可留空）" autocomplete="off">
-    </div>
-    <textarea class="msg-field" id="msg-body" maxlength="500" placeholder="想说的话、建议或问题（500 字以内）"></textarea>
-    <div class="msg-row">
+      </div>
+      <textarea class="msg-field" id="msg-body" maxlength="500" placeholder="想说的话、建议或问题（500 字以内）"></textarea>
+      <div class="msg-row">
       <button class="msg-send" id="msg-send" type="button">发送给站长</button>
-    </div>
-    <p class="msg-code" id="msg-code" hidden></p>
-    <p class="msg-note" id="msg-note">内容只有站长能看到。发送后会给你一个查询码，用它回到这里查看回复。</p>
-    <div class="msg-lookup">
+      </div>
+      <p class="msg-code" id="msg-code" hidden></p>
+      <p class="msg-note" id="msg-note">内容只有站长能看到。发送后会给你一个查询码，用它回到这里查看回复。</p>
+      <div class="msg-lookup">
       <input class="msg-field" id="msg-query" maxlength="10" placeholder="查询码（10 位）" autocomplete="off">
       <button id="msg-check" type="button">查询回复</button>
+      </div>
+      <div id="msg-reply"></div>
     </div>
-    <div id="msg-reply"></div>
-  </section>
+  </dialog>
+
+  <dialog class="sheet" id="dlg-dl" aria-labelledby="dlg-dl-t">
+    <div class="sheet-head">
+      <div>
+        <p class="tile-kicker">Downloads</p>
+        <h2 id="dlg-dl-t">软件下载</h2>
+      </div>
+      <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <article class="dl-item">
+        <a class="dl-item-link" href="/dl/zygjx.exe" download>江苏省奶蛙中学.com/dl/zygjx.exe</a>
+        <h3>紫域工具箱</h3>
+        <p class="dl-item-meta">版本 1.2.5 &middot; 1.45 MB &middot; Windows 可执行文件 &middot; z y g j x . e x e</p>
+        <a class="dl-item-btn" href="/dl/zygjx.exe" download>下载</a>
+      </article>
+      <p class="tile-hint dl-note">每个条目右上角都是直链，可以右键复制；这里暂时只有一个。</p>
+    </div>
+  </dialog>
 </main>
 
   <div class="confirm" id="up-confirm" role="dialog" aria-modal="true" aria-labelledby="up-confirm-title" hidden>
@@ -1720,6 +1857,29 @@ var page_default = `<!DOCTYPE html>
   setProgress();
 })();
 <\/script>
+<script nonce="{{NONCE}}">
+(function () {
+  "use strict";
+  var openers = document.querySelectorAll("[data-open]");
+  Array.prototype.forEach.call(openers, function (btn) {
+    btn.addEventListener("click", function () {
+      var d = document.getElementById(btn.getAttribute("data-open"));
+      if (!d) return;
+      if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    });
+  });
+  var closers = document.querySelectorAll("dialog.sheet [data-close]");
+  Array.prototype.forEach.call(closers, function (btn) {
+    btn.addEventListener("click", function () {
+      var d = btn.closest("dialog");
+      if (d) d.close();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("dialog.sheet"), function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+  });
+})();
+<\/script>
 </body>
 </html>
 `;
@@ -1727,847 +1887,903 @@ var page_default = `<!DOCTYPE html>
 // src/mail.html
 var mail_default = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="color-scheme" content="dark">\n<meta name="robots" content="noindex, nofollow">\n<meta name="referrer" content="no-referrer">\n<title>邮箱 · {{TITLE}}</title>\n<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/png" href="/favicon.png" sizes="64x64">\n<style nonce="{{NONCE}}">\n  :root {\n    --paper: #f5f5f7; --ink: #8a8a8f; --ink-soft: #63636a;\n    --hair: rgba(255,255,255,.085); --hair-strong: rgba(255,255,255,.16);\n    --black: #050506; --ok: #3fa86a; --warn: #d8bb62;\n    --ease: cubic-bezier(.16,1,.3,1);\n    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;\n  }\n  *, *::before, *::after { box-sizing: border-box; }\n  body {\n    margin: 0; min-height: 100svh; background: var(--black); color: var(--paper);\n    display: flex; align-items: center; justify-content: center; padding: 48px 24px;\n    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",\n                 "PingFang SC", "Microsoft YaHei", sans-serif;\n    font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;\n  }\n  body::before {\n    content: ""; position: fixed; left: 50%; top: -18vh; width: 120vw; height: 90vh;\n    transform: translateX(-50%); pointer-events: none; z-index: 0;\n    background: radial-gradient(38% 34% at 42% 12%, rgba(255,255,255,.13), transparent 68%);\n  }\n  main { position: relative; z-index: 1; width: min(560px, 100%); }\n  .seam {\n    height: 1px; margin: 0 0 30px;\n    background: linear-gradient(90deg, transparent, var(--hair-strong) 22%, var(--hair-strong) 78%, transparent);\n  }\n  .kicker {\n    margin: 0 0 26px; font-family: var(--mono); font-size: 10.5px;\n    letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft);\n  }\n  h1 { margin: 0 0 6px; font-size: 30px; font-weight: 500; letter-spacing: -.03em; }\n  .sub { margin: 0 0 34px; font-size: 14px; color: var(--ink); }\n  .addr {\n    display: block; margin: 0 0 30px; padding: 16px 18px; border: 1px solid var(--hair);\n    border-radius: 10px; font-family: var(--mono); font-size: 13px; letter-spacing: .02em;\n    color: var(--paper); word-break: break-all;\n  }\n  .addr b { color: var(--ink-soft); font-weight: 400; }\n  .rows { list-style: none; margin: 0 0 30px; padding: 0; border-top: 1px solid var(--hair); }\n  .rows li {\n    display: flex; justify-content: space-between; gap: 14px; padding: 12px 0;\n    border-bottom: 1px solid var(--hair); font-size: 13px;\n  }\n  .rows span { color: var(--ink-soft); }\n  .rows em { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--paper); }\n  .rows em.on { color: var(--ok); }\n  .rows em.off { color: var(--warn); }\n  .actions { display: flex; flex-wrap: wrap; gap: 12px; }\n  .btn {\n    display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px;\n    border-radius: 980px; text-decoration: none; font-size: 14px; font-weight: 500;\n    border: 1px solid var(--hair-strong); color: var(--paper);\n    transition: background-color .2s ease, border-color .2s ease;\n  }\n  .btn:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.28); }\n  .btn.primary { background: var(--paper); color: #0a0a0c; border-color: var(--paper); }\n  .btn.primary:hover { background: #fff; }\n  .note {\n    margin: 34px 0 0; padding-top: 18px; border-top: 1px solid var(--hair);\n    font-size: 12px; line-height: 1.9; color: var(--ink-soft);\n  }\n  .note code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }\n  @media (max-width: 520px) {\n    h1 { font-size: 24px; }\n    .actions { flex-direction: column; align-items: stretch; }\n    .btn { justify-content: center; }\n  }\n</style>\n</head>\n<body>\n<main>\n  <div class="seam"></div>\n  <p class="kicker">Mail &middot; {{ZONE}}</p>\n\n  <h1>学校邮箱</h1>\n  <p class="sub">任何前缀都能收，邮件转发到你的常用邮箱。</p>\n\n  <code class="addr">*@{{ZONE}} <b>&rarr;</b> {{DEST}}</code>\n\n  <ul class="rows">\n    <li><span>收件（MX 记录）</span><em class="{{MX_CLASS}}">{{MX_TEXT}}</em></li>\n    <li><span>转发目标</span><em>{{DEST}}</em></li>\n    <li><span>发件</span><em class="off">需第三方代发</em></li>\n  </ul>\n\n  <div class="actions">\n    <a class="btn primary" href="https://mail.qq.com/" target="_blank" rel="noopener noreferrer">打开 QQ 邮箱</a>\n    <a class="btn" href="{{DASH_URL}}" target="_blank" rel="noopener noreferrer">Cloudflare 邮件路由</a>\n  </div>\n\n  <p class="note">\n    收件由 Cloudflare Email Routing 免费完成：在面板启用后，MX 会自动写入 DNS，\n    随后把目标地址加进「Destination addresses」并在邮箱里点一次确认链接即可。<br>\n    发件不由本域直接投递（Cloudflare 不提供邮箱账号与 IMAP/SMTP）；\n    想在 QQ 邮箱里以 <code>@{{ZONE}}</code> 的身份回信，可在 QQ 邮箱设置里添加「其他邮箱」并用其 SMTP 代发。\n  </p>\n</main>\n</body>\n</html>\n';
 
-// src/map3d.html
-var map3d_default = `<!DOCTYPE html>
+// src/about.html
+var about_default = `<!DOCTYPE html>
 <html lang="zh-CN" data-theme="noir">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>扬州中学 · 立体图</title>
-<meta name="description" content="江苏省扬州中学校园三维体块示意：树人堂、品字楼、胡文虎楼、逸夫楼、体育馆、联培求知楼、联培英才楼、男生宿舍、自省楼、实验楼、综合楼">
+<title>奶蛙中学 · 多角度</title>
+<meta name="description" content="奶蛙中学的八个切面：沿革、校训、课程、风物、招生、学籍、校史馆、软件下载。">
 <meta name="color-scheme" content="dark">
 <style nonce="{{NONCE}}">
   :root{
-    --paper:#f5f5f7; --ink:#050506; --ink-soft:#a1a1a6; --hair:#232326; --hair-strong:#3a3a3f;
-    --hover-fill:rgba(255,255,255,.055);
-    --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --black:#050506; --paper:#f5f5f7; --ink:#8a8a8f; --ink-soft:#63636a;
+    --hair:rgba(255,255,255,.085); --hair-strong:rgba(255,255,255,.16);
+    --hover-fill:rgba(255,255,255,.03);
+    --ok:#7ad0a0;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     --ease:cubic-bezier(.16,1,.3,1);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{background:var(--ink); color:var(--paper); font-family:var(--sans); -webkit-font-smoothing:antialiased; overflow:hidden}
-  .wrap{display:flex; flex-direction:column; height:100%; padding:clamp(14px,2.4vw,30px)}
-  header{flex:none; display:flex; align-items:flex-end; justify-content:space-between; gap:16px}
-  .kicker{font-family:var(--mono); font-size:9.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-soft); margin:0}
-  h1{margin:.26em 0 0; font-size:clamp(19px,3.1vw,28px); font-weight:600; letter-spacing:-.02em; line-height:1.16}
-  h1 small{display:block; font-size:11.5px; font-weight:400; color:var(--ink-soft); margin-top:.5em; line-height:1.6}
-  .back{flex:none; display:inline-flex; align-items:center; gap:8px; padding:9px 15px; border-radius:999px;
-    border:1px solid var(--hair-strong); color:var(--paper); text-decoration:none; font-size:12.5px;
-    transition:background-color .25s var(--ease), border-color .25s var(--ease)}
-  .back:hover{background:var(--hover-fill); border-color:#4d4d54}
-  main{position:relative; flex:1; min-height:0; margin-top:clamp(10px,1.8vw,20px); border:1px solid var(--hair);
-    border-radius:14px; overflow:hidden;
-    background:radial-gradient(120% 90% at 50% 0%,#111114 0%,#08080a 62%,#050506 100%)}
-  canvas{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
-  canvas.dragging{cursor:grabbing}
-  .labels{position:absolute; inset:0; pointer-events:none}
-  .label{position:absolute; transform:translate(-50%,-100%); white-space:nowrap; pointer-events:auto; cursor:pointer;
-    font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; color:#e9e9ee;
-    background:rgba(5,5,6,.74); border:1px solid var(--hair-strong); border-radius:5px; padding:2px 6px;
-    transition:border-color .2s, opacity .2s}
-  .label:hover{border-color:#6f6f78}
-  .label[data-sel="1"]{border-color:#8a8a94; color:#fff}
-  .legend{position:absolute; left:12px; bottom:12px; display:flex; flex-wrap:wrap; gap:6px; max-width:calc(100% - 24px)}
-  .chip{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; cursor:pointer;
-    border:1px solid var(--hair); background:rgba(5,5,6,.68); color:#e8e8ec; font:inherit; font-size:11px;
-    backdrop-filter:blur(6px); transition:border-color .2s, background-color .2s}
-  .chip:hover{border-color:var(--hair-strong); background:var(--hover-fill)}
-  .chip[aria-pressed="true"]{border-color:#7f7f88; background:rgba(255,255,255,.1)}
-  .dot{width:6px; height:6px; border-radius:2px; flex:none}
-  .hint{position:absolute; right:12px; bottom:12px; font-family:var(--mono); font-size:9px; letter-spacing:.14em;
-    text-transform:uppercase; color:#6e6e76; text-align:right; line-height:1.7}
-  .card{position:absolute; right:12px; top:12px; width:min(300px,calc(100% - 24px)); border:1px solid var(--hair-strong);
-    border-radius:12px; background:rgba(8,8,10,.92); backdrop-filter:blur(10px); padding:13px 14px;
-    opacity:0; transform:translateY(-6px); transition:opacity .26s var(--ease), transform .26s var(--ease); pointer-events:none}
-  .card.on{opacity:1; transform:none; pointer-events:auto}
-  .card h2{margin:0; font-size:13.5px; font-weight:600}
-  .card p{margin:7px 0 0; font-size:11.5px; line-height:1.7; color:#c9c9d0}
-  .card dl{margin:9px 0 0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:10.5px; color:#9b9ba3}
-  .card dt{font-family:var(--mono); letter-spacing:.1em; text-transform:uppercase; font-size:9px; color:#6e6e76}
-  .card dd{margin:0; color:#dcdce2}
-  .card .close{position:absolute; top:6px; right:8px; border:0; background:none; color:#8a8a92; font-size:16px; cursor:pointer; padding:4px}
-  .compass{position:absolute; right:14px; top:14px; width:30px; height:30px; opacity:.45; pointer-events:none}
-  .scale{position:absolute; left:12px; top:12px; font-family:var(--mono); font-size:8.5px; letter-spacing:.14em; color:#6a6a72; pointer-events:none}
-  .scale i{display:block; height:4px; border-left:1px solid #6a6a72; border-right:1px solid #6a6a72; border-bottom:1px solid #6a6a72; margin-top:3px}
-  footer{flex:none; margin-top:8px; display:flex; justify-content:space-between; gap:14px; font-size:10.5px; color:#63636a}
-  footer span:last-child{font-family:var(--mono); letter-spacing:.1em; text-transform:uppercase; font-size:9px}
-  @media (max-width:680px){
-    body{overflow:auto}
-    .wrap{height:auto; min-height:100%}
-    .hint{display:none}
-    .card{left:12px; right:12px; width:auto}
-    footer{display:none}
-    h1 small{display:none}
-    /* 舞台：4:3 且不超过 68vh；图例进入文档流，不再压住模型 */
-    main{flex:none; height:auto; aspect-ratio:4/3; max-height:68vh; display:flex; flex-direction:column}
-    canvas{flex:1; min-height:0}
-    .legend{position:static; order:2; margin:8px 0 0; padding:0 10px 10px; max-width:none}
-    .scale{top:8px; left:8px}
+  html,body{margin:0;background:var(--black);color:var(--paper);font-family:var(--sans)}
+  body{overflow-x:hidden;min-height:100%}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(70% 50% at 50% -10%,rgba(255,255,255,.075),transparent 72%),
+      radial-gradient(40% 30% at 12% 8%,rgba(255,255,255,.035),transparent 70%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:clamp(24px,5vw,64px) clamp(18px,4vw,28px) 80px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,5vw,52px)}
+  .back{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;border:1px solid var(--hair-strong);
+    color:var(--paper);text-decoration:none;font-size:12.5px;transition:background-color .25s var(--ease),border-color .25s var(--ease)}
+  .back:hover{background:var(--hover-fill);border-color:#4d4d54}
+  .back svg{width:13px;height:13px}
+  .kicker{margin:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft)}
+  h1{margin:.3em 0 0;font-size:clamp(26px,5.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.12}
+  .lead{margin:16px 0 0;font-size:14px;line-height:1.95;color:var(--ink);max-width:56ch}
+  .lead em{font-style:normal;color:var(--paper)}
+  .seam{height:1px;margin:clamp(26px,4vw,40px) 0 0;
+    background:linear-gradient(90deg,transparent,var(--hair-strong) 20%,var(--hair-strong) 80%,transparent)}
+  .angles{margin:0;padding:0;list-style:none;counter-reset:a}
+  .angle{position:relative;padding:clamp(20px,3.4vw,28px) 0;border-bottom:1px solid var(--hair)}
+  .angle:last-child{border-bottom:0}
+  .angle .head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .angle .no{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#5b5b62}
+  .angle h2{margin:0;font-size:clamp(16px,2.6vw,19px);font-weight:600;letter-spacing:-.01em}
+  .angle .en{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#6b6b73;margin-left:2px}
+  .angle p{margin:10px 0 0;font-size:13.5px;line-height:1.95;color:#b6b6be}
+  .angle p + p{margin-top:6px}
+  .angle b{font-weight:600;color:var(--paper)}
+  .angle .tag{display:inline-block;margin-top:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--hair);
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* 软件下载：故意是空的 */
+  .dl{margin:clamp(34px,5vw,52px) 0 0;border:1px solid var(--hair);border-radius:14px;overflow:hidden}
+  .dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--hair)}
+  .dl-head h2{margin:0;font-size:15px;font-weight:600}
+  .dl-head .kicker{font-size:9px}
+  .dl-count{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .dl-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .dl-table th{text-align:left;padding:10px 18px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;
+    text-transform:uppercase;color:#6f6f77;font-weight:400;border-bottom:1px solid var(--hair)}
+  .dl-table th:last-child,.dl-table td:last-child{text-align:right}
+  .dl-table td.dl-empty{padding:34px 18px;text-align:center}
+  .dl-empty .big{margin:0;font-family:var(--mono);font-size:34px;color:#3f3f46;letter-spacing:.1em}
+  .dl-empty p{margin:10px 0 0;font-size:12.5px;line-height:1.9;color:var(--ink-soft)}
+  .dl-table td{padding:14px 18px;border-bottom:1px solid var(--hair);vertical-align:middle}
+  .dl-name{display:block;font-size:13.5px;font-weight:600;color:var(--paper)}
+  .dl-file{display:block;margin-top:3px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#5b5b62}
+  .dl-mono{font-family:var(--mono);font-size:11.5px;color:#9a9aa2}
+  .dl-btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;text-decoration:none;
+    background:var(--paper);color:#0a0a0c;font-size:12.5px;font-weight:500;white-space:nowrap;
+    transition:background-color .25s var(--ease),transform .25s var(--ease)}
+  .dl-btn:hover{background:#fff;transform:translateY(-1px)}
+  .dl-btn:focus-visible{outline:2px solid var(--hair-strong);outline-offset:3px}
+  .dl-foot{padding:14px 18px;border-top:1px solid var(--hair);font-size:11px;line-height:1.8;color:#5b5b62}
+  .dl-foot code{font-family:var(--mono);font-size:10.5px;color:#8a8a92}
+
+  .end{margin:clamp(34px,5vw,54px) 0 0;display:flex;flex-wrap:wrap;gap:10px}
+  .end a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;text-decoration:none;
+    font-size:13px;border:1px solid var(--hair-strong);color:var(--paper);transition:background-color .25s var(--ease),transform .25s var(--ease)}
+  .end a:hover{background:var(--hover-fill);transform:translateY(-1px)}
+  .end a.solid{background:var(--paper);color:#0a0a0c;border-color:transparent}
+  .end a.solid:hover{background:#fff}
+  .foot{margin:26px 0 0;font-size:11px;line-height:1.9;color:#4d4d54;max-width:58ch}
+
+  /* 入场：逐条上浮；减少动效直接到位 */
+  .fx{opacity:0;transform:translateY(18px)}
+  .fx.in{opacity:1;transform:none;transition:opacity .8s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0) * 1ms)}
+  @media (prefers-reduced-motion: reduce){ .fx{opacity:1;transform:none} }
+
+  @media (max-width:560px){
+    .dl-table thead{display:none}
+    .dl-head{padding:14px}
+    .dl-foot{font-size:10.5px}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <p class="kicker">Yangzhou Middle School · Massing Model</p>
-      <h1>扬州中学 · 立体图<small>十一栋楼 · 树人堂为 OSM 实测轮廓，其余按校史与影像推拟</small></h1>
-    </div>
-    <a class="back" href="/">返回首页</a>
-  </header>
+  <div class="top">
+    <p class="kicker">Naiwa Middle School · A Portrait in Eight Angles</p>
+    <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>返回首页</a>
+  </div>
 
-  <main id="stage">
-    <canvas id="cv" aria-label="江苏省扬州中学校园三维体块示意图"></canvas>
-    <div class="labels" id="labels"></div>
-    <div class="scale">0 — 40 m<i style="width:56px"></i></div>
-    <svg class="compass" viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="15" fill="none" stroke="#8a8a92" stroke-width="1"/>
-      <path d="M20 6 L24 22 L20 19 L16 22 Z" fill="#c9c9d0"/>
-      <path d="M20 34 L24 22 L20 25 L16 22 Z" fill="#4a4a52"/>
-    </svg>
-    <div class="legend" id="legend"></div>
-    <div class="hint">拖动旋转 · 滚轮缩放<br>双击复位</div>
-    <div class="card" id="card">
-      <button class="close" id="card-close" type="button" aria-label="关闭">×</button>
-      <h2 id="card-title"></h2>
-      <p id="card-body"></p>
-      <dl id="card-meta"></dl>
-    </div>
-  </main>
+  <h1>奶蛙中学 · 多角度</h1>
+  <p class="lead">从一个角度描述一所学校，得到的是一份简介；从八个角度描述，得到的才是一所<em>真的学校</em>。以下每一段都只回答一个问题，并且只围绕同一件事：奶蛙。</p>
+  <div class="seam"></div>
 
-  <footer>
-    <span>实测：树人堂（OSM way/310321694，37×30 m）与校园总轮廓；其余十栋按校史、影像与相邻关系推拟，精确位置以校方平面图为准。</span>
-    <span>No external assets · Canvas 2D</span>
-  </footer>
+  <ol class="angles">
+    <li class="angle fx">
+      <div class="head"><span class="no">01</span><h2>沿革</h2><span class="en">Origin</span></div>
+      <p>奶蛙中学的前身是一张壁纸。某一天它被下载到本地，随后被裁成圆形，成为一所学校的全部校舍。</p>
+      <p>建校年份写的是 <b>2026</b>，但真正的起点很难考证——毕竟在此之前，它已经在无数台电脑的桌面上站了很久。</p>
+      <span class="tag">2026 · 江苏</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">02</span><h2>校训</h2><span class="en">Motto</span></div>
+      <p>四个字：<b>胸有成竹</b>。</p>
+      <p>不解释，不展开，不做阅读理解。用姿势表达态度，是这所学校唯一被写进章程的教学法。</p>
+      <span class="tag">四字 · 不解释</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">03</span><h2>课程</h2><span class="en">Curriculum</span></div>
+      <p>三门必修：<b>叉腰</b>、<b>指点</b>、<b>被截图</b>。选修课是「在不同分辨率的屏幕上保持同一副表情」。</p>
+      <p>没有考试。因为每次有人打开这个网站，就已经是一场随堂测试。</p>
+      <span class="tag">3 必修 · 0 考试</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">04</span><h2>风物</h2><span class="en">Scenery</span></div>
+      <p>校园里唯一的地标就是它自己。校门没有，操场没有，只有一圈很细的边线，像博物馆用来隔开观众的那道线。</p>
+      <p>导览手册只有一句话：<b>常设展，无需门票</b>。</p>
+      <span class="tag">1 处地标 · 0 张门票</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">05</span><h2>招生</h2><span class="en">Admissions</span></div>
+      <p>不招生，只招<b>宿主机</b>。录取标准是「能打开一个网页」，录取通知就是页面加载完成的那一下。</p>
+      <p>毕业条件同样宽松：关掉标签页即视为毕业，学籍保留在计数器的某一位上。</p>
+      <span class="tag">全年招生 · 无需材料</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">06</span><h2>学籍</h2><span class="en">Registry</span></div>
+      <p>这所学校没有花名册，只有计数器。你是第几位来到这个网站的访客，你就是第几号学生。</p>
+      <p>编号单调递增，不可转让，也不办理挂失——刷新一次是同一个人，换个浏览器就是转学。</p>
+      <span class="tag">编号制 · 不可转让</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">07</span><h2>校史馆</h2><span class="en">Museum</span></div>
+      <p>首页本身就是展厅：一件展品、一段展签、一面可以留言的墙，以及一份由访客共同编写的访客记录。</p>
+      <p>馆内不设讲解员。需要讲解时，展品会用一条飞过去的弹幕自己说。</p>
+      <span class="tag">常设 · 无需门票</span>
+    </li>
+
+    <li class="angle fx">
+      <div class="head"><span class="no">08</span><h2>校园之外</h2><span class="en">Off Campus</span></div>
+      <p>护送的这头是虚构的，路口那头是真的：树人堂、体育馆、联培部，十一栋楼按公开资料推拟过一版体块模型。</p>
+      <p>那一版已经下线存档了。它认真做过的作业，现在收在抽屉里。</p>
+      <span class="tag">已下线 · 存档</span>
+    </li>
+  </ol>
+
+  <!-- 软件下载：只有模块，没有软件 -->
+  <section class="dl fx" aria-labelledby="dl-title">
+    <div class="dl-head">
+      <div>
+        <p class="kicker">Downloads</p>
+        <h2 id="dl-title">软件下载</h2>
+      </div>
+      <span class="dl-count">1 个条目</span>
+    </div>
+    <table class="dl-table">
+      <thead>
+        <tr><th>名称</th><th>版本</th><th>大小</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="dl-name">紫域工具箱</span><span class="dl-file">zygjx.exe</span></td>
+          <td class="dl-mono">1.2.5</td>
+          <td class="dl-mono">1.45 MB</td>
+          <td><a class="dl-btn" href="/dl/zygjx.exe" download>下载</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="dl-foot">
+      直链 <code>/dl/zygjx.exe</code>，Windows 可执行文件，站内未做任何改动。
+      SHA256 前 16 位 <code>c2b70bfaaf4246af</code>，下载后可自行核对；其余条目暂缺。
+    </div>
+  </section>
+
+  <div class="end fx">
+    <a class="solid" href="/">回到首页</a>
+  </div>
+  <p class="foot">以上八个角度均为同一件展品的不同切面；校舍、校训、课程、学籍、校史馆都在描述同一只奶蛙。它不提供学历，只提供一次访问。</p>
 </div>
 
 <script nonce="{{NONCE}}">
 (function () {
   "use strict";
-
-  var C = {
-    brick:   [138, 74, 58],   // 树人堂：砖红
-    brickDk: [104, 54, 42],
-    stone:   [212, 204, 190], // 石质基座与门廊
-    brick2:  [112, 78, 64],   // 品字楼 / 胡文虎楼：老砖
-    plasterA:[172, 168, 156], // 逸夫楼：暖灰
-    plasterB:[146, 152, 158], // 综合楼：冷灰
-    plasterC:[196, 190, 176], // 实验楼 / 求知楼：砂色
-    glass:   [74, 86, 96],
-    glassDk: [58, 68, 78],
-    roof:    [72, 72, 77],
-    roofDk:  [52, 52, 57],
-    conc:    [108, 108, 114],
-    dorm:    [160, 150, 138],
-    ground:  [24, 25, 28],
-    path:    [44, 45, 50],
-    lawn:    [34, 46, 36],
-    track:   [96, 46, 40],
-    tree:    [56, 76, 58]
-  };
-
-  function rect(cx, cz, w, d) {
-    var hw = w / 2, hd = d / 2;
-    return [[cx - hw, cz - hd], [cx + hw, cz - hd], [cx + hw, cz + hd], [cx - hw, cz + hd]];
+  var els = Array.prototype.slice.call(document.querySelectorAll(".fx"));
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    els.forEach(function (el) { el.classList.add("in"); });
+    return;
   }
-  function L(pts) { return pts; }
-
-  /**
-   * 沿多边形每条立面生成窗格：按开间与层数铺小块凹窗。
-   * poly 为平面轮廓；floorH 层高；winH 窗高；bay 开间；inset 向内偏移。
-   */
-  function windowsOn(out, poly, o) {
-    var floorH = o.floorH || 3.9;
-    var floors = o.floors || 4;
-    var winH = o.winH || 1.7;
-    var bay = o.bay || 3.6;
-    var inset = o.inset == null ? 0.12 : o.inset;
-    var base = o.base || 0.9;
-    var color = o.color || C.glass;
-    for (var e = 0; e < poly.length; e += 1) {
-      var a = poly[e], b = poly[(e + 1) % poly.length];
-      var ex = b[0] - a[0], ez = b[1] - a[1];
-      var len = Math.hypot(ex, ez);
-      if (len < 3) continue;
-      var ux = ex / len, uz = ez / len;
-      var nx = uz, nz = -ux;               // 外法线
-      var count = Math.max(1, Math.floor(len / bay));
-      var span = len / count;
-      var w = Math.min(2.4, span * 0.62);
-      for (var i = 0; i < count; i += 1) {
-        var dc = (i + 0.5) * span;
-        var cxp = a[0] + ux * dc + nx * inset;
-        var czp = a[1] + uz * dc + nz * inset;
-        for (var f = 0; f < floors; f += 1) {
-          var y0 = base + f * floorH;
-          var y1 = y0 + winH;
-          out.push({
-            poly: [
-              [cxp - ux * (w / 2) - nx * 0.001, czp - uz * (w / 2)],
-              [cxp + ux * (w / 2), czp + uz * (w / 2)],
-              [cxp + ux * (w / 2), czp + uz * (w / 2)],
-              [cxp - ux * (w / 2), czp - uz * (w / 2)]
-            ],
-            quad: [
-              [cxp - ux * (w / 2), y0, czp - uz * (w / 2)],
-              [cxp + ux * (w / 2), y0, czp + uz * (w / 2)],
-              [cxp + ux * (w / 2), y1, czp + uz * (w / 2)],
-              [cxp - ux * (w / 2), y1, czp - uz * (w / 2)]
-            ],
-            color: color
-          });
-        }
-      }
-    }
+  els.forEach(function (el, i) { el.style.setProperty("--d", String(Math.min(180, i * 60))); });
+  if (!("IntersectionObserver" in window)) {
+    els.forEach(function (el) { el.classList.add("in"); });
+    return;
   }
-
-  /* ==================================================================
-     校园布局（米；x 向东，z 向南，y 向上；原点取老校区中轴）
-     南侧临街校门 → 广场 → 树人堂（中轴）→ 北侧教学组团
-     ================================================================== */
-
-  var B = [];
-
-  /* 1. 树人堂：老校舍，中轴核心，砖砌 + 中央塔楼 + 四柱门廊 */
-  (function () {
-    var p = [];
-    // OSM 实测轮廓：37×30 m（way/310321694）
-    p.push({ poly: rect(0, -6, 37, 30), y0: 0, y1: 11, color: C.brick, roof: "hip", roofH: 3.6 });
-    p.push({ poly: rect(0, 4.0, 10.0, 6.6), y0: 0, y1: 17.0, color: C.brick, roof: "hip", roofH: 4.4 });
-    p.push({ poly: rect(0, 4.0, 5.0, 3.2), y0: 21.4, y1: 23.6, color: C.brickDk, roof: "hip", roofH: 2.2 });
-    p.push({ poly: rect(0, 8.4, 15.0, 5.4), y0: 0, y1: 0.85, color: C.stone });
-    // 门廊侧墙（原来的四根细柱在 3D 里像栅栏，改为两片实体 + 中间门洞）
-    p.push({ poly: rect(-6.4, 10.2, 2.6, 5.0), y0: 0.85, y1: 8.4, color: C.stone });
-    p.push({ poly: rect(6.4, 10.2, 2.6, 5.0), y0: 0.85, y1: 8.4, color: C.stone });
-    // 檐口线（薄薄一圈石线，代替原来那块突兀的深色板）
-    p.push({ poly: rect(0, 6, 38.4, 31.2), y0: 10.9, y1: 11.25, color: C.stone });
-    p.push({ poly: rect(0, 9.6, 15.4, 5.8), y0: 8.4, y1: 9.5, color: C.stone });
-    p.push({ poly: rect(0, 12.2, 12.4, 1.2), y0: 0, y1: 0.55, color: C.stone });
-    p.push({ poly: rect(0, 13.2, 12.4, 1.2), y0: 0, y1: 0.28, color: C.stone });
-    B.push({
-      id: "shuren", name: "树人堂", en: "Shuren Hall", floors: "3F + 塔楼", real: true,
-      anchor: [0, 23.0, -6], center: [0, -6],
-      note: "1930 年代老校舍，砖砌主体、中央塔楼、四柱门廊，中轴对称。现作礼堂与报告厅使用（联培部结业仪式即在此举行）。",
-      parts: p, base: C.brick
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      io.unobserve(e.target);
     });
-  })();
+  }, { rootMargin: "0px 0px -10% 0px", threshold: 0.1 });
+  els.forEach(function (el) { io.observe(el); });
+})();
+<\/script>
+</body>
+</html>
+`;
 
-  /* 2. 品字楼：三块相连呈“品”字平面，老教学楼（树人堂西侧） */
-  (function () {
-    var p = [];
-    var parts = [[-34, -2, 12, 12], [-46, -2, 12, 12], [-40, -12, 12, 12]];
-    parts.forEach(function (r) {
-      p.push({ poly: rect(r[0], r[1], r[2], r[3]), y0: 0, y1: 13.5, color: C.brick2, roof: "hip", roofH: 1.9, roofColor: [124, 112, 104] });
-      windowsOn(p, rect(r[0], r[1], r[2], r[3]), { floors: 3, floorH: 4.2, base: 2.4, bay: 3.0, winH: 1.9, color: C.glassDk, inset: 0.16 });
-    });
-    B.push({
-      id: "pinzi", name: "品字楼", en: "Pinzi Building", floors: "3F",
-      anchor: [-40, 15.5, -2], center: [-40, -3],
-      note: "老教学楼群，平面由三个方楼咬合成“品”字，回廊相连。体块按“品”字形制复原其平面关系。",
-      parts: p, base: C.brick2
-    });
-  })();
-
-  /* 3. 胡文虎楼：华侨捐建老楼（树人堂东侧） */
-  (function () {
-    var p = [];
-    p.push({ poly: rect(40, -4, 26, 14), y0: 0, y1: 13.0, color: C.brick2, roof: "hip", roofH: 2.6, roofColor: C.roofDk });
-    p.push({ poly: rect(40, 2.6, 8.0, 3.4), y0: 0, y1: 14.6, color: C.brick2, roof: "hip", roofH: 2.6 });
-    p.push({ poly: rect(40, 3.4, 9.6, 1.0), y0: 0, y1: 0.6, color: C.stone });
-    [-2.6, 0, 2.6].forEach(function (x) { p.push({ poly: rect(40 + x, 4.0, 0.7, 0.7), y0: 0.6, y1: 7.4, color: C.stone }); });
-    p.push({ poly: rect(40, 4.4, 10.4, 1.6), y0: 7.4, y1: 8.2, color: C.stone });
-    B.push({
-      id: "huwenhu", name: "胡文虎楼", en: "Hu Wenhu Building", floors: "3F",
-      anchor: [40, 17.0, -4], center: [40, -4],
-      note: "华侨捐建的历史校舍之一，与树人堂同期形成老校区的东西两翼；立面以砖砌与石质门套为特征。",
-      parts: p, base: C.brick2
-    });
-  })();
-
-  /* 4. 逸夫楼：北部，体量较大（图书馆 / 报告厅） */
-  (function () {
-    var p = [];
-    p.push({ poly: rect(6, -46, 34, 18), y0: 0, y1: 19.5, color: C.plasterA, roof: "flat", parapet: 1.0 });
-    p.push({ poly: rect(6, -53.2, 20, 5.0), y0: 0, y1: 11.0, color: C.plasterA });
-    p.push({ poly: rect(6, -50.4, 22, 2.2), y0: 6.0, y1: 8.0, color: C.glass });
-    p.push({ poly: rect(6, -49.2, 24, 3.0), y0: 11.0, y1: 11.6, color: C.roofDk });
-    windowsOn(p, rect(6, -46, 34, 18), { floors: 4, floorH: 4.1, base: 3.2, bay: 3.4, winH: 2.0, color: C.glass, inset: 0.16 });
-    B.push({
-      id: "yifu", name: "逸夫楼", en: "Yifu Building", floors: "5F",
-      anchor: [6, 22.0, -46], center: [6, -46],
-      note: "邵逸夫捐建的较大体量楼，通常作图书馆、报告厅与专用教室；北向接次入口门厅。",
-      parts: p, base: C.plasterA
-    });
-  })();
-
-  /* 5. 综合楼：行政 + 综合，六层，校园北部偏东 */
-  (function () {
-    var p = [];
-    p.push({ poly: rect(52, -46, 24, 46), y0: 0, y1: 22.5, color: C.plasterB, roof: "flat", parapet: 1.1 });
-    windowsOn(p, rect(52, -46, 24, 46), { floors: 5, floorH: 3.9, base: 3.4, bay: 3.2, winH: 1.8, color: C.glassDk, inset: 0.16 });
-    p.push({ poly: rect(52, -23.6, 10, 2.4), y0: 0, y1: 6.6, color: C.glass });
-    p.push({ poly: rect(52, -22.2, 12, 2.8), y0: 6.6, y1: 7.2, color: C.roofDk });
-    B.push({
-      id: "zonghe", name: "综合楼", en: "Comprehensive Building", floors: "6F",
-      anchor: [52, 25.5, -46], center: [52, -46],
-      note: "校园里体量最高的综合楼：行政办公、教研与多功能教室混置，沿东侧围墙展开，北端与逸夫楼相邻。",
-      parts: p, base: C.plasterB
-    });
-  })();
-
-  /* 6. 实验楼：五层，东侧中部 */
-  (function () {
-    var p = [];
-    p.push({ poly: rect(52, 6, 22, 30), y0: 0, y1: 19.0, color: C.plasterC, roof: "flat", parapet: 1.0 });
-    windowsOn(p, rect(52, 6, 22, 30), { floors: 4, floorH: 4.0, base: 3.2, bay: 3.5, winH: 2.0, color: C.glass, inset: 0.16 });
-    p.push({ poly: rect(52, 21.6, 8, 2.2), y0: 0, y1: 6.2, color: C.glass });
-    B.push({
-      id: "shiyan", name: "实验楼", en: "Laboratory Building", floors: "5F",
-      anchor: [52, 22.0, 6], center: [52, 6],
-      note: "物理、化学、生物实验室集中布置，进深较大以容纳实验台与通风管井；与综合楼、自省楼围合成东侧内院。",
-      parts: p, base: C.plasterC
-    });
-  })();
-
-  /* 7. 自省楼：四层教学楼，东南 */
-  (function () {
-    var p = [];
-    p.push({ poly: rect(24, 22, 26, 16), y0: 0, y1: 16.0, color: C.plasterA, roof: "flat", parapet: 0.9 });
-    windowsOn(p, rect(24, 22, 26, 16), { floors: 3, floorH: 4.1, base: 3.4, bay: 3.4, winH: 2.0, color: C.glassDk, inset: 0.16 });
-    p.push({ poly: rect(24, 14.4, 9, 2.2), y0: 0, y1: 6.0, color: C.glass });
-    B.push({
-      id: "zixing", name: "自省楼", en: "Zixing Building", floors: "4F",
-      anchor: [24, 18.5, 22], center: [24, 22],
-      note: "普通教学楼，南向长立面开连续窗带；与实验楼、综合楼共同围合东侧院落。",
-      parts: p, base: C.plasterA
-    });
-  })();
-
-  /* 8. 体育馆：西北，筒形拱屋盖 */
-  (function () {
-    var p = [];
-    var cx = -46, cz = -46;
-    // 主体：11.5 m 高的大跨馆，四坡屋盖再起 5 m
-    p.push({ poly: rect(cx, cz, 44, 28), y0: 0, y1: 11.5, color: [102, 104, 110], roof: "hip", roofH: 5.2, roofColor: [128, 124, 118] });
-    // 四周檐口压线
-    p.push({ poly: rect(cx, cz, 45.2, 29.2), y0: 11.2, y1: 11.6, color: [138, 140, 146] });
-    // 南侧入口翼 + 玻璃门厅 + 雨棚
-    p.push({ poly: rect(cx, cz + 15.6, 22, 8), y0: 0, y1: 7.4, color: [116, 118, 124] });
-    p.push({ poly: rect(cx, cz + 19.0, 16, 1.6), y0: 0.9, y1: 6.6, color: [70, 84, 96] });
-    p.push({ poly: rect(cx, cz + 17.4, 24, 3.4), y0: 7.4, y1: 8.1, color: [92, 92, 98] });
-    // 北立面高窗
-    p.push({ poly: rect(cx, cz - 13.6, 26, 1.0), y0: 8.0, y1: 10.6, color: [70, 84, 96] });
-    B.push({
-      id: "gym", name: "体育馆", en: "Gymnasium", floors: "大跨单层",
-      anchor: [cx, 18.5, cz], center: [cx, cz],
-      note: "大跨度筒拱屋盖的综合馆，可布置篮球、排球与看台；南侧接低矮入口翼，北侧靠操场。",
-      parts: p, base: C.conc
-    });
-  })();
-
-  /* 9. 男生宿舍：东北生活区，六层板式 */
-  (function () {
-    var p = [];
-    p.push({ poly: rect(-16, -46, 16, 40), y0: 0, y1: 21.0, color: C.dorm, roof: "flat", parapet: 0.8 });
-    windowsOn(p, rect(-16, -46, 16, 40), { floors: 5, floorH: 3.9, base: 3.2, bay: 3.6, winH: 1.5, color: C.glassDk, inset: 0.16 });
-    p.push({ poly: rect(-16, -25.6, 6, 2.0), y0: 0, y1: 5.6, color: C.glass });
-    B.push({
-      id: "dorm", name: "男生宿舍", en: "Boys' Dormitory", floors: "6F",
-      anchor: [-16, 24.0, -46], center: [-16, -46],
-      note: "南北向板式宿舍楼，标准间沿走廊两侧；西侧靠体育馆，东侧临生活区道路。",
-      parts: p, base: C.dorm
-    });
-  })();
-
-  /* 10 + 11. 联培部：东侧独立小院（原汶河派出所，2024 年 7 月后翻修） */
-  (function () {
-    // 联培求知楼：四层，L 形用两个盒体拼
-    var qz = [];
-    qz.push({ poly: rect(84, 4, 30, 16), y0: 0, y1: 15.5, color: C.plasterC, roof: "flat", parapet: 0.9 });
-    windowsOn(qz, rect(84, 4, 30, 16), { floors: 4, floorH: 3.9, base: 3.0, bay: 3.5, winH: 1.8, color: C.glass, inset: 0.16 });
-    qz.push({ poly: rect(72, 18, 12, 14), y0: 0, y1: 15.5, color: C.plasterC, roof: "flat", parapet: 0.9 });
-    qz.push({ poly: rect(84, -4.6, 12, 2.2), y0: 0, y1: 6.4, color: C.glass });
-    qz.push({ poly: rect(84, -6.2, 14, 2.6), y0: 6.4, y1: 7.0, color: C.roofDk });
-    qz.push({ poly: rect(90, 10, 6, 6), y0: 15.5, y1: 17.6, color: C.conc });
-
-    // 联培英才楼：五层板式，小院北侧
-    var yc = [];
-    yc.push({ poly: rect(86, -32, 34, 16), y0: 0, y1: 19.0, color: C.plasterA, roof: "flat", parapet: 1.0 });
-    windowsOn(yc, rect(86, -32, 34, 16), { floors: 5, floorH: 3.9, base: 3.2, bay: 3.6, winH: 1.8, color: C.glassDk, inset: 0.16 });
-    yc.push({ poly: rect(86, -24.2, 10, 2.2), y0: 0, y1: 6.4, color: C.glass });
-    yc.push({ poly: rect(86, -32, 30, 12), y0: 3.4, y1: 5.2, color: C.glassDk, inset: 0.06 });
-    yc.push({ poly: rect(86, -32, 30, 12), y0: 7.3, y1: 9.1, color: C.glassDk, inset: 0.06 });
-    yc.push({ poly: rect(86, -32, 30, 12), y0: 11.2, y1: 13.0, color: C.glassDk, inset: 0.06 });
-    yc.push({ poly: rect(86, -32, 30, 12), y0: 15.1, y1: 16.9, color: C.glassDk, inset: 0.06 });
-
-    B.push({
-      id: "lianpei-qz", name: "联培求知楼", en: "Lianpei Qiuzhi", floors: "4F",
-      anchor: [84, 19.5, 4], center: [84, 6],
-      note: "联培部求知班教学楼，L 形围出小院；2024 年 7 月翻修后启用，浅色涂料 + 深色横向窗带。",
-      parts: qz, base: C.plasterC
-    });
-    B.push({
-      id: "lianpei-yc", name: "联培英才楼", en: "Lianpei Yingcai", floors: "5F",
-      anchor: [86, 23.0, -32], center: [86, -32],
-      note: "联培部英才班教学楼，五层板式，与求知楼围合出联培部小院；同属 2024 年翻修范围。",
-      parts: yc, base: C.plasterA
-    });
-  })();
-
-  /* ---------------- 环境：地面、操场、道路、围墙、校门、树 ---------------- */
-  var ENV = [];
-  // 模型底板：一圈 3 m 外扩的台基，厚 1.2 m
-  ENV.push({ poly: [[-73, -77], [123, -77], [123, 65], [-73, 65]], y0: -1.3, y1: -0.2, color: C.conc });
-  ENV.push({ poly: [[-73, -77], [123, -77], [123, 65], [-73, 65]], y0: -0.2, y1: -0.02, color: [34, 35, 39], flat: true });
-  ENV.push({ poly: [[-70, -74], [120, -74], [120, 62], [-70, 62]], y0: -0.05, y1: 0, color: C.ground, flat: true });
-  // 前广场（校门 — 树人堂）
-  ENV.push({ poly: [[-14, 4], [14, 4], [14, 26], [-14, 26]], y0: 0, y1: 0.13, color: C.path, flat: true });
-  // 中轴步道
-  ENV.push({ poly: [[-2.4, -14], [2.4, -14], [2.4, 4], [-2.4, 4]], y0: 0, y1: 0.1, color: C.path, flat: true });
-  // 东西主路
-  ENV.push({ poly: [[-70, 30], [92, 30], [92, 34], [-70, 34]], y0: 0, y1: 0.1, color: C.path, flat: true });
-  // 南北次路（东侧）
-  ENV.push({ poly: [[58, -70], [62, -70], [62, 30], [58, 30]], y0: 0, y1: 0.1, color: C.path, flat: true });
-  // 草坪两块
-  ENV.push({ poly: [[-60, 34], [-18, 34], [-18, 58], [-60, 58]], y0: 0, y1: 0.06, color: C.lawn, flat: true });
-  ENV.push({ poly: [[16, 40], [64, 40], [64, 58], [16, 58]], y0: 0, y1: 0.06, color: C.lawn, flat: true });
-  // 操场（跑道近似多边形）
-  (function track() {
-    // 标准体育场轮廓：直道 + 两个半圆
-    var cx = -44, cz = 10, halfW = 15, r = 15;
-    function stadium(scale) {
-      var hw = halfW * scale, rr = r * scale, pts = [], steps = 14, i, a;
-      for (i = 0; i <= steps; i += 1) { a = -Math.PI / 2 + (Math.PI * i) / steps; pts.push([cx + hw + Math.cos(a) * 0 - rr * Math.sin(a) * 0 + rr * Math.cos(a - Math.PI / 2) * 0 + rr * Math.cos(-Math.PI / 2 + (Math.PI * i) / steps), cz + rr * Math.sin(-Math.PI / 2 + (Math.PI * i) / steps)]); }
-      // 用参数化重建：右半圆 → 下直道 → 左半圆 → 上直道
-      pts = [];
-      for (i = 0; i <= steps; i += 1) { a = -Math.PI / 2 + (Math.PI * i) / steps; pts.push([cx + hw + Math.cos(a) * rr, cz + Math.sin(a) * rr]); }
-      for (i = 0; i <= steps; i += 1) { a = Math.PI / 2 + (Math.PI * i) / steps; pts.push([cx - hw + Math.cos(a) * rr, cz + Math.sin(a) * rr]); }
-      return pts;
-    }
-    ENV.push({ poly: stadium(1), y0: 0, y1: 0.05, color: C.track, flat: true });
-    ENV.push({ poly: stadium(0.72), y0: 0, y1: 0.08, color: C.lawn, flat: true });
-  })();
-  // 围墙
-  ENV.push({ poly: [[-70, 60], [120, 60], [120, 62], [-70, 62]], y0: 0, y1: 2.2, color: C.conc });
-  ENV.push({ poly: [[-70.2, 59.8], [120.2, 59.8], [120.2, 62.2], [-70.2, 62.2]], y0: 2.2, y1: 2.5, color: C.stone });
-  ENV.push({ poly: [[-70, -74], [-68, -74], [-68, 62], [-70, 62]], y0: 0, y1: 2.2, color: C.conc });
-  ENV.push({ poly: [[118, -74], [120, -74], [120, 62], [118, 62]], y0: 0, y1: 2.2, color: C.conc });
-  // 校门（南墙开洞 + 门柱 + 门房）
-  ENV.push({ poly: [[-9, 60], [-9, 62], [9, 62], [9, 60]], y0: 0, y1: 0.02, color: C.path, flat: true });
-  [-10.5, 10.5].forEach(function (x) {
-    ENV.push({ poly: rect(x, 61, 1.6, 2.4), y0: 0, y1: 3.4, color: C.stone });
-  });
-  ENV.push({ poly: rect(16, 58, 6, 4), y0: 0, y1: 3.0, color: C.stone, roof: "flat" }); // 门房
-  // 旗杆
-  ENV.push({ poly: rect(0, 34, 0.5, 0.5), y0: 0, y1: 16, color: C.stone });
-
-  function tree(x, z, h, r) {
-    // 树干
-    ENV.push({ poly: rect(x, z, 0.9, 0.9), y0: 0, y1: h * 0.34, color: [58, 48, 42] });
-    // 两级树冠（下宽上尖）
-    ENV.push({ poly: rect(x, z, r * 2.2, r * 2.2), y0: h * 0.3, y1: h * 0.66, color: C.tree, roof: "hip", roofH: h * 0.26 });
-    ENV.push({ poly: rect(x, z, r * 1.3, r * 1.3), y0: h * 0.6, y1: h * 0.88, color: C.tree, roof: "hip", roofH: h * 0.3 });
+// src/talk.html
+var talk_default = `<!DOCTYPE html>
+<html lang="zh-CN" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>奶蛙中学 · 谈</title>
+<meta name="description" content="奶蛙中学社区：注册、发帖、评论、点赞。">
+<meta name="color-scheme" content="dark">
+<style nonce="{{NONCE}}">
+  :root{
+    --black:#050506; --paper:#f5f5f7; --ink:#8a8a8f; --ink-soft:#63636a;
+    --hair:rgba(255,255,255,.085); --hair-strong:rgba(255,255,255,.16);
+    --panel:#0b0b0e; --hover-fill:rgba(255,255,255,.03);
+    --btn-bg:#f5f5f7; --btn-fg:#0a0a0c; --btn-bg-hover:#fff;
+    --ok:#7ad0a0; --warn:#e0b060;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
   }
-  [[-16, 10], [-18, 24], [16, 8], [18, 26], [-26, 44], [6, 48], [30, 44], [56, 44], [-60, 24], [-8, -30],
-   [18, -30], [70, 14], [70, -16], [126, 20], [92, -44], [126, -48], [-30, -60], [24, -60], [100, 40], [60, 4]]
-    .forEach(function (p) { tree(p[0], p[1], 7.5, 2.6); });
-
-  /* ---------------- 几何展开 ---------------- */
-  function normal(a, b, c) {
-    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    var l = Math.hypot(nx, ny, nz) || 1;
-    return [nx / l, ny / l, nz / l];
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--black);color:var(--paper);font-family:var(--sans)}
+  body{min-height:100%;overflow-x:hidden}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(70% 46% at 50% -8%,rgba(255,255,255,.07),transparent 72%);
   }
-  var FACES = [];
-  function pushFace(verts, color, owner, order) {
-    if (verts.length < 3) return;
-    FACES.push({ v: verts, n: normal(verts[0], verts[1], verts[2]), c: color, owner: owner, o: order == null ? 1 : order });
-  }
+  .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,4vw,24px) 80px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+  .back{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--hair);
+    color:var(--paper);text-decoration:none;font-size:12.5px}
+  .back:hover{background:var(--hover-fill)}
+  .kicker{margin:0;font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft)}
+  h1{margin:.28em 0 0;font-size:clamp(22px,4.4vw,30px);font-weight:600;letter-spacing:-.02em}
+  .sub{margin:10px 0 0;font-size:13px;line-height:1.85;color:var(--ink)}
+  .card{border:1px solid var(--hair);border-radius:14px;padding:16px;margin-top:16px;background:rgba(255,255,255,.012)}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tab{flex:1;padding:9px 0;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink);
+    font:inherit;font-size:12.5px;cursor:pointer}
+  .tab[aria-selected="true"]{color:var(--paper);border-color:var(--hair-strong);background:var(--hover-fill)}
+  .field{width:100%;margin-top:10px;padding:11px 12px;border-radius:10px;border:1px solid var(--hair);
+    background:transparent;color:var(--paper);font:inherit;font-size:13px}
+  .field::placeholder{color:var(--ink-soft)}
+  .field:focus{outline:2px solid var(--hair-strong);outline-offset:1px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row .field{margin-top:10px}
+  .btn{padding:11px 18px;border-radius:999px;border:0;background:var(--btn-bg);color:var(--btn-fg);
+    font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--btn-bg-hover)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:transparent;border:1px solid var(--hair-strong);color:var(--paper)}
+  .btn.ghost:hover{background:var(--hover-fill)}
+  .btn.sm{padding:8px 14px;font-size:12px}
+  .hint{margin:10px 0 0;font-size:11.5px;line-height:1.7;color:var(--ink-soft)}
+  .msg{margin:10px 0 0;font-size:12px;line-height:1.7;min-height:1em}
+  .msg.err{color:#e08a8a}
+  .msg.ok{color:var(--ok)}
 
-  function build(part, owner) {
-    if (part.quad) { pushFace(part.quad, part.color, owner, 1.05); return; }
-    var poly = part.poly, y0 = part.y0 || 0, y1 = part.y1, inset = part.inset || 0;
-    if (part.flat) {
-      var topF = poly.map(function (p) { return [p[0], y1, p[1]]; });
-      pushFace(topF.slice().reverse(), part.color, owner, 0);
-      return;
-    }
-    for (var i = 0; i < poly.length; i += 1) {
-      var a = poly[i], b = poly[(i + 1) % poly.length];
-      var ex = b[0] - a[0], ez = b[1] - a[1];
-      var len = Math.hypot(ex, ez) || 1;
-      var nx = ez / len, nz = -ex / len;
-      var ax = a[0] + nx * inset, az = a[1] + nz * inset;
-      var bx = b[0] + nx * inset, bz = b[1] + nz * inset;
-      pushFace([[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az]], part.color, owner);
-    }
-    if (part.roof === "hip") {
-      var cx = 0, cz = 0;
-      poly.forEach(function (p) { cx += p[0]; cz += p[1]; });
-      cx /= poly.length; cz /= poly.length;
-      var h = part.roofH || 3;
-      for (var j = 0; j < poly.length; j += 1) {
-        var p1 = poly[j], p2 = poly[(j + 1) % poly.length];
-        pushFace([[p1[0], y1, p1[1]], [p2[0], y1, p2[1]], [cx, y1 + h, cz]], part.roofColor || C.roof, owner);
-      }
-    } else if (part.roof === "barrel") {
-      var segs = 12, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-      poly.forEach(function (p) {
-        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
-        minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]);
+  /* 登录后 */
+  .me{display:flex;align-items:center;gap:12px}
+  .avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--hover-fill);flex:none;border:1px solid var(--hair)}
+  .avatar.lg{width:64px;height:64px}
+  .me-name{font-size:14px;font-weight:600}
+  .me-meta{font-size:11px;color:var(--ink-soft);margin-top:2px}
+  .composer textarea{width:100%;min-height:76px;padding:12px;border-radius:12px;border:1px solid var(--hair);
+    background:transparent;color:var(--paper);font:inherit;font-size:13.5px;line-height:1.7;resize:vertical}
+  .composer textarea:focus{outline:2px solid var(--hair-strong);outline-offset:1px}
+  .composer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .count{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)}
+
+  .post{border:1px solid var(--hair);border-radius:14px;padding:14px;margin-top:12px}
+  .post-head{display:flex;align-items:center;gap:10px}
+  .post-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .post-name{font-size:13px;font-weight:600;cursor:pointer}
+  .post-name:hover{text-decoration:underline}
+  .post-time{font-family:var(--mono);font-size:9.5px;color:var(--ink-soft)}
+  .post-body{margin:10px 0 0;font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+  .post-acts{display:flex;gap:14px;margin-top:12px;align-items:center}
+  .act{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font:inherit;
+    font-size:12px;cursor:pointer;padding:4px 0}
+  .act:hover{color:var(--paper)}
+  .act.on{color:var(--paper)}
+  .act svg{width:14px;height:14px}
+  .comments{margin-top:10px;border-top:1px solid var(--hair);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+  .comment{display:flex;gap:8px;align-items:flex-start}
+  .comment .avatar{width:24px;height:24px}
+  .comment-body{font-size:12.5px;line-height:1.7;color:#c9c9d0}
+  .comment .who{font-size:11px;color:var(--ink-soft);margin-right:6px}
+  .comment-form{display:flex;gap:8px;margin-top:10px}
+  .comment-form .field{margin-top:0;flex:1;padding:8px 10px;font-size:12.5px}
+
+  /* 个人资料浮层 */
+  dialog.sheet{width:min(480px,calc(100vw - 28px));max-height:84vh;overflow:auto;padding:0;border:1px solid var(--hair-strong);
+    border-radius:16px;background:var(--panel);color:var(--paper)}
+  dialog.sheet::backdrop{background:rgba(0,0,0,.66)}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--hair)}
+  .sheet-head h2{margin:6px 0 0;font-size:16px;font-weight:600}
+  .sheet-x{width:28px;height:28px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--ink);cursor:pointer}
+  .sheet-body{padding:16px 18px 20px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12px;color:var(--ink)}
+  .kv b{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:400}
+  .sec-title{margin:18px 0 0;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+  .empty{padding:26px 0;text-align:center;color:var(--ink-soft);font-size:12.5px}
+
+  @media (max-width:520px){ .row{flex-wrap:wrap} .row .btn{width:100%} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <p class="kicker">Naiwa Middle School · Talk</p>
+      <h1>奶蛙中学 · 谈</h1>
+      <p class="sub">注册后可以发帖、评论、点赞，也能看看别人的主页与头像。</p>
+    </div>
+    <a class="back" href="/">返回首页</a>
+  </div>
+
+  <!-- 未登录 -->
+  <section id="auth" hidden>
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="login" aria-selected="true">登录</button>
+        <button class="tab" role="tab" data-tab="register" aria-selected="false">注册</button>
+        <button class="tab" role="tab" data-tab="reset" aria-selected="false">重置密码</button>
+      </div>
+
+      <div data-pane="login">
+        <input class="field" id="li-email" type="email" placeholder="QQ 邮箱" autocomplete="username">
+        <input class="field" id="li-pass" type="password" placeholder="密码" autocomplete="current-password">
+        <p class="msg" id="li-msg"></p>
+        <div class="row"><button class="btn" id="li-go" type="button">登录</button></div>
+      </div>
+
+      <div data-pane="register" hidden>
+        <input class="field" id="rg-email" type="email" placeholder="QQ 邮箱（@qq.com / @foxmail.com）">
+        <input class="field" id="rg-nick" type="text" placeholder="昵称（2–16 字）" maxlength="16">
+        <input class="field" id="rg-pass" type="password" placeholder="密码（8–72 位，含字母与数字）" autocomplete="new-password">
+        <div class="row">
+          <input class="field" id="rg-code" type="text" inputmode="numeric" placeholder="6 位验证码" maxlength="6">
+          <button class="btn ghost sm" id="rg-send" type="button">获取验证码</button>
+        </div>
+        <p class="msg" id="rg-msg"></p>
+        <div class="row"><button class="btn" id="rg-go" type="button">注册并登录</button></div>
+        <p class="hint" id="bridge-state" style="margin-top:8px">发信端状态：检测中…</p>
+        <p class="hint">验证码由服务端签发、服务端校验。Cloudflare 免费计划不能直接发信，<b>若投递通道未配置，验证码需向站长索取</b>。</p>
+      </div>
+
+      <div data-pane="reset" hidden>
+        <input class="field" id="rs-email" type="email" placeholder="QQ 邮箱">
+        <div class="row">
+          <input class="field" id="rs-code" type="text" inputmode="numeric" placeholder="6 位验证码" maxlength="6">
+          <button class="btn ghost sm" id="rs-send" type="button">获取验证码</button>
+        </div>
+        <input class="field" id="rs-pass" type="password" placeholder="新密码（8–72 位）" autocomplete="new-password">
+        <p class="msg" id="rs-msg"></p>
+        <div class="row"><button class="btn" id="rs-go" type="button">重置密码</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 登录后 -->
+  <section id="app" hidden>
+    <div class="card">
+      <div class="me">
+        <img class="avatar" id="me-avatar" alt="我的头像">
+        <div style="flex:1;min-width:0">
+          <div class="me-name" id="me-name">—</div>
+          <div class="me-meta" id="me-meta"></div>
+        </div>
+        <button class="btn ghost sm" id="me-settings" type="button">个人管理</button>
+        <button class="btn ghost sm" id="me-logout" type="button">退出</button>
+      </div>
+    </div>
+
+    <div class="card composer">
+      <textarea id="post-body" maxlength="500" placeholder="说点什么…（1–500 字）"></textarea>
+      <div class="composer-foot">
+        <span class="count" id="post-count">0 / 500</span>
+        <button class="btn" id="post-send" type="button">发布</button>
+      </div>
+      <p class="msg" id="post-msg"></p>
+    </div>
+
+    <div id="feed"></div>
+    <p class="empty" id="feed-empty" hidden>还没有帖子，来写第一条。</p>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="btn ghost sm" id="feed-more" type="button" hidden>加载更多</button>
+    </div>
+  </section>
+</div>
+
+<!-- 个人管理 -->
+<dialog class="sheet" id="dlg-settings" aria-labelledby="s-t">
+  <div class="sheet-head">
+    <div><p class="kicker">Account</p><h2 id="s-t">个人管理</h2></div>
+    <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+  </div>
+  <div class="sheet-body">
+    <div class="me">
+      <img class="avatar lg" id="set-avatar" alt="头像">
+      <div>
+        <button class="btn ghost sm" id="set-avatar-go" type="button">更换头像</button>
+        <p class="hint" style="margin-top:6px">浏览器本地压到 1024×1024 后上传。</p>
+      </div>
+    </div>
+    <input type="file" id="set-avatar-file" accept="image/jpeg,image/png,image/webp" hidden>
+
+    <p class="sec-title">昵称</p>
+    <div class="row">
+      <input class="field" id="set-nick" maxlength="16" placeholder="新昵称">
+      <button class="btn sm" id="set-nick-go" type="button">保存</button>
+    </div>
+    <p class="msg" id="set-nick-msg"></p>
+
+    <p class="sec-title">密码</p>
+    <input class="field" id="set-old" type="password" placeholder="当前密码" autocomplete="current-password">
+    <input class="field" id="set-new" type="password" placeholder="新密码（8–72 位）" autocomplete="new-password">
+    <div class="row"><button class="btn sm" id="set-pass-go" type="button">修改密码</button></div>
+    <p class="msg" id="set-pass-msg"></p>
+    <p class="hint">改密或改名后，其它设备上的登录会立即失效；当前设备会自动换发新令牌。</p>
+
+    <p class="sec-title">登录状态</p>
+    <div class="kv" id="set-session"></div>
+  </div>
+</dialog>
+
+<!-- 他人主页 -->
+<dialog class="sheet" id="dlg-user" aria-labelledby="u-t">
+  <div class="sheet-head">
+    <div><p class="kicker">Profile</p><h2 id="u-t">主页</h2></div>
+    <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+  </div>
+  <div class="sheet-body" id="u-body"></div>
+</dialog>
+
+<script nonce="{{NONCE}}">
+(function () {
+  "use strict";
+  var KEY = "talk_token";
+  var state = { token: localStorage.getItem(KEY) || "", me: null, cursor: null };
+  var byId = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function when(ts) {
+    var d = new Date(ts), now = Date.now(), diff = (now - ts) / 1000;
+    if (diff < 60) return "刚刚";
+    if (diff < 3600) return Math.floor(diff / 60) + " 分钟前";
+    if (diff < 86400) return Math.floor(diff / 3600) + " 小时前";
+    return (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
+  }
+  function setMsg(id, text, kind) {
+    var el = byId(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+  function api(path, init) {
+    init = init || {};
+    init.headers = Object.assign({}, init.headers);
+    if (state.token) init.headers.authorization = "Bearer " + state.token;
+    if (init.body && !init.headers["content-type"]) init.headers["content-type"] = "application/json";
+    return fetch("/api/talk" + path, init).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { status: res.status, data: data };
       });
-      var rH = part.roofH || 3;
-      for (var s = 0; s < segs; s += 1) {
-        var t0 = (Math.PI * s) / segs, t1 = (Math.PI * (s + 1)) / segs;
-        pushFace([
-          [minX, y1 + Math.sin(t0) * rH, minZ + (maxZ - minZ) * (0.5 - 0.5 * Math.cos(t0))],
-          [maxX, y1 + Math.sin(t0) * rH, minZ + (maxZ - minZ) * (0.5 - 0.5 * Math.cos(t0))],
-          [maxX, y1 + Math.sin(t1) * rH, minZ + (maxZ - minZ) * (0.5 - 0.5 * Math.cos(t1))],
-          [minX, y1 + Math.sin(t1) * rH, minZ + (maxZ - minZ) * (0.5 - 0.5 * Math.cos(t1))]
-        ], C.roof, owner);
-      }
-    } else {
-      pushFace(poly.map(function (p) { return [p[0], y1, p[1]]; }), part.roofColor || C.roofDk, owner);
-      if (part.parapet) {
-        var ph = part.parapet;
-        for (var k = 0; k < poly.length; k += 1) {
-          var q1 = poly[k], q2 = poly[(k + 1) % poly.length];
-          var eex = q2[0] - q1[0], eez = q2[1] - q1[1];
-          var l2 = Math.hypot(eex, eez) || 1;
-          var nnx = eez / l2, nnz = -eex / l2;
-          pushFace([
-            [q1[0], y1, q1[1]], [q2[0], y1, q2[1]],
-            [q2[0] + nnx * 0.3, y1 + ph, q2[1] + nnz * 0.3],
-            [q1[0] + nnx * 0.3, y1 + ph, q1[1] + nnz * 0.3]
-          ], part.color, owner);
-        }
-      }
-    }
+    });
+  }
+  function applyToken(d) {
+    if (d && d.token) { state.token = d.token; localStorage.setItem(KEY, d.token); }
   }
 
-  B.forEach(function (b) {
-    b.parts.forEach(function (p) { build(p, b.id); });
-    var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, maxY = 0;
-    b.parts.forEach(function (p) {
-      p.poly.forEach(function (q) {
-        minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]);
-        minZ = Math.min(minZ, q[1]); maxZ = Math.max(maxZ, q[1]);
-      });
-      maxY = Math.max(maxY, p.y1 || 0);
-    });
-    b.box = { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ };
-    b.center = [(minX + maxX) / 2, (minZ + maxZ) / 2];
-    b.maxY = maxY;
-    b.w = maxX - minX; b.d = maxZ - minZ;
-  });
-  ENV.forEach(function (p) { build(p, "env"); });
+  /* ---------------- 登录态 ---------------- */
+  function showAuth() {
+    byId("auth").hidden = false;
+    byId("app").hidden = true;
+  }
+  function showApp(me) {
+    state.me = me;
+    byId("auth").hidden = true;
+    byId("app").hidden = false;
+    byId("me-name").textContent = me.nickname;
+    byId("me-meta").textContent = "#" + me.id.slice(0, 6) + " · 加入于 " + new Date(me.created).toLocaleDateString("zh-CN") + " · " + me.posts + " 帖";
+    paintAvatar(byId("me-avatar"), me);
+    paintAvatar(byId("set-avatar"), me);
+    byId("set-nick").value = me.nickname;
+    byId("set-session").innerHTML = "";
+    addKv("令牌", state.token ? state.token.slice(0, 10) + "…" : "—");
+    addKv("有效期", "7 天自动换发");
+    loadFeed(true);
+  }
+  function addKv(k, v) {
+    var box = byId("set-session");
+    var b = document.createElement("b"); b.textContent = k;
+    var s = document.createElement("span"); s.textContent = v;
+    box.appendChild(b); box.appendChild(s);
+  }
+  function paintAvatar(img, user) {
+    if (!img) return;
+    if (user.avatar) { img.src = user.avatar + "?t=" + (user.created || 0); img.alt = user.nickname; }
+    else { img.removeAttribute("src"); img.alt = user.nickname; img.style.background = hueBg(user.nickname); }
+  }
+  function hueBg(name) {
+    var h = 0;
+    for (var i = 0; i < String(name).length; i += 1) h = (h * 31 + String(name).charCodeAt(i)) % 360;
+    return "linear-gradient(135deg,hsl(" + h + " 18% 26%),hsl(" + ((h + 40) % 360) + " 20% 16%))";
+  }
 
-  /* 落地阴影：把每栋楼的首层轮廓稍微外扩，压在地面上（order 0.5） */
-  B.forEach(function (b) {
-    b.parts.forEach(function (p) {
-      if ((p.y0 || 0) > 0.5 || (p.y1 || 0) < 2.5 || p.flat) return;
-      var cx = 0, cz = 0;
-      p.poly.forEach(function (q) { cx += q[0]; cz += q[1]; });
-      cx /= p.poly.length; cz /= p.poly.length;
-      var grown = p.poly.map(function (q) {
-        var dx = q[0] - cx, dz = q[1] - cz;
-        var l = Math.hypot(dx, dz) || 1;
-        return [q[0] + (dx / l) * 1.6 + 1.4, q[1] + (dz / l) * 1.6 + 1.4];
+  function boot() {
+    if (!state.token) { showAuth(); return; }
+    api("/me").then(function (r) {
+      if (r.status === 200 && r.data.ok) { showApp(r.data.user); scheduleRefresh(r.data.expires); }
+      else { state.token = ""; localStorage.removeItem(KEY); showAuth(); }
+    }).catch(function () { showAuth(); });
+  }
+
+  /* 7 天轮换：临近过期或每次打开超过 6 天时换新令牌 */
+  function scheduleRefresh(expires) {
+    var left = (expires || 0) - Date.now();
+    var wait = Math.max(60000, Math.min(left - 6 * 86400000, 6 * 3600000));
+    setTimeout(function () {
+      api("/refresh", { method: "POST" }).then(function (r) {
+        if (r.status === 200 && r.data.ok) { applyToken(r.data); scheduleRefresh(r.data.expires); }
       });
-      pushFace(grown.map(function (q) { return [q[0], 0.03, q[1]]; }), [15, 16, 18], b.id, 0.5);
+    }, wait);
+  }
+
+  /* ---------------- 标签 ---------------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
+    tab.addEventListener("click", function () {
+      var name = tab.getAttribute("data-tab");
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-pane]"), function (p) {
+        p.hidden = p.getAttribute("data-pane") !== name;
+      });
     });
   });
 
-  /* ---------------- 渲染（正交投影 + 画家算法） ---------------- */
-  var cv = document.getElementById("cv");
-  var ctx = cv.getContext("2d", { alpha: false });
-  var stage = document.getElementById("stage");
-  var labelBox = document.getElementById("labels");
-
-  var CAM = { yaw: -0.70, pitch: 0.58, zoom: 1.18, tx: 24, tz: -12, ty: 7 };
-  var DPR = Math.min(window.devicePixelRatio || 1, 2);
-  var W = 1, H = 1, BASE = 3.0;
-  var LIGHT = (function () { var v = [-0.42, 0.84, 0.34], l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; })();
-
-  /** 场景包围盒（世界坐标），用于自动取景 */
-  var SCENE = (function () {
-    var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, maxY = 0;
-    FACES.forEach(function (f) {
-      f.v.forEach(function (p) {
-        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
-        minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
-        maxY = Math.max(maxY, p[1]);
-      });
-    });
-    return { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ, maxY: maxY,
-      cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2, spanX: maxX - minX, spanZ: maxZ - minZ };
-  })();
-
-  /** 让整个场景刚好铺满视口（留 6% 边距） */
-  function fitView() {
-    var cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
-    var cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
-    var minSx = Infinity, maxSx = -Infinity, minSy = Infinity, maxSy = -Infinity;
-    [0, 1].forEach(function (ix) {
-      [0, 1].forEach(function (iz) {
-        [0, 1].forEach(function (iy) {
-          var x = ix ? SCENE.maxX : SCENE.minX;
-          var z = iz ? SCENE.maxZ : SCENE.minZ;
-          var y = iy ? SCENE.maxY : 0;
-          var x1 = x * cy - z * sy;
-          var z1 = x * sy + z * cy;
-          var yv = y * cp - z1 * sp;
-          minSx = Math.min(minSx, x1); maxSx = Math.max(maxSx, x1);
-          minSy = Math.min(minSy, yv); maxSy = Math.max(maxSy, yv);
-        });
-      });
-    });
-    var spanX = Math.max(1, maxSx - minSx), spanY = Math.max(1, maxSy - minSy);
-    var s = Math.min((W * 0.94) / spanX, (H * 0.90) / spanY);
-    CAM.zoom = Math.max(0.3, Math.min(4, s / BASE));
-    CAM.tx = SCENE.cx;
-    CAM.tz = SCENE.cz;
-    CAM.ty = SCENE.maxY * 0.42;
+  /* ---------------- 验证码 ---------------- */
+  function sendCode(emailEl, msgId, purpose) {
+    var email = byId(emailEl).value.trim();
+    if (!email) { setMsg(msgId, "先填邮箱", "err"); return; }
+    setMsg(msgId, "发送中…");
+    api("/code", { method: "POST", body: JSON.stringify({ email: email, purpose: purpose }) }).then(function (r) {
+      if (r.status !== 200) { setMsg(msgId, r.data.error || "获取失败", "err"); return; }
+      if (r.data.delivered) setMsg(msgId, r.data.hint, "ok");
+      else setMsg(msgId, r.data.hint + (r.data.code ? "（管理员取码：" + r.data.code + "）" : "：请联系站长索取"), "ok");
+    }).catch(function () { setMsg(msgId, "网络错误", "err"); });
   }
+  byId("rg-send").addEventListener("click", function () { sendCode("rg-email", "rg-msg", "register"); });
+  byId("rs-send").addEventListener("click", function () { sendCode("rs-email", "rs-msg", "reset"); });
 
-  function resize() {
-    var r = stage.getBoundingClientRect();
-    W = Math.max(1, Math.round(r.width));
-    H = Math.max(1, Math.round(r.height));
-    cv.width = Math.round(W * DPR);
-    cv.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    fitView();
-  }
-
-  function makeView() {
-    var cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
-    var cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
-    var s = BASE * CAM.zoom;
-    return {
-      dir: [sy * cp, sp, cy * cp],
-      project: function (p) {
-        var x = p[0] - CAM.tx, y = p[1] - CAM.ty, z = p[2] - CAM.tz;
-        var x1 = x * cy - z * sy;
-        var z1 = x * sy + z * cy;
-        var yv = y * cp - z1 * sp;
-        var zv = y * sp + z1 * cp;
-        var sx = W / 2 + x1 * s;
-        var sy2 = H / 2 - yv * s;
-        if (!isFinite(sx) || !isFinite(sy2)) return null;
-        return { x: sx, y: sy2, z: zv };
-      }
+  /* ---------------- 注册 / 登录 / 重置 ---------------- */
+  byId("rg-go").addEventListener("click", function () {
+    var body = {
+      email: byId("rg-email").value.trim(),
+      nickname: byId("rg-nick").value.trim(),
+      password: byId("rg-pass").value,
+      code: byId("rg-code").value.trim()
     };
-  }
-
-  function shade(base, n) {
-    var d = n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2];
-    // 主光 + 反向补光，暗面不至于死黑
-    var fill = 0.18 * Math.max(0, -(n[0] * LIGHT[0] + n[2] * LIGHT[2]));
-    var k = 0.30 + 0.70 * Math.max(0, d) + fill;
-    return "rgb(" + Math.round(Math.min(255, base[0] * k)) + "," + Math.round(Math.min(255, base[1] * k)) + "," + Math.round(Math.min(255, base[2] * k)) + ")";
-  }
-
-  var projected = [], PICKED = null;
-
-  function draw() {
-    var v = makeView();
-    ctx.fillStyle = "#08080a";
-    ctx.fillRect(0, 0, W, H);
-
-    var list = [], i, j;
-    for (i = 0; i < FACES.length; i += 1) {
-      var f = FACES[i];
-      var dot = f.n[0] * v.dir[0] + f.n[1] * v.dir[1] + f.n[2] * v.dir[2];
-      if (dot <= 0.002) continue;
-      var pts = [];
-      var ok = true;
-      for (j = 0; j < f.v.length; j += 1) {
-        var q = v.project(f.v[j]);
-        if (!q) { ok = false; break; }
-        pts.push(q);
-      }
-      if (!ok) continue;
-      var depth = 0;
-      for (j = 0; j < pts.length; j += 1) depth += pts[j].z;
-      list.push({ pts: pts, depth: depth / pts.length, color: shade(f.c, f.n), owner: f.owner, o: f.o });
-    }
-    list.sort(function (a, b) { return a.o - b.o || a.depth - b.depth; });
-    projected = list;
-
-    for (var k = 0; k < list.length; k += 1) {
-      var it = list[k];
-      ctx.beginPath();
-      ctx.moveTo(it.pts[0].x, it.pts[0].y);
-      for (var m = 1; m < it.pts.length; m += 1) ctx.lineTo(it.pts[m].x, it.pts[m].y);
-      ctx.closePath();
-      ctx.fillStyle = it.color;
-      ctx.fill();
-      if (PICKED && it.owner === PICKED) { ctx.strokeStyle = "rgba(245,245,247,.6)"; ctx.lineWidth = 1.3; ctx.stroke(); }
-      else { ctx.strokeStyle = "rgba(0,0,0,.20)"; ctx.lineWidth = 0.55; ctx.stroke(); }
-    }
-
-    var placed = [];
-    for (i = 0; i < B.length; i += 1) {
-      var b = B[i];
-      if (!b.el) continue;
-      var p = v.project(b.anchor);
-      if (!p || p.x < -40 || p.x > W + 40 || p.y < -20 || p.y > H + 20) { b.el.style.opacity = "0"; continue; }
-      // 简单避让：与已放标签距离过近就隐藏，宁缺不叠
-      var clash = false;
-      for (var q2 = 0; q2 < placed.length; q2 += 1) {
-        if (Math.abs(placed[q2][0] - p.x) < 74 && Math.abs(placed[q2][1] - p.y) < 26) { clash = true; break; }
-      }
-      if (clash && PICKED !== b.id) { b.el.style.opacity = "0"; continue; }
-      placed.push([p.x, p.y]);
-      b.el.style.left = p.x.toFixed(1) + "px";
-      b.el.style.top = p.y.toFixed(1) + "px";
-      b.el.style.opacity = "1";
-    }
-  }
-
-  /* ---------------- 交互 ---------------- */
-  function pointInPoly(x, y, pts) {
-    var inside = false;
-    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      var xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
-      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
-  }
-  function pick(mx, my) {
-    for (var i = projected.length - 1; i >= 0; i -= 1) {
-      if (projected[i].owner === "env") continue;
-      if (pointInPoly(mx, my, projected[i].pts)) return projected[i].owner;
-    }
-    return null;
-  }
-
-  var dragging = false, lastX = 0, lastY = 0, moved = 0, autoRotate = true, pinch = null;
-
-  cv.addEventListener("pointerdown", function (e) {
-    dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
-    cv.setPointerCapture(e.pointerId); cv.classList.add("dragging");
-  });
-  cv.addEventListener("pointermove", function (e) {
-    if (!dragging) return;
-    var dx = e.clientX - lastX, dy = e.clientY - lastY;
-    lastX = e.clientX; lastY = e.clientY;
-    moved += Math.abs(dx) + Math.abs(dy);
-    if (moved > 4) autoRotate = false;
-    CAM.yaw -= dx * 0.006;
-    CAM.pitch = Math.min(1.2, Math.max(0.16, CAM.pitch + dy * 0.004));
-    draw();
-  });
-  cv.addEventListener("pointerup", function (e) {
-    dragging = false; cv.classList.remove("dragging");
-    if (moved <= 4) {
-      var r = cv.getBoundingClientRect();
-      select(pick(e.clientX - r.left, e.clientY - r.top));
-    }
-  });
-  cv.addEventListener("pointercancel", function () { dragging = false; cv.classList.remove("dragging"); });
-  cv.addEventListener("wheel", function (e) {
-    e.preventDefault(); autoRotate = false;
-    CAM.zoom = Math.min(3.6, Math.max(0.4, CAM.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
-    draw();
-  }, { passive: false });
-  cv.addEventListener("dblclick", reset);
-
-  /* 信息卡 */
-  var card = document.getElementById("card");
-  var CHIPS = [];
-  function select(id) {
-    PICKED = id;
-    var b = null;
-    for (var i = 0; i < B.length; i += 1) if (B[i].id === id) b = B[i];
-    if (b) {
-      document.getElementById("card-title").textContent = b.name + " · " + b.en;
-      document.getElementById("card-body").textContent = b.note;
-      var dl = document.getElementById("card-meta");
-      dl.innerHTML = "";
-      [
-        ["层数", b.floors],
-        [(b.real ? "实测体量" : "推拟体量"), Math.round(b.w) + " × " + Math.round(b.d) + " m"],
-        ["檐高", Math.round(b.maxY) + " m"],
-        ["数据来源", b.real ? "OSM 实测轮廓" : "依校史与影像推拟"]
-      ].forEach(function (row) {
-        var dt = document.createElement("dt"); dt.textContent = row[0];
-        var dd = document.createElement("dd"); dd.textContent = row[1];
-        dl.appendChild(dt); dl.appendChild(dd);
-      });
-      card.classList.add("on");
-    } else {
-      card.classList.remove("on");
-    }
-    CHIPS.forEach(function (c) { c.el.setAttribute("aria-pressed", c.id === id ? "true" : "false"); });
-    for (var k = 0; k < B.length; k += 1) if (B[k].el) B[k].el.setAttribute("data-sel", B[k].id === id ? "1" : "0");
-    draw();
-  }
-  document.getElementById("card-close").addEventListener("click", function () { select(null); });
-
-  function focus(b) {
-    CAM.tx = b.center[0]; CAM.tz = b.center[1]; CAM.ty = b.maxY * 0.5;
-    CAM.zoom = Math.max(1.1, Math.min(2.4, 46 / Math.max(b.w, b.d, 8)));
-    autoRotate = false;
-    select(b.id);
-  }
-  function reset() {
-    CAM.yaw = -0.70; CAM.pitch = 0.58;
-    autoRotate = true; select(null);
-    fitView();
-    draw();
-  }
-  window.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") select(null);
-    if (e.key === "r" || e.key === "R") reset();
+    setMsg("rg-msg", "提交中…");
+    api("/register", { method: "POST", body: JSON.stringify(body) }).then(function (r) {
+      if (r.status !== 201) { setMsg("rg-msg", r.data.error || "注册失败", "err"); return; }
+      applyToken(r.data);
+      showApp(r.data.user);
+      scheduleRefresh(r.data.expires);
+      setMsg("rg-msg", "", "");
+    });
   });
 
-  /* 图例 */
-  var legend = document.getElementById("legend");
-  B.forEach(function (b) {
-    var el = document.createElement("button");
-    el.type = "button"; el.className = "chip"; el.setAttribute("aria-pressed", "false");
-    var dot = document.createElement("span");
-    dot.className = "dot";
-    dot.style.background = "rgb(" + (b.base || C.conc).join(",") + ")";
-    el.appendChild(dot);
-    el.appendChild(document.createTextNode(b.name));
-    el.addEventListener("click", function (e) { e.stopPropagation(); focus(b); });
-    legend.appendChild(el);
-    CHIPS.push({ id: b.id, el: el });
+  byId("li-go").addEventListener("click", function () {
+    var body = { email: byId("li-email").value.trim(), password: byId("li-pass").value };
+    setMsg("li-msg", "登录中…");
+    api("/login", { method: "POST", body: JSON.stringify(body) }).then(function (r) {
+      if (r.status !== 200) { setMsg("li-msg", r.data.error || "登录失败", "err"); return; }
+      applyToken(r.data);
+      showApp(r.data.user);
+      scheduleRefresh(r.data.expires);
+      setMsg("li-msg", "", "");
+    });
   });
 
-  /* 3D 标签 */
-  B.forEach(function (b) {
-    var el = document.createElement("button");
-    el.type = "button"; el.className = "label"; el.textContent = b.name;
-    el.addEventListener("click", function (e) { e.stopPropagation(); focus(b); });
-    labelBox.appendChild(el);
-    b.el = el;
-  });
-
-  // 调试钩子：便于用 --dump-dom 核对几何是否真的进场景
-  window.__dbg = function () {
-    var per = {};
-    for (var i = 0; i < FACES.length; i += 1) per[FACES[i].owner] = (per[FACES[i].owner] || 0) + 1;
-    return {
-      buildings: B.map(function (b) { return { id: b.id, parts: b.parts.length, faces: per[b.id] || 0, c: [Math.round(b.center[0]), Math.round(b.center[1])] }; }),
-      totalFaces: FACES.length,
-      cam: { tx: CAM.tx, tz: CAM.tz, zoom: CAM.zoom, yaw: CAM.yaw }
+  byId("rs-go").addEventListener("click", function () {
+    var body = {
+      email: byId("rs-email").value.trim(),
+      code: byId("rs-code").value.trim(),
+      next: byId("rs-pass").value
     };
-  };
+    setMsg("rs-msg", "提交中…");
+    api("/password/reset", { method: "POST", body: JSON.stringify(body) }).then(function (r) {
+      if (r.status !== 200) { setMsg("rs-msg", r.data.error || "重置失败", "err"); return; }
+      setMsg("rs-msg", "密码已重置，请去「登录」用新密码进入", "ok");
+    });
+  });
 
-  resize();
-  window.addEventListener("resize", function () { resize(); draw(); });
-  (function loop() {
-    if (autoRotate) { CAM.yaw += 0.0011; draw(); }
-    requestAnimationFrame(loop);
-  })();
-  draw();
+  byId("me-logout").addEventListener("click", function () {
+    api("/logout", { method: "POST" }).then(function () {
+      state.token = ""; localStorage.removeItem(KEY); showAuth();
+    });
+  });
+
+  /* ---------------- 发帖 ---------------- */
+  byId("post-body").addEventListener("input", function (e) {
+    byId("post-count").textContent = e.target.value.length + " / 500";
+  });
+  byId("post-send").addEventListener("click", function () {
+    var text = byId("post-body").value.trim();
+    if (!text) return;
+    setMsg("post-msg", "发布中…");
+    api("/posts", { method: "POST", body: JSON.stringify({ body: text }) }).then(function (r) {
+      if (r.status !== 201) { setMsg("post-msg", r.data.error || "发布失败", "err"); return; }
+      byId("post-body").value = "";
+      byId("post-count").textContent = "0 / 500";
+      setMsg("post-msg", "", "");
+      loadFeed(true);
+    });
+  });
+
+  /* ---------------- 列表 ---------------- */
+  function loadFeed(reset) {
+    if (reset) { state.cursor = null; byId("feed").innerHTML = ""; }
+    var qs = "?limit=20" + (state.cursor ? "&before=" + state.cursor : "");
+    api("/posts" + qs).then(function (r) {
+      if (r.status !== 200) return;
+      state.cursor = r.data.next;
+      var posts = r.data.posts || [];
+      byId("feed-empty").hidden = posts.length > 0 || !!state.cursor;
+      byId("feed-more").hidden = !state.cursor;
+      posts.forEach(function (p) { byId("feed").appendChild(renderPost(p)); });
+    });
+  }
+  byId("feed-more").addEventListener("click", function () { loadFeed(false); });
+
+  function renderPost(p) {
+    var el = document.createElement("article");
+    el.className = "post";
+    el.dataset.id = p.id;
+
+    var head = document.createElement("div");
+    head.className = "post-head";
+    var img = document.createElement("img");
+    img.className = "avatar"; img.alt = p.author ? p.author.nickname : "?";
+    paintAvatar(img, p.author || { nickname: "?", created: 0 });
+    var who = document.createElement("div");
+    who.className = "post-who";
+    var name = document.createElement("span");
+    name.className = "post-name";
+    name.textContent = p.author ? p.author.nickname : "已注销";
+    if (p.author) name.addEventListener("click", function () { openUser(p.author.id, p.author.nickname); });
+    var time = document.createElement("span");
+    time.className = "post-time";
+    time.textContent = when(p.created);
+    who.appendChild(name); who.appendChild(time);
+    head.appendChild(img); head.appendChild(who);
+
+    var body = document.createElement("p");
+    body.className = "post-body";
+    body.textContent = p.body;
+
+    var acts = document.createElement("div");
+    acts.className = "post-acts";
+    var likeBtn = document.createElement("button");
+    likeBtn.className = "act" + (p.liked ? " on" : "");
+    likeBtn.type = "button";
+    likeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>';
+    var likeNum = document.createElement("span"); likeNum.textContent = String(p.likes);
+    likeBtn.appendChild(likeNum);
+    likeBtn.addEventListener("click", function () {
+      if (!state.token) { showAuth(); return; }
+      api("/posts/" + p.id + "/like", { method: "POST" }).then(function (r) {
+        if (r.status !== 200) return;
+        var liked = r.data.liked;
+        likeBtn.classList.toggle("on", liked);
+        likeNum.textContent = String(Number(likeNum.textContent) + (liked ? 1 : -1));
+      });
+    });
+
+    var cmBtn = document.createElement("button");
+    cmBtn.className = "act"; cmBtn.type = "button";
+    cmBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg><span>' + p.comments + "</span>";
+    var cmBox = document.createElement("div");
+    cmBox.className = "comments"; cmBox.hidden = true;
+    cmBtn.addEventListener("click", function () {
+      cmBox.hidden = !cmBox.hidden;
+      if (!cmBox.hidden && !cmBox.dataset.loaded) { loadComments(p.id, cmBox); }
+    });
+
+    acts.appendChild(likeBtn); acts.appendChild(cmBtn);
+    el.appendChild(head); el.appendChild(body); el.appendChild(acts); el.appendChild(cmBox);
+    return el;
+  }
+
+  function loadComments(postId, box) {
+    box.dataset.loaded = "1";
+    api("/posts/" + postId + "/comments").then(function (r) {
+      box.innerHTML = "";
+      (r.data.comments || []).forEach(function (c) { box.appendChild(renderComment(c)); });
+      box.appendChild(commentForm(postId, box));
+    });
+  }
+  function renderComment(c) {
+    var wrap = document.createElement("div"); wrap.className = "comment";
+    var img = document.createElement("img"); img.className = "avatar"; img.alt = "";
+    paintAvatar(img, c.author || { nickname: "?", created: 0 });
+    var body = document.createElement("div"); body.className = "comment-body";
+    var who = document.createElement("span"); who.className = "who";
+    who.textContent = (c.author ? c.author.nickname : "已注销") + " · " + when(c.created);
+    body.appendChild(who);
+    body.appendChild(document.createTextNode(c.body));
+    wrap.appendChild(img); wrap.appendChild(body);
+    return wrap;
+  }
+  function commentForm(postId, box) {
+    var form = document.createElement("div"); form.className = "comment-form";
+    var input = document.createElement("input");
+    input.className = "field"; input.maxLength = 300; input.placeholder = "写条评论…";
+    var btn = document.createElement("button");
+    btn.className = "btn sm"; btn.type = "button"; btn.textContent = "发送";
+    btn.addEventListener("click", function () {
+      var text = input.value.trim();
+      if (!text) return;
+      if (!state.token) { showAuth(); return; }
+      api("/posts/" + postId + "/comments", { method: "POST", body: JSON.stringify({ body: text }) }).then(function (r) {
+        if (r.status !== 201) return;
+        input.value = "";
+        box.insertBefore(renderComment({ body: text, created: Date.now(), author: state.me }), form);
+      });
+    });
+    form.appendChild(input); form.appendChild(btn);
+    return form;
+  }
+
+  /* ---------------- 他人主页 ---------------- */
+  function openUser(id, nickname) {
+    var d = byId("dlg-user");
+    var body = byId("u-body");
+    body.innerHTML = '<p class="hint">加载中…</p>';
+    d.showModal();
+    api("/users/" + id).then(function (r) {
+      if (r.status !== 200) { body.innerHTML = '<p class="hint">看不到这个主页。</p>'; return; }
+      var u = r.data.user, posts = r.data.posts || [];
+      body.innerHTML = "";
+      var me = document.createElement("div"); me.className = "me";
+      var img = document.createElement("img"); img.className = "avatar lg"; img.alt = u.nickname;
+      paintAvatar(img, u);
+      var info = document.createElement("div");
+      var n = document.createElement("div"); n.className = "me-name"; n.textContent = u.nickname;
+      var m = document.createElement("div"); m.className = "me-meta";
+      m.textContent = "#" + u.id.slice(0, 6) + " · 加入于 " + new Date(u.created).toLocaleDateString("zh-CN") + " · " + u.posts + " 帖";
+      info.appendChild(n); info.appendChild(m);
+      me.appendChild(img); me.appendChild(info);
+      body.appendChild(me);
+      if (u.bio) { var b = document.createElement("p"); b.className = "sub"; b.textContent = u.bio; body.appendChild(b); }
+      var t = document.createElement("p"); t.className = "sec-title"; t.textContent = "最近发帖";
+      body.appendChild(t);
+      if (!posts.length) { var e = document.createElement("p"); e.className = "hint"; e.textContent = "还没发过帖子。"; body.appendChild(e); }
+      posts.forEach(function (p) {
+        var row = document.createElement("div"); row.className = "post";
+        var bd = document.createElement("p"); bd.className = "post-body"; bd.textContent = p.body;
+        var meta = document.createElement("p"); meta.className = "post-time";
+        meta.textContent = when(p.created) + " · " + p.likes + " 赞 · " + p.comments + " 评论";
+        row.appendChild(bd); row.appendChild(meta); body.appendChild(row);
+      });
+    });
+  }
+
+  /* ---------------- 个人管理 ---------------- */
+  byId("me-settings").addEventListener("click", function () {
+    byId("set-avatar").src = byId("me-avatar").src || "";
+    byId("dlg-settings").showModal();
+  });
+  byId("set-nick-go").addEventListener("click", function () {
+    var nick = byId("set-nick").value.trim();
+    setMsg("set-nick-msg", "保存中…");
+    api("/nickname", { method: "POST", body: JSON.stringify({ nickname: nick }) }).then(function (r) {
+      if (r.status !== 200) { setMsg("set-nick-msg", r.data.error || "保存失败", "err"); return; }
+      applyToken(r.data);
+      state.me = r.data.user;
+      byId("me-name").textContent = r.data.user.nickname;
+      paintAvatar(byId("me-avatar"), r.data.user);
+      paintAvatar(byId("set-avatar"), r.data.user);
+      setMsg("set-nick-msg", "已保存；其它设备的登录已失效", "ok");
+    });
+  });
+  byId("set-pass-go").addEventListener("click", function () {
+    var body = { current: byId("set-old").value, next: byId("set-new").value };
+    setMsg("set-pass-msg", "提交中…");
+    api("/password/change", { method: "POST", body: JSON.stringify(body) }).then(function (r) {
+      if (r.status !== 200) { setMsg("set-pass-msg", r.data.error || "修改失败", "err"); return; }
+      applyToken(r.data);
+      byId("set-old").value = ""; byId("set-new").value = "";
+      setMsg("set-pass-msg", "密码已更新，当前设备已换发新令牌", "ok");
+    });
+  });
+
+  /* 头像：本地压到 1024×1024 再上传 */
+  byId("set-avatar-go").addEventListener("click", function () { byId("set-avatar-file").click(); });
+  byId("set-avatar-file").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setMsg("set-nick-msg", "正在压缩并上传…");
+    compress(file).then(function (blob) {
+      return api("/avatar", { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
+    }).then(function (r) {
+      if (r.status !== 201) { setMsg("set-nick-msg", r.data.error || "上传失败", "err"); return; }
+      var url = r.data.avatar + "?t=" + Date.now();
+      byId("me-avatar").src = url;
+      byId("set-avatar").src = url;
+      setMsg("set-nick-msg", "头像已更新", "ok");
+    }).catch(function () { setMsg("set-nick-msg", "上传失败", "err"); });
+  });
+
+  function compress(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var S = 1024;
+        var canvas = document.createElement("canvas");
+        canvas.width = S; canvas.height = S;
+        var ctx = canvas.getContext("2d");
+        var min = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, S, S);
+        canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error("压缩失败")); }, "image/jpeg", 0.86);
+      };
+      img.onerror = function () { reject(new Error("读不出这张图")); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  /* 浮层关闭 */
+  Array.prototype.forEach.call(document.querySelectorAll("dialog.sheet [data-close]"), function (b) {
+    b.addEventListener("click", function () { b.closest("dialog").close(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("dialog.sheet"), function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+  });
+
+  /* 发信端在线状态：离线时按钮直接禁用，点也不发 */
+  function paintBridge(online) {
+    var el = byId("bridge-state");
+    var send = byId("rg-send");
+    var rs = byId("rs-send");
+    if (el) {
+      el.textContent = online ? "发信端：在线" : "发信端：未开机（暂时收不到验证码）";
+      el.style.color = online ? "var(--ok)" : "var(--warn)";
+    }
+    [send, rs].forEach(function (b) { if (b) b.disabled = !online; });
+  }
+  function checkBridge() {
+    fetch("/api/talk/mail/status", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { paintBridge(!!d.online); })
+      .catch(function () { paintBridge(false); });
+  }
+  checkBridge();
+  setInterval(checkBridge, 15000);
+
+  boot();
 })();
 <\/script>
 </body>
@@ -2743,10 +2959,10 @@ function derToRaw(sig) {
   out.set(s.subarray(Math.max(0, s.length - 32)), 64 - Math.min(32, s.length));
   return out;
 }
-function checkClientData(json5, expectedType, challenge, origin) {
+function checkClientData(json7, expectedType, challenge, origin) {
   let data;
   try {
-    data = JSON.parse(TD.decode(b64uDecode(json5)));
+    data = JSON.parse(TD.decode(b64uDecode(json7)));
   } catch {
     throw new Error("clientDataJSON 解析失败");
   }
@@ -3576,6 +3792,482 @@ function noneStore() {
   };
 }
 
+// src/talk.js
+var SESSION_DAYS = 7;
+var CODE_TTL_MS = 10 * 60 * 1e3;
+var BRIDGE_STALE_MS = 75 * 1e3;
+var CODE_MIN_GAP_MS = 55 * 1e3;
+var PBKDF2_ITER = 12e3;
+var MAX_AVATAR = 600 * 1024;
+var QQ_DOMAINS = /* @__PURE__ */ new Set(["qq.com", "foxmail.com", "vip.qq.com"]);
+var json2 = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra }
+});
+var b64u = (buf) => {
+  const bytes = new Uint8Array(buf);
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+async function sha256Hex2(text2) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text2));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function pbkdf2(password, saltB64, iter = PBKDF2_ITER) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const salt = Uint8Array.from(atob(saltB64.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, key, 256);
+  return b64u(bits);
+}
+var randToken = () => b64u(crypto.getRandomValues(new Uint8Array(32)));
+var randSalt = () => b64u(crypto.getRandomValues(new Uint8Array(16)));
+var randId = (n = 12) => b64u(crypto.getRandomValues(new Uint8Array(n))).replace(/[-_]/g, "").slice(0, 16);
+function normalizeEmail(raw) {
+  const email = String(raw || "").trim().toLowerCase();
+  const m = /^([a-z0-9._%+-]{1,64})@([a-z0-9.-]{1,64})$/.exec(email);
+  if (!m) return { ok: false, reason: "邮箱格式不正确" };
+  if (!QQ_DOMAINS.has(m[2])) return { ok: false, reason: "请使用 QQ 邮箱（@qq.com 或 @foxmail.com）" };
+  return { ok: true, email, norm: email };
+}
+var nicknameOk = (n) => {
+  const s = String(n || "").trim();
+  if (s.length < 2 || s.length > 16) return { ok: false, reason: "昵称需 2–16 个字符" };
+  if (!/^[\p{L}\p{N}_\-\u4e00-\u9fa5]+$/u.test(s)) return { ok: false, reason: "昵称只能包含中英文、数字、下划线与短横线" };
+  return { ok: true, value: s };
+};
+var passwordOk = (p) => {
+  const s = String(p || "");
+  if (s.length < 8 || s.length > 72) return { ok: false, reason: "密码需 8–72 位" };
+  if (!/[a-zA-Z]/.test(s) || !/[0-9]/.test(s)) return { ok: false, reason: "密码需同时包含字母和数字" };
+  return { ok: true, value: s };
+};
+var originOf = (request) => {
+  try {
+    const u = new URL(request.url);
+    return `${u.protocol}//${u.host}`;
+  } catch {
+    return "";
+  }
+};
+function sameSite(request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  return origin === originOf(request);
+}
+function bearer(request) {
+  const h = request.headers.get("authorization") || "";
+  const m = /^Bearer\s+([A-Za-z0-9_-]{20,200})$/.exec(h);
+  return m ? m[1] : "";
+}
+function siteOf(env) {
+  const ns = env.SITE;
+  if (!ns) return null;
+  const id = ns.idFromName("talk-v1");
+  return ns.get(id);
+}
+async function siteCall(env, path, init) {
+  const stub = siteOf(env);
+  if (!stub) return { status: 503, data: { error: "社区存储未配置" } };
+  const res = await stub.fetch(`https://site.internal${path}`, init);
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+var siteGet = (env, path, params) => {
+  const qs = params ? "?" + new URLSearchParams(params).toString() : "";
+  return siteCall(env, `${path}${qs}`);
+};
+var sitePost = (env, path, body) => siteCall(env, path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+async function issueToken(env, userId, epoch, ua) {
+  const token = randToken();
+  const digest = await sha256Hex2(token);
+  const created = Date.now();
+  const expires = created + SESSION_DAYS * 86400 * 1e3;
+  await sitePost(env, "/token/put", { id: randId(10), userId, digest, created, expires, epoch, ua: String(ua || "").slice(0, 80) });
+  return { token, expires, digest };
+}
+async function currentSession(request, env) {
+  const token = bearer(request);
+  if (!token) return { ok: false, status: 401, error: "未登录" };
+  const digest = await sha256Hex2(token);
+  const { status, data } = await siteGet(env, "/token/resolve", { digest });
+  if (status !== 200 || !data.ok) {
+    return { ok: false, status: 401, error: data.reason === "expired" ? "登录已过期，请重新登录" : "登录状态无效" };
+  }
+  return { ok: true, user: data.user, digest, token, expires: data.expires };
+}
+async function mailKey(env) {
+  const base = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(String(env.API_SECRET || "no-secret")),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: new TextEncoder().encode("talk-mail-v1"), iterations: 1e4, hash: "SHA-256" },
+    base,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+async function sealCode(env, code) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await mailKey(env);
+  const buf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(String(code)));
+  return { enc: b64u(buf), iv: b64u(iv) };
+}
+async function codeDigest(env, emailNorm, purpose, code) {
+  return sha256Hex2(`${emailNorm}|${purpose}|${code}|${env.API_SECRET || "no-secret"}`);
+}
+async function deliverCode(env, email, code, purpose) {
+  const hook = env.TALK_MAIL_WEBHOOK;
+  if (!hook) return { delivered: false, reason: "未配置投递通道（免费计划不能直接发信）" };
+  try {
+    const res = await fetch(hook, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-talk-key": env.TALK_MAIL_KEY || "" },
+      body: JSON.stringify({ to: email, code, purpose })
+    });
+    return { delivered: res.ok, reason: res.ok ? "" : `投递服务返回 ${res.status}` };
+  } catch {
+    return { delivered: false, reason: "投递失败" };
+  }
+}
+var adminOk = (request, env) => String(request.headers.get("x-admin-token") || "") === String(env.ADMIN_TOKEN || "\0");
+async function handleHeartbeat(request, env) {
+  if (!adminOk(request, env)) return json2({ error: "未授权" }, 401);
+  const r = await sitePost(env, "/hb/put", { ts: Date.now() });
+  return json2({ ok: true, at: r.data.at || Date.now() });
+}
+async function handleMailStatus(env) {
+  const r = await siteGet(env, "/hb/get", {});
+  const at = r.data && r.data.at || 0;
+  const age = at ? Date.now() - at : Infinity;
+  return json2({ ok: true, online: age <= BRIDGE_STALE_MS, ageMs: Number.isFinite(age) ? age : -1 }, 200, {
+    "cache-control": "no-store"
+  });
+}
+async function handleHeartbeatClear(request, env) {
+  if (!adminOk(request, env)) return json2({ error: "未授权" }, 401);
+  await sitePost(env, "/hb/clear", {});
+  return json2({ ok: true });
+}
+async function handlePendingMail(request, env, url) {
+  if (!adminOk(request, env)) return json2({ error: "未授权" }, 401);
+  const limit = String(url.searchParams.get("limit") || 10);
+  const r = await siteGet(env, "/code/pending", { limit });
+  return json2(r.data, r.status);
+}
+async function handleMailDone(request, env) {
+  if (!adminOk(request, env)) return json2({ error: "未授权" }, 401);
+  const body = await request.json().catch(() => ({}));
+  const email = normalizeEmail(body.email);
+  if (!email.ok) return json2({ error: email.reason }, 400);
+  const purpose = body.purpose === "reset" ? "reset" : "register";
+  const r = await sitePost(env, "/code/sent", { emailNorm: email.norm, purpose });
+  return json2(r.data, r.status);
+}
+async function handleCode(request, env) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const body = await request.json().catch(() => ({}));
+  const parsed = normalizeEmail(body.email);
+  if (!parsed.ok) return json2({ error: parsed.reason }, 400);
+  const purpose = body.purpose === "reset" ? "reset" : "register";
+  const hb = await siteGet(env, "/hb/get", {});
+  const hbAt = hb.data && hb.data.at || 0;
+  if (!hbAt || Date.now() - hbAt > BRIDGE_STALE_MS) {
+    return json2({ error: "发送端未开机，请稍后再试", bridge: "offline" }, 503);
+  }
+  const code = String(Math.floor(Math.random() * 1e6)).padStart(6, "0");
+  const now = Date.now();
+  const digest = await codeDigest(env, parsed.norm, purpose, code);
+  const sealed = await sealCode(env, code);
+  const put = await sitePost(env, "/code/put", {
+    emailNorm: parsed.norm,
+    purpose,
+    digest,
+    created: now,
+    expires: now + CODE_TTL_MS,
+    enc: sealed.enc,
+    iv: sealed.iv
+  });
+  if (put.status !== 200) return json2(put.data, put.status);
+  const delivery = await deliverCode(env, parsed.email, code, purpose);
+  const isAdmin = String(request.headers.get("x-admin-token") || "") === String(env.ADMIN_TOKEN || "\0");
+  return json2({
+    ok: true,
+    delivered: delivery.delivered,
+    hint: delivery.delivered ? "验证码已发送，10 分钟内有效" : "投递通道未配置；由管理员提供验证码",
+    ...isAdmin && !delivery.delivered ? { code } : {}
+  });
+}
+async function handleRegister(request, env) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const body = await request.json().catch(() => ({}));
+  const email = normalizeEmail(body.email);
+  if (!email.ok) return json2({ error: email.reason }, 400);
+  const nick = nicknameOk(body.nickname);
+  if (!nick.ok) return json2({ error: nick.reason }, 400);
+  const pw = passwordOk(body.password);
+  if (!pw.ok) return json2({ error: pw.reason }, 400);
+  const code = String(body.code || "").trim();
+  if (!/^\d{6}$/.test(code)) return json2({ error: "请输入 6 位验证码" }, 400);
+  const digest = await codeDigest(env, email.norm, "register", code);
+  const taken = await sitePost(env, "/code/take", { emailNorm: email.norm, purpose: "register", digest });
+  if (taken.status !== 200) return json2(taken.data, taken.status);
+  const salt = randSalt();
+  const hash = await pbkdf2(pw.value, salt);
+  const userId = randId(12);
+  const created = Date.now();
+  const made = await sitePost(env, "/user/create", {
+    id: userId,
+    email: email.email,
+    emailNorm: email.norm,
+    nickname: nick.value,
+    salt,
+    hash,
+    iter: PBKDF2_ITER,
+    created
+  });
+  if (made.status !== 200) return json2(made.data, made.status);
+  const session = await issueToken(env, userId, 0, request.headers.get("user-agent"));
+  return json2({ ok: true, token: session.token, expires: session.expires, user: made.data.user }, 201);
+}
+async function handleLogin(request, env) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const body = await request.json().catch(() => ({}));
+  const email = normalizeEmail(body.email);
+  if (!email.ok) return json2({ error: email.reason }, 400);
+  const found = await siteGet(env, "/user/by-email", { email: email.norm });
+  if (!found.data || !found.data.ok) return json2({ error: "邮箱或密码不正确" }, 401);
+  const u = found.data.user;
+  const hash = await pbkdf2(String(body.password || ""), u.salt, Number(u.iter) || PBKDF2_ITER);
+  if (hash !== u.hash) return json2({ error: "邮箱或密码不正确" }, 401);
+  const session = await issueToken(env, u.id, Number(u.token_epoch) || 0, request.headers.get("user-agent"));
+  return json2({ ok: true, token: session.token, expires: session.expires, user: {
+    id: u.id,
+    nickname: u.nickname,
+    created: u.created,
+    avatar: u.avatar_key ? `/av/${u.id}` : null,
+    posts: u.posts
+  } });
+}
+async function handleRefresh(request, env) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const session = await currentSession(request, env);
+  if (!session.ok) return json2({ error: session.error }, session.status);
+  let step = "revoke";
+  try {
+    await sitePost(env, "/token/revoke", { digest: session.digest });
+    step = "user-by-id";
+    const found = await siteGet(env, "/user/by-id", { id: session.user.id });
+    step = "epoch";
+    const epoch = found.data && found.data.ok ? Number(found.data.user.token_epoch) || 0 : 0;
+    step = "issue";
+    const next = await issueToken(env, session.user.id, epoch, request.headers.get("user-agent"));
+    return json2({ ok: true, token: next.token, expires: next.expires, user: session.user });
+  } catch (err) {
+    console.error("[talk/refresh]", step, err && err.stack || err);
+    return json2({ error: "刷新失败（" + step + "）", detail: String(err && err.message || err) }, 500);
+  }
+}
+async function handleMe(request, env) {
+  const session = await currentSession(request, env);
+  if (!session.ok) return json2({ error: session.error }, session.status);
+  return json2({ ok: true, user: session.user, expires: session.expires });
+}
+async function handleNickname(request, env) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const session = await currentSession(request, env);
+  if (!session.ok) return json2({ error: session.error }, session.status);
+  const body = await request.json().catch(() => ({}));
+  const nick = nicknameOk(body.nickname);
+  if (!nick.ok) return json2({ error: nick.reason }, 400);
+  const r = await sitePost(env, "/user/nickname", { userId: session.user.id, nickname: nick.value });
+  if (r.status !== 200) return json2(r.data, r.status);
+  const found = await siteGet(env, "/user/by-id", { id: session.user.id });
+  const epoch = found.data && found.data.ok ? Number(found.data.user.token_epoch) || 0 : 0;
+  const next = await issueToken(env, session.user.id, epoch, request.headers.get("user-agent"));
+  return json2({ ok: true, user: r.data.user, token: next.token, expires: next.expires });
+}
+async function handlePasswordChange(request, env) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const session = await currentSession(request, env);
+  if (!session.ok) return json2({ error: session.error }, session.status);
+  const body = await request.json().catch(() => ({}));
+  const pw = passwordOk(body.next);
+  if (!pw.ok) return json2({ error: pw.reason }, 400);
+  const found = await siteGet(env, "/user/by-id", { id: session.user.id });
+  if (!found.data || !found.data.ok) return json2({ error: "用户不存在" }, 404);
+  const u = found.data.user;
+  const oldHash = await pbkdf2(String(body.current || ""), u.salt, Number(u.iter) || PBKDF2_ITER);
+  if (oldHash !== u.hash) return json2({ error: "当前密码不正确" }, 401);
+  const salt = randSalt();
+  const hash = await pbkdf2(pw.value, salt);
+  await sitePost(env, "/user/password", { userId: u.id, salt, hash, iter: PBKDF2_ITER });
+  const next = await issueToken(env, u.id, Number(u.token_epoch) + 1, request.headers.get("user-agent"));
+  return json2({ ok: true, token: next.token, expires: next.expires });
+}
+async function handlePasswordReset(request, env) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const body = await request.json().catch(() => ({}));
+  const email = normalizeEmail(body.email);
+  if (!email.ok) return json2({ error: email.reason }, 400);
+  const pw = passwordOk(body.next);
+  if (!pw.ok) return json2({ error: pw.reason }, 400);
+  const code = String(body.code || "").trim();
+  if (!/^\d{6}$/.test(code)) return json2({ error: "请输入 6 位验证码" }, 400);
+  const digest = await codeDigest(env, email.norm, "reset", code);
+  const taken = await sitePost(env, "/code/take", { emailNorm: email.norm, purpose: "reset", digest });
+  if (taken.status !== 200) return json2(taken.data, taken.status);
+  const found = await siteGet(env, "/user/by-email", { email: email.norm });
+  if (!found.data || !found.data.ok) return json2({ error: "该邮箱未注册" }, 404);
+  const salt = randSalt();
+  const hash = await pbkdf2(pw.value, salt);
+  await sitePost(env, "/user/password", { userId: found.data.user.id, salt, hash, iter: PBKDF2_ITER });
+  return json2({ ok: true, hint: "密码已重置，请用新密码登录" });
+}
+async function handleLogout(request, env) {
+  const session = await currentSession(request, env);
+  if (session.ok) await sitePost(env, "/token/revoke", { digest: session.digest });
+  return json2({ ok: true });
+}
+async function handlePosts(request, env, url) {
+  const viewer = request.headers.get("authorization") ? await currentSession(request, env) : null;
+  if (request.method === "GET") {
+    const limit = Number(url.searchParams.get("limit") || 20);
+    const before = url.searchParams.get("before");
+    const r2 = await siteGet(env, "/post/list", {
+      limit: String(limit),
+      ...before ? { before } : {},
+      viewer: viewer && viewer.ok ? viewer.user.id : ""
+    });
+    return json2(r2.data, r2.status);
+  }
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  if (!viewer || !viewer.ok) return json2({ error: "请先登录" }, 401);
+  const body = await request.json().catch(() => ({}));
+  const text2 = String(body.body || "").trim();
+  if (text2.length < 1 || text2.length > 500) return json2({ error: "内容需 1–500 字" }, 400);
+  const r = await sitePost(env, "/post/create", { id: randId(10), userId: viewer.user.id, body: text2, created: Date.now() });
+  return json2(r.data, r.status === 200 ? 201 : r.status);
+}
+async function handleLike(request, env, postId) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const viewer = await currentSession(request, env);
+  if (!viewer.ok) return json2({ error: viewer.error }, viewer.status);
+  const r = await sitePost(env, "/post/like", { postId, userId: viewer.user.id, now: Date.now() });
+  return json2(r.data, r.status);
+}
+async function handleComments(request, env, url, postId) {
+  if (request.method === "GET") {
+    const r2 = await siteGet(env, "/comment/list", { postId, limit: String(url.searchParams.get("limit") || 50) });
+    return json2(r2.data, r2.status);
+  }
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const viewer = await currentSession(request, env);
+  if (!viewer.ok) return json2({ error: viewer.error }, viewer.status);
+  const body = await request.json().catch(() => ({}));
+  const text2 = String(body.body || "").trim();
+  if (text2.length < 1 || text2.length > 300) return json2({ error: "评论需 1–300 字" }, 400);
+  const r = await sitePost(env, "/comment/create", { id: randId(10), postId, userId: viewer.user.id, body: text2, created: Date.now() });
+  return json2(r.data, r.status === 200 ? 201 : r.status);
+}
+async function handleProfile(env, userId) {
+  const r = await siteGet(env, "/profile", { id: userId });
+  return json2(r.data, r.status);
+}
+var MAGIC2 = [
+  { mime: "image/jpeg", test: (b) => b[0] === 255 && b[1] === 216 && b[2] === 255 },
+  { mime: "image/png", test: (b) => b[0] === 137 && b[1] === 80 && b[2] === 78 && b[3] === 71 },
+  { mime: "image/webp", test: (b) => b[0] === 82 && b[1] === 73 && b[2] === 70 && b[3] === 70 }
+];
+async function handleAvatarUpload(request, env) {
+  if (!sameSite(request)) return json2({ error: "跨站请求被拒绝" }, 403);
+  const viewer = await currentSession(request, env);
+  if (!viewer.ok) return json2({ error: viewer.error }, viewer.status);
+  if (!env.UPLOADS) return json2({ error: "存储未配置" }, 503);
+  const buf = new Uint8Array(await request.arrayBuffer());
+  if (!buf.length) return json2({ error: "空文件" }, 400);
+  if (buf.length > MAX_AVATAR) return json2({ error: "头像超过 600KB（浏览器端应先压缩到 1024×1024）" }, 413);
+  const kind = MAGIC2.find((k) => k.test(buf));
+  if (!kind) return json2({ error: "只接受 JPEG / PNG / WebP" }, 415);
+  const key = `av:${viewer.user.id}`;
+  await env.UPLOADS.put(key, buf, { metadata: { mime: kind.mime, bytes: buf.length, updated: Date.now() } });
+  await sitePost(env, "/user/avatar", { userId: viewer.user.id, key });
+  return json2({ ok: true, avatar: `/av/${viewer.user.id}` }, 201);
+}
+async function handleAvatarGet(env, userId) {
+  if (!env.UPLOADS) return new Response(null, { status: 404 });
+  const obj = await env.UPLOADS.getWithMetadata(`av:${userId}`, { type: "arrayBuffer" });
+  if (!obj || !obj.value) return new Response(null, { status: 404 });
+  const mime = obj.metadata && obj.metadata.mime || "image/jpeg";
+  return new Response(obj.value, {
+    headers: {
+      "content-type": mime,
+      "cache-control": "public, max-age=3600",
+      "x-content-type-options": "nosniff",
+      "x-robots-tag": "noindex"
+    }
+  });
+}
+async function handleTalkApi(request, env, url) {
+  const path = url.pathname.replace(/^\/api\/talk/, "") || "/";
+  const method = request.method;
+  if (path === "/posts" || path === "/posts/") return handlePosts(request, env, url);
+  const like = /^\/posts\/([A-Za-z0-9_-]{6,24})\/like$/.exec(path);
+  if (like) return handleLike(request, env, like[1]);
+  const comments = /^\/posts\/([A-Za-z0-9_-]{6,24})\/comments$/.exec(path);
+  if (comments) return handleComments(request, env, url, comments[1]);
+  const profile = /^\/users\/([A-Za-z0-9_-]{6,24})$/.exec(path);
+  if (profile) return handleProfile(env, profile[1]);
+  if (method === "POST") {
+    switch (path) {
+      case "/code":
+        return handleCode(request, env);
+      case "/register":
+        return handleRegister(request, env);
+      case "/login":
+        return handleLogin(request, env);
+      case "/refresh":
+        return handleRefresh(request, env);
+      case "/logout":
+        return handleLogout(request, env);
+      case "/nickname":
+        return handleNickname(request, env);
+      case "/password/change":
+        return handlePasswordChange(request, env);
+      case "/password/reset":
+        return handlePasswordReset(request, env);
+      case "/avatar":
+        return handleAvatarUpload(request, env);
+      case "/mail/done":
+        return handleMailDone(request, env);
+      case "/mail/hb":
+        return handleHeartbeat(request, env);
+      case "/mail/hb/clear":
+        return handleHeartbeatClear(request, env);
+      default:
+        return json2({ error: "not found" }, 404);
+    }
+  }
+  if (method === "GET") {
+    switch (path) {
+      case "/me":
+        return handleMe(request, env);
+      case "/mail/pending":
+        return handlePendingMail(request, env, url);
+      case "/mail/status":
+        return handleMailStatus(env);
+      default:
+        return json2({ error: "not found" }, 404);
+    }
+  }
+  return json2({ error: "method not allowed" }, 405);
+}
+
 // src/secret.js
 var encoder = new TextEncoder();
 var DEFAULT_SECRET = "cf-visit-gateway:insecure-default-salt";
@@ -3672,7 +4364,7 @@ function intOr(value, fallback) {
   const n = Number.parseInt(value ?? "", 10);
   return Number.isFinite(n) ? n : fallback;
 }
-function json2(body, status = 200) {
+function json3(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8" }
@@ -3701,23 +4393,23 @@ var Counter = class {
       case "/visit": {
         const { isNewVisitor } = recordVisit(this.stats, ctx);
         await this.#persist();
-        return json2({ ...viewStats(this.stats, ctx), isNewVisitor });
+        return json3({ ...viewStats(this.stats, ctx), isNewVisitor });
       }
       case "/click": {
         recordClick(this.stats, ctx);
         await this.#persist();
-        return json2(viewStats(this.stats, ctx));
+        return json3(viewStats(this.stats, ctx));
       }
       case "/stats": {
-        return json2(viewStats(this.stats, ctx));
+        return json3(viewStats(this.stats, ctx));
       }
       case "/reset": {
         this.stats = createStats(now);
         await this.#persist();
-        return json2(viewStats(this.stats, ctx));
+        return json3(viewStats(this.stats, ctx));
       }
       default: {
-        return json2({ error: "not_found" }, 404);
+        return json3({ error: "not_found" }, 404);
       }
     }
   }
@@ -3764,7 +4456,7 @@ var MIGRATIONS = [
   "ALTER TABLE danmaku ADD COLUMN dfp TEXT NOT NULL DEFAULT ''"
 ];
 var MAX_DANMAKU = 400;
-var json3 = (body, status = 200) => new Response(JSON.stringify(body), {
+var json4 = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
@@ -3800,37 +4492,37 @@ var Vault = class {
             return this.addDanmaku(body);
           case "/danmaku/remove":
             this.sql.exec("DELETE FROM danmaku WHERE id = ?", String(body.id || ""));
-            return json3({ ok: true });
+            return json4({ ok: true });
           case "/upload":
             return this.addUpload(body);
           case "/uploads/remove":
             this.sql.exec("DELETE FROM uploads WHERE id = ?", String(body.id || ""));
-            return json3({ ok: true });
+            return json4({ ok: true });
           case "/message":
             return this.addMessage(body);
           case "/messages/reply":
             return this.replyMessage(body);
           case "/messages/remove":
             this.sql.exec("DELETE FROM messages WHERE id = ?", String(body.id || ""));
-            return json3({ ok: true });
+            return json4({ ok: true });
           case "/meta":
             this.sql.exec("INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)", String(body.k || ""), String(body.v || ""));
-            return json3({ ok: true });
+            return json4({ ok: true });
           case "/block":
             return this.addBlock(body);
           case "/unblock":
             this.sql.exec("DELETE FROM blocks WHERE ip = ?", String(body.ip || ""));
-            return json3({ ok: true });
+            return json4({ ok: true });
           case "/passkey":
             return this.addPasskey(body);
           case "/passkey/counter":
             this.sql.exec("UPDATE passkeys SET signcount = ? WHERE id = ?", Number(body.signCount) || 0, String(body.id));
-            return json3({ ok: true });
+            return json4({ ok: true });
           case "/passkey/remove":
             this.sql.exec("DELETE FROM passkeys WHERE id = ?", String(body.id || ""));
-            return json3({ ok: true });
+            return json4({ ok: true });
           default:
-            return json3({ error: "unknown" }, 404);
+            return json4({ error: "unknown" }, 404);
         }
       }
       switch (path) {
@@ -3840,7 +4532,7 @@ var Vault = class {
           const where = all ? "" : "WHERE hidden = 0";
           const cols = all ? "id, text, color, size, created, ip, bfp, dfp" : "id, text, color, size, created";
           const items = this.sql.exec(`SELECT ${cols} FROM danmaku ${where} ORDER BY created DESC LIMIT ?`, limit).toArray();
-          return json3({ items: items.reverse() });
+          return json4({ items: items.reverse() });
         }
         case "/uploads": {
           const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit")) || 60));
@@ -3848,11 +4540,11 @@ var Vault = class {
           const where = all ? "" : "WHERE hidden = 0 AND bytes >= 1024";
           const cols = all ? "id, mime, bytes, created, title, ip, bfp, dfp" : "id, mime, bytes, created, title";
           const items = this.sql.exec(`SELECT ${cols} FROM uploads ${where} ORDER BY created DESC LIMIT ?`, limit).toArray();
-          return json3({ items });
+          return json4({ items });
         }
         case "/messages": {
           const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit")) || 60));
-          return json3({
+          return json4({
             items: this.sql.exec(
               "SELECT id, code, name, contact, body, created, ip, bfp, dfp, reply, replied FROM messages ORDER BY created DESC LIMIT ?",
               limit
@@ -3862,32 +4554,32 @@ var Vault = class {
         case "/message": {
           const code = String(url.searchParams.get("code") || "");
           const rows = this.sql.exec("SELECT body, reply, replied, created FROM messages WHERE code = ?", code).toArray();
-          return json3({ item: rows[0] || null });
+          return json4({ item: rows[0] || null });
         }
         case "/meta": {
           const rows = this.sql.exec("SELECT v FROM meta WHERE k = ?", url.searchParams.get("k") || "").toArray();
-          return json3({ v: rows[0] ? rows[0].v : null });
+          return json4({ v: rows[0] ? rows[0].v : null });
         }
         case "/blocks":
-          return json3({ items: this.sql.exec("SELECT ip, created, reason FROM blocks ORDER BY created DESC").toArray() });
+          return json4({ items: this.sql.exec("SELECT ip, created, reason FROM blocks ORDER BY created DESC").toArray() });
         case "/passkeys":
-          return json3({ items: this.sql.exec("SELECT id, name, created FROM passkeys ORDER BY created ASC").toArray() });
+          return json4({ items: this.sql.exec("SELECT id, name, created FROM passkeys ORDER BY created ASC").toArray() });
         case "/passkey": {
           const rows = this.sql.exec("SELECT * FROM passkeys WHERE id = ?", url.searchParams.get("id") || "").toArray();
-          return json3({ item: rows[0] || null });
+          return json4({ item: rows[0] || null });
         }
         case "/stats":
-          return json3({
+          return json4({
             danmaku: this.sql.exec("SELECT COUNT(*) AS n FROM danmaku").one().n,
             uploads: this.sql.exec("SELECT COUNT(*) AS n FROM uploads").one().n,
             passkeys: this.sql.exec("SELECT COUNT(*) AS n FROM passkeys").one().n,
             blocks: this.sql.exec("SELECT COUNT(*) AS n FROM blocks").one().n
           });
         default:
-          return json3({ error: "unknown" }, 404);
+          return json4({ error: "unknown" }, 404);
       }
     } catch (err) {
-      return json3({ error: String(err && err.message ? err.message : err) }, 500);
+      return json4({ error: String(err && err.message ? err.message : err) }, 500);
     }
   }
   /* ------------------------------------------------------------ 弹幕 */
@@ -3898,13 +4590,13 @@ var Vault = class {
     const iphash = clean(body.iphash, 64);
     const ip = normIp(body.ip);
     const now = Date.now();
-    if (!text2) return json3({ error: "内容为空" }, 400);
+    if (!text2) return json4({ error: "内容为空" }, 400);
     if (ip && this.sql.exec("SELECT 1 AS hit FROM blocks WHERE ip = ?", ip).toArray().length) {
-      return json3({ error: "该网络已被限制发送，如有疑问可联系管理员", blocked: true }, 403);
+      return json4({ error: "该网络已被限制发送，如有疑问可联系管理员", blocked: true }, 403);
     }
     if (!body.skipLimit) {
       const recent = this.sql.exec("SELECT COUNT(*) AS n FROM danmaku WHERE iphash = ? AND created > ?", iphash, now - 6e4).one().n;
-      if (recent >= 6) return json3({ error: "发送太快，稍等一下", retryAfter: 60 }, 429);
+      if (recent >= 6) return json4({ error: "发送太快，稍等一下", retryAfter: 60 }, 429);
     }
     const id = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
     this.sql.exec(
@@ -3924,22 +4616,22 @@ var Vault = class {
       "DELETE FROM danmaku WHERE id IN (SELECT id FROM danmaku ORDER BY created DESC LIMIT -1 OFFSET ?)",
       MAX_DANMAKU
     );
-    return json3({ ok: true, item: { id, text: text2, color, size, created: now } });
+    return json4({ ok: true, item: { id, text: text2, color, size, created: now } });
   }
   /* ------------------------------------------------------------ 图片 */
   addUpload(body) {
     const id = String(body.id || "");
-    if (!/^[a-z0-9]{16,32}$/.test(id)) return json3({ error: "id 非法" }, 400);
+    if (!/^[a-z0-9]{16,32}$/.test(id)) return json4({ error: "id 非法" }, 400);
     const ip = normIp(body.ip);
     if (ip && this.sql.exec("SELECT 1 AS hit FROM blocks WHERE ip = ?", ip).toArray().length) {
-      return json3({ error: "该 IP 已被限制上传", blocked: true }, 403);
+      return json4({ error: "该 IP 已被限制上传", blocked: true }, 403);
     }
     const iphash = clean(body.iphash, 64);
     const now = Date.now();
     if (!body.skipLimit) {
       const recent = this.sql.exec("SELECT COUNT(*) AS n FROM uploads WHERE iphash = ? AND created > ?", iphash, now - 36e5).one().n;
       if (recent >= 30) {
-        return json3({ error: "上传太频繁，一小时后再试", retryAfter: Math.max(60, 3600 - Math.floor((now - (this.sql.exec("SELECT MIN(created) AS t FROM uploads WHERE iphash = ? AND created > ?", iphash, now - 36e5).one().t || now)) / 1e3)) }, 429);
+        return json4({ error: "上传太频繁，一小时后再试", retryAfter: Math.max(60, 3600 - Math.floor((now - (this.sql.exec("SELECT MIN(created) AS t FROM uploads WHERE iphash = ? AND created > ?", iphash, now - 36e5).one().t || now)) / 1e3)) }, 429);
       }
     }
     this.sql.exec(
@@ -3955,26 +4647,26 @@ var Vault = class {
       clean(body.bfp, 32),
       clean(body.dfp, 32)
     );
-    return json3({ ok: true, item: { id, mime: body.mime, bytes: Number(body.bytes) || 0, created: now } });
+    return json4({ ok: true, item: { id, mime: body.mime, bytes: Number(body.bytes) || 0, created: now } });
   }
   /* ---------------------------------------------------------- 黑名单 */
   addBlock(body) {
     const ip = normIp(body.ip);
-    if (!ip) return json3({ error: "缺少 IP" }, 400);
+    if (!ip) return json4({ error: "缺少 IP" }, 400);
     this.sql.exec(
       "INSERT OR REPLACE INTO blocks (ip, created, reason) VALUES (?, ?, ?)",
       ip,
       Date.now(),
       clean(body.reason, 80)
     );
-    return json3({ ok: true, ip });
+    return json4({ ok: true, ip });
   }
   /* ---------------------------------------------------------- passkey */
   addPasskey(body) {
     const id = String(body.id || "");
-    if (!id || !body.jwk) return json3({ error: "参数不全" }, 400);
+    if (!id || !body.jwk) return json4({ error: "参数不全" }, 400);
     if (this.sql.exec("SELECT 1 AS hit FROM passkeys WHERE id = ?", id).toArray().length) {
-      return json3({ error: "该凭据已存在" }, 409);
+      return json4({ error: "该凭据已存在" }, 409);
     }
     this.sql.exec(
       "INSERT OR REPLACE INTO passkeys (id, jwk, alg, signcount, created, name) VALUES (?, ?, ?, ?, ?, ?)",
@@ -3985,22 +4677,22 @@ var Vault = class {
       Date.now(),
       clean(body.name, 40) || "这台电脑"
     );
-    return json3({ ok: true, id });
+    return json4({ ok: true, id });
   }
 };
 var MAX_MESSAGE = 500;
 Object.assign(Vault.prototype, {
   addMessage(body) {
     const text2 = clean(body.body, MAX_MESSAGE).trim();
-    if (!text2) return json3({ error: "内容为空" }, 400);
+    if (!text2) return json4({ error: "内容为空" }, 400);
     const ip = normIp(body.ip);
     if (ip && this.sql.exec("SELECT 1 AS hit FROM blocks WHERE ip = ?", ip).toArray().length) {
-      return json3({ error: "该网络已被限制提交", blocked: true }, 403);
+      return json4({ error: "该网络已被限制提交", blocked: true }, 403);
     }
     const now = Date.now();
     if (ip && !body.skipLimit) {
       const recent = this.sql.exec("SELECT COUNT(*) AS n FROM messages WHERE ip = ? AND created > ?", ip, now - 36e5).one().n;
-      if (recent >= 10) return json3({ error: "提交太频繁，一小时后再试", retryAfter: 3600 }, 429);
+      if (recent >= 10) return json4({ error: "提交太频繁，一小时后再试", retryAfter: 3600 }, 429);
     }
     const id = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
     let code = "";
@@ -4012,7 +4704,7 @@ Object.assign(Vault.prototype, {
         break;
       }
     }
-    if (!code) return json3({ error: "生成查询码失败，请重试" }, 500);
+    if (!code) return json4({ error: "生成查询码失败，请重试" }, 500);
     this.sql.exec(
       `INSERT INTO messages (id, code, name, contact, body, created, ip, bfp, dfp, reply, replied)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', 0)`,
@@ -4026,21 +4718,417 @@ Object.assign(Vault.prototype, {
       clean(body.bfp, 32),
       clean(body.dfp, 32)
     );
-    return json3({ ok: true, id, code });
+    return json4({ ok: true, id, code });
   },
   replyMessage(body) {
     const id = String(body.id || "");
     const reply = clean(body.reply, MAX_MESSAGE).trim();
-    if (!id) return json3({ error: "缺少 id" }, 400);
+    if (!id) return json4({ error: "缺少 id" }, 400);
     this.sql.exec(
       "UPDATE messages SET reply = ?, replied = ? WHERE id = ?",
       reply,
       reply ? 1 : 0,
       id
     );
-    return json3({ ok: true });
+    return json4({ ok: true });
   }
 });
+
+// src/site.js
+var json5 = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+var clampInt = (v, d, lo, hi) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.trunc(n))) : d;
+};
+var Site = class {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.sql = state.storage.sql;
+    this.ready = false;
+  }
+  async ensure() {
+    if (this.ready) return;
+    const sql = this.sql;
+    sql.exec(`CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      email_norm TEXT NOT NULL,
+      nickname TEXT NOT NULL,
+      salt TEXT NOT NULL,
+      hash TEXT NOT NULL,
+      iter INTEGER NOT NULL,
+      created INTEGER NOT NULL,
+      avatar_key TEXT,
+      bio TEXT,
+      token_epoch INTEGER NOT NULL DEFAULT 0,
+      posts INTEGER NOT NULL DEFAULT 0
+    )`);
+    sql.exec(`CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users (email_norm)`);
+    sql.exec(`CREATE UNIQUE INDEX IF NOT EXISTS users_nick_lower ON users (nickname)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS tokens (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      digest TEXT NOT NULL,
+      created INTEGER NOT NULL,
+      expires INTEGER NOT NULL,
+      epoch INTEGER NOT NULL,
+      ua TEXT
+    )`);
+    sql.exec(`CREATE INDEX IF NOT EXISTS tokens_user ON tokens (user_id)`);
+    sql.exec(`CREATE INDEX IF NOT EXISTS tokens_digest ON tokens (digest)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS codes (
+      email_norm TEXT NOT NULL,
+      purpose TEXT NOT NULL,
+      digest TEXT NOT NULL,
+      created INTEGER NOT NULL,
+      expires INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      enc TEXT,
+      iv TEXT,
+      sent INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (email_norm, purpose)
+    )`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS posts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      body TEXT NOT NULL,
+      created INTEGER NOT NULL,
+      likes INTEGER NOT NULL DEFAULT 0,
+      comments INTEGER NOT NULL DEFAULT 0
+    )`);
+    sql.exec(`CREATE INDEX IF NOT EXISTS posts_created ON posts (created DESC)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS comments (
+      id TEXT PRIMARY KEY,
+      post_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      body TEXT NOT NULL,
+      created INTEGER NOT NULL
+    )`);
+    sql.exec(`CREATE INDEX IF NOT EXISTS comments_post ON comments (post_id, created)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS likes (
+      post_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      created INTEGER NOT NULL,
+      PRIMARY KEY (post_id, user_id)
+    )`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);
+    for (const [col, type] of [["enc", "TEXT"], ["iv", "TEXT"], ["sent", "INTEGER NOT NULL DEFAULT 0"]]) {
+      try {
+        this.sql.exec(`ALTER TABLE codes ADD COLUMN ${col} ${type}`);
+      } catch {
+      }
+    }
+    this.ready = true;
+  }
+  /* ---------------- 内部工具 ---------------- */
+  bumpEpoch(userId) {
+    this.sql.exec("UPDATE users SET token_epoch = token_epoch + 1 WHERE id = ?", userId);
+    return this.userRow(userId);
+  }
+  userRow(id) {
+    const rows = this.sql.exec("SELECT * FROM users WHERE id = ?", id).toArray();
+    return rows[0] || null;
+  }
+  publicUser(u) {
+    if (!u) return null;
+    return {
+      id: u.id,
+      nickname: u.nickname,
+      created: u.created,
+      avatar: u.avatar_key ? `/av/${u.id}` : null,
+      bio: u.bio || "",
+      posts: u.posts
+    };
+  }
+  /** 默认头像：昵称首字符 + 稳定色相 */
+  fallbackAvatar(nickname) {
+    const ch = Array.from(String(nickname || "?"))[0] || "?";
+    let h = 0;
+    for (const c of String(nickname || "")) h = (h * 31 + c.codePointAt(0)) % 360;
+    return { ch, hue: h };
+  }
+  /* ---------------- 账号 ---------------- */
+  createUser({ id, email, emailNorm, nickname, salt, hash, iter, created }) {
+    if (this.userRow(id)) return json5({ error: "用户已存在" }, 409);
+    const dupEmail = this.sql.exec("SELECT id FROM users WHERE email_norm = ?", emailNorm).toArray()[0];
+    if (dupEmail) return json5({ error: "该邮箱已注册" }, 409);
+    const dupNick = this.sql.exec("SELECT id FROM users WHERE nickname = ?", nickname).toArray()[0];
+    if (dupNick) return json5({ error: "昵称已被占用" }, 409);
+    this.sql.exec(
+      "INSERT INTO users (id, email, email_norm, nickname, salt, hash, iter, created) VALUES (?,?,?,?,?,?,?,?)",
+      id,
+      email,
+      emailNorm,
+      nickname,
+      salt,
+      hash,
+      iter,
+      created
+    );
+    return json5({ ok: true, user: this.publicUser(this.userRow(id)) });
+  }
+  userByEmail(emailNorm) {
+    const u = this.sql.exec("SELECT * FROM users WHERE email_norm = ?", emailNorm).toArray()[0];
+    return json5(u ? { ok: true, user: u } : { ok: false });
+  }
+  userById(id) {
+    const u = this.userRow(id);
+    return json5(u ? { ok: true, user: u } : { ok: false });
+  }
+  updateNickname({ userId, nickname }) {
+    const taken = this.sql.exec("SELECT id FROM users WHERE nickname = ? AND id <> ?", nickname, userId).toArray()[0];
+    if (taken) return json5({ error: "昵称已被占用" }, 409);
+    this.sql.exec("UPDATE users SET nickname = ? WHERE id = ?", nickname, userId);
+    this.bumpEpoch(userId);
+    return json5({ ok: true, user: this.publicUser(this.userRow(userId)) });
+  }
+  updatePassword({ userId, salt, hash, iter }) {
+    this.sql.exec("UPDATE users SET salt = ?, hash = ?, iter = ? WHERE id = ?", salt, hash, iter, userId);
+    this.bumpEpoch(userId);
+    this.sql.exec("DELETE FROM tokens WHERE user_id = ?", userId);
+    return json5({ ok: true });
+  }
+  updateProfile({ userId, bio }) {
+    this.sql.exec("UPDATE users SET bio = ? WHERE id = ?", bio, userId);
+    return json5({ ok: true, user: this.publicUser(this.userRow(userId)) });
+  }
+  setAvatar({ userId, key }) {
+    this.sql.exec("UPDATE users SET avatar_key = ? WHERE id = ?", key, userId);
+    return json5({ ok: true, user: this.publicUser(this.userRow(userId)) });
+  }
+  /* ---------------- 发信端心跳 ---------------- */
+  putHeartbeat({ ts }) {
+    this.sql.exec("INSERT OR REPLACE INTO meta (k, v) VALUES ('bridge_hb', ?)", String(ts));
+    return json5({ ok: true, at: ts });
+  }
+  getHeartbeat() {
+    const row = this.sql.exec("SELECT v FROM meta WHERE k = 'bridge_hb'").toArray()[0];
+    return json5({ ok: true, at: row ? Number(row.v) : 0 });
+  }
+  clearHeartbeat() {
+    this.sql.exec("DELETE FROM meta WHERE k = 'bridge_hb'");
+    return json5({ ok: true });
+  }
+  /* ---------------- 验证码 ---------------- */
+  putCode({ emailNorm, purpose, digest, created, expires, enc, iv }) {
+    const prev = this.sql.exec("SELECT created FROM codes WHERE email_norm = ? AND purpose = ?", emailNorm, purpose).toArray()[0];
+    if (prev && created - prev.created < 55e3) return json5({ error: "发送太频繁，稍后再试" }, 429);
+    this.sql.exec(
+      "INSERT OR REPLACE INTO codes (email_norm, purpose, digest, created, expires, attempts, enc, iv, sent) VALUES (?,?,?,?,?,0,?,?,0)",
+      emailNorm,
+      purpose,
+      digest,
+      created,
+      expires,
+      enc || null,
+      iv || null
+    );
+    return json5({ ok: true });
+  }
+  /** 待发验证码（只给桥接进程；码是密文，需 API_SECRET 才能解） */
+  listPendingCodes({ limit }) {
+    const now = Date.now();
+    this.sql.exec("DELETE FROM codes WHERE expires < ?", now - 864e5);
+    const rows = this.sql.exec("SELECT email_norm, purpose, enc, iv, created, expires FROM codes WHERE sent = 0 AND enc IS NOT NULL AND expires > ? ORDER BY created ASC LIMIT ?", now, limit).toArray();
+    return json5({ ok: true, items: rows });
+  }
+  /** 标记已发（避免桥接进程重复发送） */
+  markCodeSent({ emailNorm, purpose }) {
+    this.sql.exec("UPDATE codes SET sent = 1 WHERE email_norm = ? AND purpose = ?", emailNorm, purpose);
+    return json5({ ok: true });
+  }
+  takeCode({ emailNorm, purpose, digest, now }) {
+    const row = this.sql.exec("SELECT * FROM codes WHERE email_norm = ? AND purpose = ?", emailNorm, purpose).toArray()[0];
+    if (!row) return json5({ error: "验证码不存在或已过期" }, 400);
+    if (row.attempts >= 5) return json5({ error: "尝试次数过多，请重新获取" }, 429);
+    if (row.expires < now) {
+      this.sql.exec("DELETE FROM codes WHERE email_norm = ? AND purpose = ?", emailNorm, purpose);
+      return json5({ error: "验证码已过期" }, 400);
+    }
+    if (row.digest !== digest) {
+      this.sql.exec("UPDATE codes SET attempts = attempts + 1 WHERE email_norm = ? AND purpose = ?", emailNorm, purpose);
+      return json5({ error: "验证码不正确" }, 400);
+    }
+    this.sql.exec("DELETE FROM codes WHERE email_norm = ? AND purpose = ?", emailNorm, purpose);
+    return json5({ ok: true });
+  }
+  /* ---------------- token ---------------- */
+  putToken({ id, userId, digest, created, expires, epoch, ua }) {
+    this.sql.exec("DELETE FROM tokens WHERE user_id = ? AND expires < ?", userId, created);
+    this.sql.exec(
+      "INSERT INTO tokens (id, user_id, digest, created, expires, epoch, ua) VALUES (?,?,?,?,?,?,?)",
+      id,
+      userId,
+      digest,
+      created,
+      expires,
+      epoch,
+      ua
+    );
+    return json5({ ok: true });
+  }
+  resolveToken({ digest, now }) {
+    const t = this.sql.exec("SELECT * FROM tokens WHERE digest = ?", digest).toArray()[0];
+    if (!t) return json5({ ok: false, reason: "missing" });
+    if (t.expires < now) {
+      this.sql.exec("DELETE FROM tokens WHERE id = ?", t.id);
+      return json5({ ok: false, reason: "expired" });
+    }
+    const u = this.userRow(t.user_id);
+    if (!u) return json5({ ok: false, reason: "no-user" });
+    if (Number(u.token_epoch) !== Number(t.epoch)) return json5({ ok: false, reason: "stale" });
+    return json5({ ok: true, user: this.publicUser(u), tokenId: t.id, expires: t.expires });
+  }
+  revokeToken({ tokenId }) {
+    this.sql.exec("DELETE FROM tokens WHERE id = ?", tokenId);
+    return json5({ ok: true });
+  }
+  tokenStats({ userId }) {
+    const rows = this.sql.exec("SELECT COUNT(*) AS n FROM tokens WHERE user_id = ?", userId).toArray();
+    return json5({ ok: true, active: rows[0] ? rows[0].n : 0 });
+  }
+  /* ---------------- 帖子 / 评论 / 点赞 ---------------- */
+  createPost({ id, userId, body, created }) {
+    const recent = this.sql.exec("SELECT COUNT(*) AS n FROM posts WHERE user_id = ? AND created > ?", userId, created - 36e5).toArray()[0];
+    if (recent && recent.n >= 8) return json5({ error: "发帖太频繁，一小时后再试" }, 429);
+    this.sql.exec("INSERT INTO posts (id, user_id, body, created) VALUES (?,?,?,?)", id, userId, body, created);
+    this.sql.exec("UPDATE users SET posts = posts + 1 WHERE id = ?", userId);
+    return json5({ ok: true, id });
+  }
+  listPosts({ limit, before, viewerId }) {
+    const rows = before ? this.sql.exec("SELECT * FROM posts WHERE created < ? ORDER BY created DESC LIMIT ?", before, limit).toArray() : this.sql.exec("SELECT * FROM posts ORDER BY created DESC LIMIT ?", limit).toArray();
+    const out = [];
+    for (const p of rows) {
+      const u = this.userRow(p.user_id);
+      const liked = viewerId ? this.sql.exec("SELECT 1 AS x FROM likes WHERE post_id = ? AND user_id = ?", p.id, viewerId).toArray().length > 0 : false;
+      out.push({
+        id: p.id,
+        body: p.body,
+        created: p.created,
+        likes: p.likes,
+        comments: p.comments,
+        liked,
+        author: this.publicUser(u)
+      });
+    }
+    return json5({ ok: true, posts: out, next: rows.length === limit ? rows[rows.length - 1].created : null });
+  }
+  toggleLike({ postId, userId, now }) {
+    const post = this.sql.exec("SELECT id FROM posts WHERE id = ?", postId).toArray()[0];
+    if (!post) return json5({ error: "帖子不存在" }, 404);
+    const has = this.sql.exec("SELECT 1 AS x FROM likes WHERE post_id = ? AND user_id = ?", postId, userId).toArray()[0];
+    if (has) {
+      this.sql.exec("DELETE FROM likes WHERE post_id = ? AND user_id = ?", postId, userId);
+      this.sql.exec("UPDATE posts SET likes = CASE WHEN likes > 0 THEN likes - 1 ELSE 0 END WHERE id = ?", postId);
+      return json5({ ok: true, liked: false });
+    }
+    this.sql.exec("INSERT INTO likes (post_id, user_id, created) VALUES (?,?,?)", postId, userId, now);
+    this.sql.exec("UPDATE posts SET likes = likes + 1 WHERE id = ?", postId);
+    return json5({ ok: true, liked: true });
+  }
+  addComment({ id, postId, userId, body, created }) {
+    const post = this.sql.exec("SELECT id FROM posts WHERE id = ?", postId).toArray()[0];
+    if (!post) return json5({ error: "帖子不存在" }, 404);
+    const recent = this.sql.exec("SELECT COUNT(*) AS n FROM comments WHERE user_id = ? AND created > ?", userId, created - 36e5).toArray()[0];
+    if (recent && recent.n >= 30) return json5({ error: "评论太频繁" }, 429);
+    this.sql.exec("INSERT INTO comments (id, post_id, user_id, body, created) VALUES (?,?,?,?,?)", id, postId, userId, body, created);
+    this.sql.exec("UPDATE posts SET comments = comments + 1 WHERE id = ?", postId);
+    return json5({ ok: true, id });
+  }
+  listComments({ postId, limit }) {
+    const rows = this.sql.exec("SELECT * FROM comments WHERE post_id = ? ORDER BY created ASC LIMIT ?", postId, limit).toArray();
+    return json5({
+      ok: true,
+      comments: rows.map((c) => ({
+        id: c.id,
+        body: c.body,
+        created: c.created,
+        author: this.publicUser(this.userRow(c.user_id))
+      }))
+    });
+  }
+  userProfile({ id }) {
+    const u = this.userRow(id);
+    if (!u) return json5({ error: "用户不存在" }, 404);
+    const posts = this.sql.exec("SELECT id, body, created, likes, comments FROM posts WHERE user_id = ? ORDER BY created DESC LIMIT 20", id).toArray();
+    return json5({ ok: true, user: this.publicUser(u), posts });
+  }
+  async fetch(request) {
+    await this.ensure();
+    const url = new URL(request.url);
+    const op = url.pathname.replace(/^\//, "");
+    let body = {};
+    if (request.method === "POST") {
+      body = await request.json().catch(() => ({}));
+    }
+    const now = Date.now();
+    const q = Object.fromEntries(url.searchParams.entries());
+    switch (op) {
+      /* 账号 */
+      case "user/create":
+        return this.createUser(body);
+      case "user/by-email":
+        return this.userByEmail(q.email || "");
+      case "user/by-id":
+        return this.userById(q.id || "");
+      case "user/nickname":
+        return this.updateNickname(body);
+      case "user/password":
+        return this.updatePassword(body);
+      case "user/profile":
+        return this.updateProfile(body);
+      case "user/avatar":
+        return this.setAvatar(body);
+      /* 验证码 */
+      case "code/put":
+        return this.putCode(body);
+      case "code/take":
+        return this.takeCode({ ...body, now });
+      case "code/pending":
+        return this.listPendingCodes({ limit: clampInt(q.limit, 10, 1, 50) });
+      case "hb/put":
+        return this.putHeartbeat({ ts: body.ts || now });
+      case "hb/get":
+        return this.getHeartbeat();
+      case "hb/clear":
+        return this.clearHeartbeat();
+      case "code/sent":
+        return this.markCodeSent(body);
+      /* token */
+      case "token/put":
+        return this.putToken(body);
+      case "token/resolve":
+        return this.resolveToken({ digest: q.digest || "", now });
+      case "token/revoke": {
+        const t = this.sql.exec("SELECT * FROM tokens WHERE digest = ?", body.digest || "").toArray()[0];
+        if (t) this.sql.exec("DELETE FROM tokens WHERE id = ?", t.id);
+        return json5({ ok: true });
+      }
+      case "token/stats":
+        return this.tokenStats({ userId: q.userId || "" });
+      /* 帖子 */
+      case "post/create":
+        return this.createPost({ ...body, now });
+      case "post/list":
+        return this.listPosts({ limit: clampInt(q.limit, 20, 1, 50), before: q.before ? Number(q.before) : null, viewerId: q.viewer || "" });
+      case "post/like":
+        return this.toggleLike({ ...body, now });
+      case "comment/create":
+        return this.addComment({ ...body, now });
+      case "comment/list":
+        return this.listComments({ postId: q.postId || "", limit: clampInt(q.limit, 50, 1, 100) });
+      /* 用户主页 */
+      case "profile":
+        return this.userProfile({ id: q.id || "" });
+      default:
+        return json5({ error: "unknown op" }, 404);
+    }
+  }
+};
 
 // src/index.js
 var VERSION = "1.0.0";
@@ -4056,7 +5144,8 @@ var index_default = {
   async fetch(request, env, ctx) {
     try {
       return await route(request, env, ctx);
-    } catch {
+    } catch (err) {
+      console.error("[route]", err && err.stack || err);
       return notFound2();
     }
   }
@@ -4066,7 +5155,13 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
   const isMailHost = url.hostname.startsWith("mail.");
   if ((url.pathname === "/" || url.pathname === "/index.html") && isMailHost) return serveMailPage(cfg, url);
-  if (url.pathname === "/3dmap") return serveMap3d(cfg);
+  if (url.pathname === "/about") return serveAbout();
+  if (url.pathname === "/talk") return serveTalk();
+  if (url.pathname.startsWith("/api/talk")) return handleTalkApi(request, env, url);
+  {
+    const av = /^\/av\/([A-Za-z0-9_-]{6,24})$/.exec(url.pathname);
+    if (av) return handleAvatarGet(env, av[1]);
+  }
   if (url.pathname === "/") return servePage(cfg, env);
   if (url.pathname === "/index.html") return servePage(cfg);
   if (url.pathname === "/favicon.ico") return icon(favicon_default, "image/x-icon");
@@ -4098,7 +5193,7 @@ async function route(request, env, ctx) {
     case "v":
       return handleVisit(request, cfg, store, params);
     case "s":
-      return await isTrusted(request, cfg) ? json4(ordinalView(await readStats(store, params))) : notFound2();
+      return await isTrusted(request, cfg) ? json6(ordinalView(await readStats(store, params))) : notFound2();
     case "c":
       return await isTrusted(request, cfg) ? handleClick(store, params) : notFound2();
     case "g":
@@ -4126,9 +5221,9 @@ function config(env) {
     target,
     host: new URL(target).host,
     title: text(env?.SITE_TITLE, "本站访客统计", 60),
-    tz: clampInt(env?.TZ_OFFSET, 8, -12, 14),
-    auto: clampInt(env?.AUTO_REDIRECT, 0, 0, 300),
-    minInterval: clampInt(env?.MIN_INTERVAL_MS, 1200, 0, 6e4),
+    tz: clampInt2(env?.TZ_OFFSET, 8, -12, 14),
+    auto: clampInt2(env?.AUTO_REDIRECT, 0, 0, 300),
+    minInterval: clampInt2(env?.MIN_INTERVAL_MS, 1200, 0, 6e4),
     adminToken: text(env?.ADMIN_TOKEN, "", 200),
     apiSecret: text(env?.API_SECRET, "", 200),
     mailZone: text(env?.MAIL_ZONE_LABEL, "", 120) || new URL(target).host,
@@ -4148,7 +5243,7 @@ function safeUrl(value) {
     return null;
   }
 }
-function clampInt(value, fallback, min, max) {
+function clampInt2(value, fallback, min, max) {
   const n = Number.parseInt(String(value ?? "").trim(), 10);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, n));
@@ -4161,25 +5256,10 @@ function truthy(value) {
   return ["1", "true", "yes", "on"].includes(String(value ?? "").trim().toLowerCase());
 }
 var HSTS = "max-age=31536000; includeSubDomains";
-function serveMap3d() {
-  const nonce = randomId2(16);
-  const html = map3d_default.replaceAll("{{NONCE}}", nonce);
-  return new Response(html, {
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      // 内容基本不变，允许边缘缓存，减轻大陆访客的往返
-      "cache-control": "public, max-age=3600",
-      "strict-transport-security": HSTS,
-      "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
-      "referrer-policy": "no-referrer",
-      "x-content-type-options": "nosniff"
-    }
-  });
-}
 async function serveDownload(request, env, name) {
   if (request.method !== "GET" && request.method !== "HEAD") return notFound2();
   if (!env.UPLOADS) return notFound2();
-  const obj = await env.UPLOADS.getWithMetadata(`dl:${name.toLowerCase()}`, { type: "arrayBuffer" });
+  const obj = await env.UPLOADS.getWithMetadata(`dl:${String(name).toLowerCase()}`, { type: "arrayBuffer" });
   if (!obj || !obj.value) return notFound2();
   const type = obj.metadata && obj.metadata.contentType || guessType(name);
   const isManifest = /^(application\/json|text\/)/.test(type);
@@ -4206,6 +5286,7 @@ function guessType(name) {
     "7z": "application/x-7z-compressed",
     dmg: "application/x-apple-diskimage",
     exe: "application/octet-stream",
+    msix: "application/octet-stream",
     pdf: "application/pdf",
     txt: "text/plain; charset=utf-8",
     md: "text/plain; charset=utf-8",
@@ -4216,6 +5297,34 @@ function guessType(name) {
     webp: "image/webp"
   };
   return map[ext] || "application/octet-stream";
+}
+function serveAbout() {
+  const nonce = randomId2(16);
+  const html = about_default.replaceAll("{{NONCE}}", nonce);
+  return new Response(html, {
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, max-age=600",
+      "strict-transport-security": HSTS,
+      "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      "referrer-policy": "no-referrer",
+      "x-content-type-options": "nosniff"
+    }
+  });
+}
+function serveTalk() {
+  const nonce = randomId2(16);
+  const html = talk_default.replaceAll("{{NONCE}}", nonce);
+  return new Response(html, {
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "strict-transport-security": HSTS,
+      "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      "referrer-policy": "no-referrer",
+      "x-content-type-options": "nosniff"
+    }
+  });
 }
 async function servePage(cfg, env) {
   const paths = await derivePaths(cfg.secret);
@@ -4312,14 +5421,14 @@ async function handleVisit(request, cfg, store, params) {
   const view = store.mode === "none" ? emptyView(params) : throttled ? await store.stats({ ...params, uidHash }) : await store.visit({ ...params, uidHash });
   const headers = new Headers({ "cache-control": "no-store" });
   if (fresh) headers.append("set-cookie", uidCookie(uid));
-  return json4({ ...ordinalView(view), counted: store.mode !== "none" && !throttled, isNewVisitor: view.isNewVisitor }, 200, headers);
+  return json6({ ...ordinalView(view), counted: store.mode !== "none" && !throttled, isNewVisitor: view.isNewVisitor }, 200, headers);
 }
 function ordinalView(view) {
   return { configured: view.configured, uv: view.uv, first: view.first };
 }
 async function handleClick(store, params) {
-  if (store.mode === "none") return json4(emptyView(params));
-  return json4(await store.click(params));
+  if (store.mode === "none") return json6(emptyView(params));
+  return json6(await store.click(params));
 }
 async function readStats(store, params) {
   return store.mode === "none" ? emptyView(params) : store.stats(params);
@@ -4341,13 +5450,13 @@ async function handleReset(request, cfg, store, params) {
   if (request.method !== "POST") return notFound2();
   if (!safeEqual(adminTokenOf(request), cfg.adminToken)) return notFound2();
   const view = await store.reset(params);
-  return json4({ ok: true, ...view });
+  return json6({ ok: true, ...view });
 }
 async function handleHealth(request, cfg, store, url, paths) {
   if (!cfg.adminToken) return notFound2();
   if (!safeEqual(adminTokenOf(request), cfg.adminToken)) return notFound2();
   const view = await readStats(store, { now: Date.now(), tz: cfg.tz, span: SPAN });
-  return json4({
+  return json6({
     ok: true,
     version: VERSION,
     mode: store.mode,
@@ -4470,7 +5579,7 @@ function formatNumber(n) {
 function notFound2() {
   return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
 }
-function json4(body, status = 200, extra = {}) {
+function json6(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -4523,6 +5632,7 @@ function icon(module, contentType) {
 }
 export {
   Counter,
+  Site,
   Vault,
   index_default as default
 };

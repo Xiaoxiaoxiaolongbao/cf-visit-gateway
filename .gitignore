@@ -27,3 +27,11 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+# 桥接进程的运行时产物
+tools/.bridge.log
+tools/.bridge.log.1
+tools/.bridge.out.log
+tools/.bridge.err.log
+tools/.bridge-task.xml
+tools/.bridge-tmp/
+.bridge-tmp/

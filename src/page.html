@@ -741,6 +741,86 @@
     }
     .fx { opacity: 1; transform: none; filter: none; }
   }
+
+  /* ---------------- 介绍段 ---------------- */
+  .bridge {
+    margin: var(--gap-lg) 0 0; padding: 0 2px; text-align: left;
+    animation: reveal 1s .36s var(--ease) both;
+  }
+  .bridge h2 {
+    margin: 10px 0 0; font-size: clamp(20px, 3.2vw, 26px); font-weight: 600;
+    letter-spacing: -.02em; line-height: 1.3;
+  }
+  .bridge p { margin: 14px 0 0; font-size: 14px; line-height: 1.95; color: var(--ink); }
+  .bridge .kicker { margin: 0; }
+  .bridge-foot { color: var(--ink) !important; }
+
+  /* ---------------- 底部两个小方框 ---------------- */
+  .tile-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: var(--gap-md) 0 0; }
+  .tile {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    padding: 16px 16px 15px; border: 1px solid var(--hair); border-radius: var(--radius-card);
+    background: transparent; color: var(--paper); font: inherit; text-align: left; cursor: pointer;
+    transition: border-color .25s var(--ease), background-color .25s var(--ease), transform .25s var(--ease);
+  }
+  .tile:hover { border-color: var(--hair-strong); background: var(--hover-fill); transform: translateY(-1px); }
+  .tile:focus-visible { outline: 2px solid var(--hair-strong); outline-offset: 3px; }
+  .tile-kicker { font-family: var(--mono); font-size: 8.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+  .tile-title { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .tile-hint { font-size: 10.5px; color: var(--ink-soft); }
+  .tile::after {
+    content: "›"; position: absolute; right: 14px; top: 14px; color: var(--ink-soft); font-size: 14px;
+    transition: transform .25s var(--ease), color .25s var(--ease);
+  }
+  .tile:hover::after { transform: translateX(2px); color: var(--paper); }
+
+  /* ---------------- 浮层 ---------------- */
+  dialog.sheet {
+    width: min(520px, calc(100vw - 28px)); max-height: min(82vh, 720px); overflow: auto;
+    padding: 0; border: 1px solid var(--hair-strong); border-radius: 16px;
+    background: var(--panel); color: var(--paper);
+    box-shadow: 0 40px 120px -40px rgba(0, 0, 0, .95);
+  }
+  dialog.sheet::backdrop { background: rgba(0, 0, 0, .66); }
+  dialog.sheet[open] { animation: sheetIn .34s var(--ease) both; }
+  @keyframes sheetIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+  .sheet-head {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 16px 18px 13px; border-bottom: 1px solid var(--hair); background: var(--panel);
+  }
+  .sheet-head h2 { margin: 6px 0 0; font-size: 16px; font-weight: 600; }
+  .sheet-x {
+    flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--hair);
+    background: transparent; color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .sheet-x:hover { border-color: var(--hair-strong); color: var(--paper); }
+  .sheet-body { padding: 16px 18px 20px; }
+
+  /* 下载条目 */
+  .dl-item { position: relative; border: 1px solid var(--hair); border-radius: 12px; padding: 14px 15px 15px; }
+  .dl-item h3 { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .dl-item-meta { margin: 6px 0 12px; font-size: 11.5px; color: var(--ink-soft); }
+  .dl-item-link {
+    position: absolute; right: 12px; top: 11px; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: var(--mono); font-size: 9px; letter-spacing: .02em; color: var(--ink-soft); text-decoration: none;
+    border-bottom: 1px dashed transparent; transition: color .2s, border-color .2s;
+  }
+  .dl-item-link:hover { color: var(--paper); border-bottom-color: var(--hair-strong); }
+  .dl-item-btn {
+    display: inline-flex; align-items: center; padding: 8px 18px; border-radius: 999px; text-decoration: none;
+    background: var(--btn-bg); color: var(--btn-fg); font-size: 12.5px; font-weight: 500;
+  }
+  .dl-item-btn:hover { background: var(--btn-bg-hover); }
+  .dl-note { display: block; margin: 12px 0 0; }
+
+  @media (max-width: 420px) {
+    .tile-row { grid-template-columns: 1fr; }
+    .dl-item-link { position: static; display: block; max-width: none; margin-bottom: 8px; }
+  }
+
+  /* 减少动效：浮层不做位移动画 */
+  @media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
 </style>
 <script nonce="{{NONCE}}">
   (function () {
@@ -808,9 +888,18 @@
     <p class="dest">{{HOST}}</p>
   </div>
 
-  <a class="gallery-entry model-entry" href="/3dmap">
-    <span class="gallery-kicker">Model</span>
-    <span class="gallery-title">扬州中学立体图<small>单击前往</small></span>
+  <!-- 奶蛙中学 × 扬州中学：把虚构的校名和真实的那所中学接在一起 -->
+  <section class="bridge">
+    <p class="kicker">Naiwa &times; Yangzhou</p>
+    <h2>这个站点，一半是玩笑，一半是路标</h2>
+    <p>奶蛙中学是虚构的：成立于一张壁纸，校训四个字，课程三门，没有校门也没有操场。它唯一的职能，是把人送到对面的江苏省扬州中学。</p>
+    <p>对面是真的。清末创办的江淮名校，如今在淮海路一带——树人堂的砖楼、体育馆的大跨屋盖、2024 年 7 月翻修启用的联培部，都还在用。</p>
+    <p class="bridge-foot">所以你在这页看到的每一处玩笑，终点都指向一所正在上课的学校。</p>
+  </section>
+
+  <a class="gallery-entry model-entry" href="/about">
+    <span class="gallery-kicker">About</span>
+    <span class="gallery-title">奶蛙中学 · 多角度<small>八个切面</small></span>
     <svg class="gallery-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
   </a>
 
@@ -829,24 +918,72 @@
     <p class="upload-note">支持 1KB – 10MB 的 JPG / PNG / GIF / WebP，上传后会出现在「奶蛙中学风采 · 自主上传」里；管理员可在 /admin 删除。</p>
   </section>
 
-  <section class="msg-card">
-    <div class="upload-head"><b>给站长留言</b><span>Private</span></div>
-    <div class="msg-row">
+  <!-- 底部两个小方框：点开是浮层 -->
+  <div class="tile-row">
+    <button class="tile" type="button" data-open="dlg-mail" aria-haspopup="dialog">
+      <span class="tile-kicker">Mail</span>
+      <span class="tile-title">站长信箱</span>
+      <span class="tile-hint">私信与回复</span>
+    </button>
+    <button class="tile" type="button" data-open="dlg-dl" aria-haspopup="dialog">
+      <span class="tile-kicker">Downloads</span>
+      <span class="tile-title">软件下载</span>
+      <span class="tile-hint">1 个条目</span>
+    </button>
+  </div>
+
+  <!-- 社区入口：放在两个方框下面 -->
+  <a class="gallery-entry talk-entry" href="/talk">
+    <span class="gallery-kicker">Talk</span>
+    <span class="gallery-title">奶蛙中学 · 谈<small>注册后发帖、评论、点赞</small></span>
+    <svg class="gallery-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <dialog class="sheet" id="dlg-mail" aria-labelledby="dlg-mail-t">
+    <div class="sheet-head">
+      <div>
+        <p class="tile-kicker">Private</p>
+        <h2 id="dlg-mail-t">给站长留言</h2>
+      </div>
+      <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <div class="msg-row">
       <input class="msg-field" id="msg-name" maxlength="20" placeholder="怎么称呼你（可留空）" autocomplete="off">
       <input class="msg-field" id="msg-contact" maxlength="60" placeholder="QQ / 邮箱（可留空）" autocomplete="off">
-    </div>
-    <textarea class="msg-field" id="msg-body" maxlength="500" placeholder="想说的话、建议或问题（500 字以内）"></textarea>
-    <div class="msg-row">
+      </div>
+      <textarea class="msg-field" id="msg-body" maxlength="500" placeholder="想说的话、建议或问题（500 字以内）"></textarea>
+      <div class="msg-row">
       <button class="msg-send" id="msg-send" type="button">发送给站长</button>
-    </div>
-    <p class="msg-code" id="msg-code" hidden></p>
-    <p class="msg-note" id="msg-note">内容只有站长能看到。发送后会给你一个查询码，用它回到这里查看回复。</p>
-    <div class="msg-lookup">
+      </div>
+      <p class="msg-code" id="msg-code" hidden></p>
+      <p class="msg-note" id="msg-note">内容只有站长能看到。发送后会给你一个查询码，用它回到这里查看回复。</p>
+      <div class="msg-lookup">
       <input class="msg-field" id="msg-query" maxlength="10" placeholder="查询码（10 位）" autocomplete="off">
       <button id="msg-check" type="button">查询回复</button>
+      </div>
+      <div id="msg-reply"></div>
     </div>
-    <div id="msg-reply"></div>
-  </section>
+  </dialog>
+
+  <dialog class="sheet" id="dlg-dl" aria-labelledby="dlg-dl-t">
+    <div class="sheet-head">
+      <div>
+        <p class="tile-kicker">Downloads</p>
+        <h2 id="dlg-dl-t">软件下载</h2>
+      </div>
+      <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <article class="dl-item">
+        <a class="dl-item-link" href="/dl/zygjx.exe" download>江苏省奶蛙中学.com/dl/zygjx.exe</a>
+        <h3>紫域工具箱</h3>
+        <p class="dl-item-meta">版本 1.2.5 &middot; 1.45 MB &middot; Windows 可执行文件 &middot; z y g j x . e x e</p>
+        <a class="dl-item-btn" href="/dl/zygjx.exe" download>下载</a>
+      </article>
+      <p class="tile-hint dl-note">每个条目右上角都是直链，可以右键复制；这里暂时只有一个。</p>
+    </div>
+  </dialog>
 </main>
 
   <div class="confirm" id="up-confirm" role="dialog" aria-modal="true" aria-labelledby="up-confirm-title" hidden>
@@ -1688,6 +1825,29 @@
   }
 
   setProgress();
+})();
+</script>
+<script nonce="{{NONCE}}">
+(function () {
+  "use strict";
+  var openers = document.querySelectorAll("[data-open]");
+  Array.prototype.forEach.call(openers, function (btn) {
+    btn.addEventListener("click", function () {
+      var d = document.getElementById(btn.getAttribute("data-open"));
+      if (!d) return;
+      if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    });
+  });
+  var closers = document.querySelectorAll("dialog.sheet [data-close]");
+  Array.prototype.forEach.call(closers, function (btn) {
+    btn.addEventListener("click", function () {
+      var d = btn.closest("dialog");
+      if (d) d.close();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("dialog.sheet"), function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+  });
 })();
 </script>
 </body>
