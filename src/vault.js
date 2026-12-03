@@ -41,6 +41,7 @@ const DDL = [
     uid TEXT,
     sess TEXT,
     talk TEXT,
+    identity TEXT,
     path TEXT
   )`,
   `CREATE INDEX IF NOT EXISTS pings_at ON pings (at DESC)`,
@@ -52,6 +53,7 @@ const DDL = [
 
 /** 老库补列：SQLite 不支持 ADD COLUMN IF NOT EXISTS，只能逐句试 */
 const MIGRATIONS = [
+  "ALTER TABLE pings ADD COLUMN identity TEXT",
   "ALTER TABLE uploads ADD COLUMN ip TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE uploads ADD COLUMN bfp TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE uploads ADD COLUMN dfp TEXT NOT NULL DEFAULT ''",
@@ -131,7 +133,7 @@ export class Vault {
           case "/ping": {
             const id = clean(body.id, 32) || crypto.randomUUID().replace(/-/g, "").slice(0, 16);
             this.sql.exec(
-              "INSERT INTO pings (id, at, ip, ua, referer, cross, uid, sess, talk, path) VALUES (?,?,?,?,?,?,?,?,?,?)",
+              "INSERT INTO pings (id, at, ip, ua, referer, cross, uid, sess, talk, identity, path) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
               id,
               Number(body.at) || Date.now(),
               clean(body.ip, 45),
@@ -141,6 +143,7 @@ export class Vault {
               clean(body.uid, 80),
               clean(body.sess, 32),
               clean(body.talk, 32),
+              clean(body.identity, 500),
               clean(body.path, 40),
             );
             const count = this.sql.exec("SELECT COUNT(*) AS n FROM pings").one().n;

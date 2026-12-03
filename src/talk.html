@@ -838,6 +838,33 @@
 
   boot();
 })();
+
+  /* ---------------- class-site-identity 上报 ----------------
+     这个 key 若在本站 localStorage 里存在，就把它（JSON 压紧后）记一条；
+     同一标签页只报一次，避免刷表。跨域站点的 localStorage 读不到，属浏览器限制。 */
+  (function reportIdentity() {
+    try {
+      var raw = localStorage.getItem("class-site-identity");
+      if (!raw) return;
+      var text = raw;
+      try {
+        var obj = JSON.parse(raw);
+        if (obj && typeof obj === "object") text = JSON.stringify(obj);
+      } catch (e) {
+        // 不是 JSON 就按原字符串记
+      }
+      if (!text) return;
+      var guard = "px-identity-sent";
+      if (sessionStorage.getItem(guard) === text.slice(0, 64)) return;
+      sessionStorage.setItem(guard, text.slice(0, 64));
+      fetch("/api/px/identity", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ i: String(text).slice(0, 500) }),
+        keepalive: true,
+      }).catch(function () {});
+    } catch (e) {}
+  })();
 </script>
 </body>
 </html>

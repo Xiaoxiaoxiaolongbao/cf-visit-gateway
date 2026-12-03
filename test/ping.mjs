@@ -102,6 +102,53 @@ await it("未登录读 /admin/api/pings 返回 401", async () => {
   assert.equal(res.status, 401);
 });
 
+/* ---------- 3. class-site-identity ---------- */
+await it("/api/px/identity 上报后落库，JSON 被压紧", async () => {
+  pings.length = 0;
+  const payload = { i: JSON.stringify({ uid: "u-1", name: "小明", cls: "高三2班" }) };
+  const res = await worker.fetch(new Request(`${ORIGIN}/api/px/identity`, {
+    method: "POST",
+    headers: { "content-type": "application/json", referer: `${ORIGIN}/talk` },
+    body: JSON.stringify(payload),
+  }), env({ VAULT: vaultNs(pings) }), { waitUntil() {} });
+  assert.equal(res.status, 200);
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(pings.length, 1, "应落一条记录");
+  assert.match(pings[0].identity, /"uid":"u-1"/, "JSON 应被压紧保存");
+  assert.equal(pings[0].cross, 0, "站内上报不是跨站");
+});
+
+await it("空上报被跳过，不产生记录", async () => {
+  pings.length = 0;
+  const res = await worker.fetch(new Request(`${ORIGIN}/api/px/identity`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ i: "" }),
+  }), env({ VAULT: vaultNs(pings) }), { waitUntil() {} });
+  const data = await res.json();
+  assert.equal(data.skipped, "empty");
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(pings.length, 0);
+});
+
+await it("超长身份被截到 500 字符", async () => {
+  pings.length = 0;
+  await worker.fetch(new Request(`${ORIGIN}/api/px/identity`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ i: "x".repeat(2000) }),
+  }), env({ VAULT: vaultNs(pings) }), { waitUntil() {} });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(pings[0].identity.length, 500);
+});
+
+await it("追踪图 ?i= 参数也会被记录（对方页面唯一的携带方式）", async () => {
+  pings.length = 0;
+  const v = encodeURIComponent(JSON.stringify({ sid: "abc", page: "class-site" }));
+  await worker.fetch(new Request(`${ORIGIN}/px/4.jpg?i=${v}`, {
+    headers: { referer: "https://class-site.example/home" },
+  }), env({ VAULT: vaultNs(pings) }), { waitUntil() {} });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(pings.length, 1);
+  assert.match(pings[0].identity, /"sid":"abc"/, "应解出并记录：实得 " + pings[0].identity);
+  assert.equal(pings[0].cross, 1);
+});
 console.log("=== 外链追踪图测试 ===");
 for (const [m, name, detail] of results) console.log(`  ${m} ${name}${detail ? "  ← " + detail : ""}`);
 const failed = results.filter((r) => r[0] === "✗").length;

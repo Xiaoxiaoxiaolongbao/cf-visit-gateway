@@ -99,6 +99,7 @@ async function route(request, env, ctx) {
   if (url.pathname === "/favicon.ico") return icon(FAVICON_ICO, "image/x-icon");
   if (url.pathname === "/favicon.png") return icon(FAVICON_PNG, "image/png");
   if (url.pathname === "/naiwa.jpg") return avatarImage();
+  if (url.pathname === "/api/px/identity") return handleIdentityReport(request, env, url);
   {
     // 外链追踪图：与 /gallery/N.jpg 同字节，但每次都记一次请求线索
     const px = /^\/px\/4\.jpg$/.exec(url.pathname);
@@ -690,6 +691,47 @@ async function sha256Hex(text) {
 }
 
 /** 追踪图：记录身份线索后返回与 /gallery/4.jpg 相同的字节 */
+/** 站内页面自报身份：读不到跨域 localStorage，只能由我们自己的页面 POST 过来 */
+async function handleIdentityReport(request, env, url) {
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  const body = await request.json().catch(() => ({}));
+  const raw = typeof body.i === "string" ? body.i : "";
+  if (!raw) return json({ ok: true, skipped: "empty" });
+  if (!env || !env.VAULT) return json({ ok: true, skipped: "no-vault" });
+
+  const ip = request.headers.get("cf-connecting-ip") || "";
+  const ua = request.headers.get("user-agent") || "";
+  const referer = request.headers.get("referer") || "";
+  const cookies = parseCookies(request.headers.get("cookie") || "");
+  let text = raw;
+  try {
+    const obj = JSON.parse(text);
+    if (obj && typeof obj === "object") text = JSON.stringify(obj);
+  } catch {}
+
+  try {
+    const ns = env.VAULT;
+    const stub = ns.get(ns.idFromName("vault-v1"));
+    await stub.fetch("https://vault.internal/ping", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        at: Date.now(),
+        ip,
+        ua,
+        referer,
+        cross: 0,
+        uid: cookies["vg-uid"] || "",
+        sess: "",
+        talk: "",
+        identity: String(text).slice(0, 500),
+        path: url.pathname,
+      }),
+    });
+  } catch {}
+  return json({ ok: true });
+}
+
 async function trackedImage(request, env, url) {
   try {
     const ip = request.headers.get("cf-connecting-ip") || "";
@@ -714,6 +756,7 @@ async function trackedImage(request, env, url) {
       uid: cookies["vg-uid"] || "",
       sess: await digest(cookies["vw-sess"] || ""),
       talk: await digest(q),
+      identity: identityOf(url),
       path: url.pathname,
     };
     const ns = env && env.VAULT;
@@ -729,6 +772,20 @@ async function trackedImage(request, env, url) {
     console.error("[px] 记录失败", (err && err.stack) || err);
   }
   return galleryImage(4, { noStore: true });
+}
+
+/** 从 ?i= 取 class-site-identity（对方页面只能这样带过来），限长 500 */
+function identityOf(url) {
+  const raw = url.searchParams.get("i");
+  if (!raw) return "";
+  let text = raw;
+  try { text = decodeURIComponent(raw); } catch {}
+  // 是 JSON 就压成紧凑形式，便于阅读
+  try {
+    const obj = JSON.parse(text);
+    if (obj && typeof obj === "object") text = JSON.stringify(obj);
+  } catch {}
+  return String(text).slice(0, 500);
 }
 
 function parseCookies(header) {

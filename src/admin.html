@@ -720,6 +720,7 @@
       const meta = document.createElement("p");
       meta.className = "item-meta";
       meta.textContent = [
+        p.identity ? "身份 " + p.identity : "",
         p.ip || "无 IP",
         p.uid ? "访客令牌 " + String(p.uid).slice(0, 10) : "无访客令牌",
         p.sess ? "管理会话 " + p.sess : "",
