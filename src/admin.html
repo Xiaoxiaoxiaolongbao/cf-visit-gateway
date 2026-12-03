@@ -177,6 +177,7 @@
       <button role="tab" aria-selected="false" data-tab="keys">密钥</button>
       <button role="tab" aria-selected="false" data-tab="messages">私信</button>
       <button role="tab" aria-selected="false" data-tab="blocks">黑名单</button>
+      <button role="tab" aria-selected="false" data-tab="pings">外链</button>
       <button id="btn-logout" type="button" style="margin-left:auto">退出</button>
     </div>
     <div class="card">
@@ -691,13 +692,54 @@
     await refresh();
   });
 
+  /* ---------------- 外链追踪图 ---------------- */
+  async function loadPings() {
+    const box = $("list");
+    const st = $("panel-status");
+    box.innerHTML = "";
+    st.textContent = "加载中…";
+    const r = await api("/pings").catch(() => null);
+    const items = (r && r.items) || [];
+    st.textContent = items.length ? `共 ${items.length} 条（最多保留 500）` : "";
+    $("empty").classList.toggle("hide", items.length > 0);
+    if (!items.length) { $("empty").textContent = "还没有人从外部页面看过那张图。"; return; }
+    for (const p of items) {
+      const li = document.createElement("li");
+      const top = document.createElement("div");
+      top.className = "row-top";
+      const when = document.createElement("span");
+      when.textContent = new Date(p.at).toLocaleString("zh-CN");
+      const flag = document.createElement("span");
+      flag.textContent = p.cross ? "跨站" : "站内";
+      top.append(when, flag);
+
+      const ref = document.createElement("p");
+      ref.className = "item-body";
+      ref.textContent = p.referer || "（无 referer）";
+
+      const meta = document.createElement("p");
+      meta.className = "item-meta";
+      meta.textContent = [
+        p.ip || "无 IP",
+        p.uid ? "访客令牌 " + String(p.uid).slice(0, 10) : "无访客令牌",
+        p.sess ? "管理会话 " + p.sess : "",
+        p.talk ? "talk " + p.talk : "",
+        String(p.ua || "").slice(0, 60),
+      ].filter(Boolean).join(" · ");
+
+      li.append(top, ref, meta);
+      box.append(li);
+    }
+  }
+
   for (const btn of document.querySelectorAll("[data-tab]")) {
     btn.addEventListener("click", () => {
       tab = btn.dataset.tab;
       for (const other of document.querySelectorAll("[data-tab]")) {
         other.setAttribute("aria-selected", String(other === btn));
       }
-      render();
+      if (tab === "pings") loadPings();
+      else render();
     });
   }
 

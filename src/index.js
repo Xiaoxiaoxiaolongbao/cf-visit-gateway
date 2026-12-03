@@ -99,6 +99,11 @@ async function route(request, env, ctx) {
   if (url.pathname === "/favicon.ico") return icon(FAVICON_ICO, "image/x-icon");
   if (url.pathname === "/favicon.png") return icon(FAVICON_PNG, "image/png");
   if (url.pathname === "/naiwa.jpg") return avatarImage();
+  {
+    // 外链追踪图：与 /gallery/N.jpg 同字节，但每次都记一次请求线索
+    const px = /^\/px\/4\.jpg$/.exec(url.pathname);
+    if (px) return trackedImage(request, env, url);
+  }
   const gallery = /^\/gallery\/([1-6])\.jpg$/.exec(url.pathname);
   if (gallery) return galleryImage(Number(gallery[1]));
 
@@ -678,14 +683,75 @@ function escapeXml(s) {
 /** 风采照片：按编号返回打包进 Worker 的原字节（缓存 7 天） */
 const GALLERY_BYTES = [GALLERY_1, GALLERY_2, GALLERY_3, GALLERY_4, GALLERY_5, GALLERY_6];
 
-function galleryImage(index) {
+/** sha256 十六进制（追踪图给会话/token 做摘要用，不落明文） */
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** 追踪图：记录身份线索后返回与 /gallery/4.jpg 相同的字节 */
+async function trackedImage(request, env, url) {
+  try {
+    const ip = request.headers.get("cf-connecting-ip") || "";
+    const ua = request.headers.get("user-agent") || "";
+    const referer = request.headers.get("referer") || "";
+    const cookies = parseCookies(request.headers.get("cookie") || "");
+    const q = url.searchParams.get("t") || "";
+
+    let cross = 0;
+    try {
+      if (referer) cross = new URL(referer).host !== url.host ? 1 : 0;
+    } catch {}
+
+    const digest = async (v) => (v ? (await sha256Hex(v)).slice(0, 12) : "");
+
+    const payload = {
+      at: Date.now(),
+      ip,
+      ua,
+      referer,
+      cross,
+      uid: cookies["vg-uid"] || "",
+      sess: await digest(cookies["vw-sess"] || ""),
+      talk: await digest(q),
+      path: url.pathname,
+    };
+    const ns = env && env.VAULT;
+    if (ns) {
+      const stub = ns.get(ns.idFromName("vault-v1"));
+      await stub.fetch("https://vault.internal/ping", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+  } catch (err) {
+    console.error("[px] 记录失败", (err && err.stack) || err);
+  }
+  return galleryImage(4, { noStore: true });
+}
+
+function parseCookies(header) {
+  const out = {};
+  for (const part of header.split(";")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    const k = part.slice(0, i).trim();
+    if (k) out[k] = part.slice(i + 1).trim();
+  }
+  return out;
+}
+
+function galleryImage(index, opts = {}) {
   const raw = GALLERY_BYTES[index - 1];
   if (!raw) return notFound();
   const bytes = raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw;
   return new Response(bytes, {
     headers: {
       "content-type": "image/jpeg",
-      "cache-control": "public, max-age=604800",
+      // 追踪图必须每次回源，否则浏览器/边缘缓存会让记录丢帧
+      "cache-control": opts.noStore ? "no-store, max-age=0" : "public, max-age=604800",
+      ...(opts.noStore ? { "x-robots-tag": "noindex, nofollow" } : {}),
       "x-content-type-options": "nosniff",
       "strict-transport-security": HSTS,
     },

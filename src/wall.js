@@ -455,6 +455,18 @@ export async function handleAdminApi(request, env, url, cfg) {
     });
   }
 
+  /* --- 外链追踪图记录 --- */
+  if (path === "/pings" && request.method === "GET") {
+    if (!authed && !tokenOk) return json({ error: "未登录" }, 401);
+    const data = await vaultCall(env, "/pings?limit=200");
+    return json({ items: (data && data.items) || [] });
+  }
+  if (path === "/pings/clear" && request.method === "POST") {
+    if (!authed && !tokenOk) return json({ error: "未登录" }, 401);
+    await vaultRaw(env, "/ping/clear", {});
+    return json({ ok: true });
+  }
+
   /* --- 注册 / 登录：第一步发 challenge --- */
   // 没有 API_SECRET 时，会话与 challenge 只能用公开默认盐签名 → 可伪造，宁可不发
   if (!cfg.apiSecret && path.startsWith("/passkey")) {

@@ -31,6 +31,19 @@ const DDL = [
    )`,
   `CREATE INDEX IF NOT EXISTS messages_created ON messages (created DESC)`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS pings (
+    id TEXT PRIMARY KEY,
+    at INTEGER NOT NULL,
+    ip TEXT,
+    ua TEXT,
+    referer TEXT,
+    cross INTEGER NOT NULL DEFAULT 0,
+    uid TEXT,
+    sess TEXT,
+    talk TEXT,
+    path TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS pings_at ON pings (at DESC)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS messages_code ON messages (code)`,
   `CREATE TABLE IF NOT EXISTS blocks (
      ip TEXT PRIMARY KEY, created INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT ''
@@ -56,6 +69,9 @@ const json = (body, status = 200) =>
   });
 
 const clean = (value, max) => String(value == null ? "" : value).slice(0, max);
+
+/** 外链追踪：保留最近 500 条，避免 DO 膨胀 */
+const MAX_PINGS = 500;
 
 /**
  * IP 归一化：IPv4 映射的 IPv6（::ffff:1.2.3.4）会被当成另一个值绕过黑名单，
@@ -112,6 +128,27 @@ export class Vault {
           case "/meta":
             this.sql.exec("INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)", String(body.k || ""), String(body.v || ""));
             return json({ ok: true });
+          case "/ping": {
+            const id = clean(body.id, 32) || crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+            this.sql.exec(
+              "INSERT INTO pings (id, at, ip, ua, referer, cross, uid, sess, talk, path) VALUES (?,?,?,?,?,?,?,?,?,?)",
+              id,
+              Number(body.at) || Date.now(),
+              clean(body.ip, 45),
+              clean(body.ua, 300),
+              clean(body.referer, 400),
+              body.cross ? 1 : 0,
+              clean(body.uid, 80),
+              clean(body.sess, 32),
+              clean(body.talk, 32),
+              clean(body.path, 40),
+            );
+            const count = this.sql.exec("SELECT COUNT(*) AS n FROM pings").one().n;
+            if (count > MAX_PINGS) {
+              this.sql.exec("DELETE FROM pings WHERE id IN (SELECT id FROM pings ORDER BY at ASC LIMIT ?)", count - MAX_PINGS);
+            }
+            return json({ ok: true });
+          }
           case "/block":
             return this.addBlock(body);
           case "/unblock":
@@ -175,6 +212,14 @@ export class Vault {
         case "/meta": {
           const rows = this.sql.exec("SELECT v FROM meta WHERE k = ?", url.searchParams.get("k") || "").toArray();
           return json({ v: rows[0] ? rows[0].v : null });
+        }
+        case "/pings": {
+          const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit")) || 100));
+          return json({ items: this.sql.exec("SELECT * FROM pings ORDER BY at DESC LIMIT ?", limit).toArray() });
+        }
+        case "/ping/clear": {
+          this.sql.exec("DELETE FROM pings");
+          return json({ ok: true });
         }
         case "/blocks":
           return json({ items: this.sql.exec("SELECT ip, created, reason FROM blocks ORDER BY created DESC").toArray() });
