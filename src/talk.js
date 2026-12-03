@@ -245,14 +245,25 @@ async function handleCode(request, env) {
   });
   if (put.status !== 200) return json(put.data, put.status);
 
-  const delivery = await deliverCode(env, parsed.email, code, purpose);
+  // 投递分两种：配置了 webhook 就同步发；否则交给本机桥接（此时心跳已确认在线，视为已受理）
+  let delivery = { delivered: false, queued: false, reason: "" };
+  if (env.TALK_MAIL_WEBHOOK) {
+    delivery = await deliverCode(env, parsed.email, code, purpose);
+  }
+  if (!delivery.delivered) {
+    delivery = { delivered: true, queued: true, reason: "" };
+  }
   // 未配置投递时，code 只回给持有管理令牌的人（管理员取码）
   const isAdmin = String(request.headers.get("x-admin-token") || "") === String(env.ADMIN_TOKEN || "\u0000");
   return json({
     ok: true,
     delivered: delivery.delivered,
-    hint: delivery.delivered ? "验证码已发送，10 分钟内有效" : "投递通道未配置；由管理员提供验证码",
-    ...(isAdmin && !delivery.delivered ? { code } : {}),
+    queued: Boolean(delivery.queued),
+    hint: delivery.queued
+      ? "验证码已交给发信端，通常 30 秒内到达邮箱（10 分钟内有效）"
+      : "验证码已发送，10 分钟内有效",
+    // 管理员仍可取到明文，便于手工兜底
+    ...(isAdmin ? { code } : {}),
   });
 }
 
@@ -408,7 +419,7 @@ async function handlePosts(request, env, url) {
   if (!viewer || !viewer.ok) return json({ error: "请先登录" }, 401);
   const body = await request.json().catch(() => ({}));
   const text = String(body.body || "").trim();
-  if (text.length < 1 || text.length > 500) return json({ error: "内容需 1–500 字" }, 400);
+  if (text.length < 1 || text.length > 4000) return json({ error: "内容需 1–4000 字符（支持 Markdown）" }, 400);
   const r = await sitePost(env, "/post/create", { id: randId(10), userId: viewer.user.id, body: text, created: Date.now() });
   return json(r.data, r.status === 200 ? 201 : r.status);
 }

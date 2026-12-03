@@ -73,7 +73,6 @@
   .post-name{font-size:13px;font-weight:600;cursor:pointer}
   .post-name:hover{text-decoration:underline}
   .post-time{font-family:var(--mono);font-size:9.5px;color:var(--ink-soft)}
-  .post-body{margin:10px 0 0;font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
   .post-acts{display:flex;gap:14px;margin-top:12px;align-items:center}
   .act{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font:inherit;
     font-size:12px;cursor:pointer;padding:4px 0}
@@ -102,6 +101,39 @@
   .empty{padding:26px 0;text-align:center;color:var(--ink-soft);font-size:12.5px}
 
   @media (max-width:520px){ .row{flex-wrap:wrap} .row .btn{width:100%} }
+  /* Markdown 编辑器 */
+  .md-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .md-btn{min-width:30px;height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--hair);
+    background:transparent;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;line-height:26px}
+  .md-btn:hover{color:var(--paper);border-color:var(--hair-strong);background:var(--hover-fill)}
+  .md-tabs{display:flex;gap:6px;margin-left:auto}
+  .md-tab{height:28px;padding:0 10px;border-radius:8px;border:1px solid transparent;background:transparent;
+    color:var(--ink-soft);font:inherit;font-size:11.5px;cursor:pointer}
+  .md-tab[aria-selected="true"]{color:var(--paper);border-color:var(--hair-strong);background:var(--hover-fill)}
+  .md-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .md-split.only-write{grid-template-columns:1fr}
+  .md-split.only-prev{grid-template-columns:1fr}
+  .md-split.only-write #md-preview{display:none}
+  .md-split.only-prev textarea{display:none}
+  .md-prev{min-height:76px;max-height:340px;overflow:auto;padding:10px 12px;border-radius:12px;
+    border:1px dashed var(--hair);font-size:13px;line-height:1.8;color:#c9c9d0}
+  .md-prev:empty::before{content:"预览会显示在这里";color:var(--ink-soft)}
+
+  /* 帖子正文 Markdown 排版 */
+  .post-body h1,.post-body h2,.post-body h3{margin:14px 0 6px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .post-body h1{font-size:17px}
+  .post-body p{margin:8px 0}
+  .post-body ul,.post-body ol{margin:8px 0;padding-left:20px}
+  .post-body li{margin:3px 0}
+  .post-body blockquote{margin:8px 0;padding:6px 12px;border-left:2px solid var(--hair-strong);color:var(--ink)}
+  .post-body code{font-family:var(--mono);font-size:12px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.06)}
+  .post-body pre{margin:10px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--hair);
+    background:rgba(255,255,255,.03);overflow:auto}
+  .post-body pre code{padding:0;background:none}
+  .post-body a{color:#9fd0ff;text-decoration:none;border-bottom:1px solid rgba(159,208,255,.35)}
+  .post-body hr{margin:14px 0;border:0;border-top:1px solid var(--hair)}
+  .post-body del{color:var(--ink-soft)}
+  .post-body{margin:10px 0 0;font-size:13.5px;line-height:1.85;word-break:break-word}
 </style>
 </head>
 <body>
@@ -142,7 +174,7 @@
         <p class="msg" id="rg-msg"></p>
         <div class="row"><button class="btn" id="rg-go" type="button">注册并登录</button></div>
         <p class="hint" id="bridge-state" style="margin-top:8px">发信端状态：检测中…</p>
-        <p class="hint">验证码由服务端签发、服务端校验。Cloudflare 免费计划不能直接发信，<b>若投递通道未配置，验证码需向站长索取</b>。</p>
+        <p class="hint">验证码由服务端签发、服务端校验。信由站长本机的发信端发出，<b>若那台机器没开机，会直接提示未开机</b>。</p>
       </div>
 
       <div data-pane="reset" hidden>
@@ -173,13 +205,33 @@
     </div>
 
     <div class="card composer">
-      <textarea id="post-body" maxlength="500" placeholder="说点什么…（1–500 字）"></textarea>
+      <div class="md-bar" role="toolbar" aria-label="Markdown 工具栏">
+        <button class="md-btn" type="button" data-md="bold" title="加粗"><b>B</b></button>
+        <button class="md-btn" type="button" data-md="italic" title="斜体"><i>I</i></button>
+        <button class="md-btn" type="button" data-md="strike" title="删除线"><s>S</s></button>
+        <button class="md-btn" type="button" data-md="code" title="行内代码">&lt;/&gt;</button>
+        <button class="md-btn" type="button" data-md="link" title="链接">链接</button>
+        <button class="md-btn" type="button" data-md="quote" title="引用">引用</button>
+        <button class="md-btn" type="button" data-md="list" title="无序列表">• 列表</button>
+        <button class="md-btn" type="button" data-md="h" title="标题">H</button>
+        <button class="md-btn" type="button" data-md="hr" title="分隔线">—</button>
+        <div class="md-tabs" role="tablist">
+          <button class="md-tab" type="button" data-view="split" aria-selected="true">双栏</button>
+          <button class="md-tab" type="button" data-view="write" aria-selected="false">只写</button>
+          <button class="md-tab" type="button" data-view="preview" aria-selected="false">预览</button>
+        </div>
+      </div>
+      <div class="md-split" id="md-split">
+        <textarea id="post-body" maxlength="4000" placeholder="说点什么…支持 **加粗**、# 标题、- 列表、> 引用"></textarea>
+        <div class="md-prev" id="md-preview" aria-live="polite"></div>
+      </div>
       <div class="composer-foot">
-        <span class="count" id="post-count">0 / 500</span>
+        <span class="count" id="post-count">0 / 4000</span>
         <button class="btn" id="post-send" type="button">发布</button>
       </div>
       <p class="msg" id="post-msg"></p>
     </div>
+
 
     <div id="feed"></div>
     <p class="empty" id="feed-empty" hidden>还没有帖子，来写第一条。</p>
@@ -406,7 +458,7 @@
 
   /* ---------------- 发帖 ---------------- */
   byId("post-body").addEventListener("input", function (e) {
-    byId("post-count").textContent = e.target.value.length + " / 500";
+    byId("post-count").textContent = e.target.value.length + " / 4000";
   });
   byId("post-send").addEventListener("click", function () {
     var text = byId("post-body").value.trim();
@@ -415,7 +467,7 @@
     api("/posts", { method: "POST", body: JSON.stringify({ body: text }) }).then(function (r) {
       if (r.status !== 201) { setMsg("post-msg", r.data.error || "发布失败", "err"); return; }
       byId("post-body").value = "";
-      byId("post-count").textContent = "0 / 500";
+      byId("post-count").textContent = "0 / 4000";
       setMsg("post-msg", "", "");
       loadFeed(true);
     });
@@ -460,7 +512,7 @@
 
     var body = document.createElement("p");
     body.className = "post-body";
-    body.textContent = p.body;
+    body.innerHTML = renderMarkdown(p.body);
 
     var acts = document.createElement("div");
     acts.className = "post-acts";
@@ -660,6 +712,129 @@
   }
   checkBridge();
   setInterval(checkBridge, 15000);
+
+  /* ---------------- Markdown：安全渲染（先转义，再只输出白名单标签） ---------------- */
+  function mdEscape(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function mdInline(s) {
+    var out = mdEscape(s);
+    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+    out = out.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (m, text, href) {
+      return '<a href="' + href.replace(/"/g, "%22") + '" target="_blank" rel="noopener noreferrer nofollow">' + text + "</a>";
+    });
+    return out;
+  }
+  function renderMarkdown(src) {
+    var lines = String(src == null ? "" : src).replace(/\r\n/g, "\n").split("\n");
+    var html = [];
+    var listType = "";
+    var inCode = false;
+    var codeBuf = [];
+    function closeList() { if (listType) { html.push("</" + listType + ">"); listType = ""; } }
+    for (var i = 0; i < lines.length; i += 1) {
+      var line = lines[i];
+      if (/^```/.test(line)) {
+        if (inCode) { html.push("<pre><code>" + mdEscape(codeBuf.join("\n")) + "</code></pre>"); codeBuf = []; inCode = false; }
+        else { closeList(); inCode = true; }
+        continue;
+      }
+      if (inCode) { codeBuf.push(line); continue; }
+      if (!line.trim()) { closeList(); continue; }
+      var m;
+      if ((m = /^(#{1,3})\s+(.*)$/.exec(line))) {
+        closeList();
+        var lv = m[1].length;
+        html.push("<h" + lv + ">" + mdInline(m[2]) + "</h" + lv + ">");
+        continue;
+      }
+      if (/^(---|\*\*\*)\s*$/.test(line)) { closeList(); html.push("<hr>"); continue; }
+      if ((m = /^>\s?(.*)$/.exec(line))) { closeList(); html.push("<blockquote>" + mdInline(m[1]) + "</blockquote>"); continue; }
+      if ((m = /^\s*[-*+]\s+(.*)$/.exec(line))) {
+        if (listType !== "ul") { closeList(); html.push("<ul>"); listType = "ul"; }
+        html.push("<li>" + mdInline(m[1]) + "</li>");
+        continue;
+      }
+      if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(line))) {
+        if (listType !== "ol") { closeList(); html.push("<ol>"); listType = "ol"; }
+        html.push("<li>" + mdInline(m[1]) + "</li>");
+        continue;
+      }
+      closeList();
+      html.push("<p>" + mdInline(line) + "</p>");
+    }
+    if (inCode) html.push("<pre><code>" + mdEscape(codeBuf.join("\n")) + "</code></pre>");
+    closeList();
+    return html.join("");
+  }
+
+  /* ---------------- 编辑器：工具条 / 视图切换 / 实时预览 ---------------- */
+  (function initEditor() {
+    var ta = byId("post-body");
+    var prev = byId("md-preview");
+    var split = byId("md-split");
+    if (!ta || !prev) return;
+    function refresh() { prev.innerHTML = renderMarkdown(ta.value); }
+    function wrap(before, after, placeholder) {
+      var s = ta.selectionStart, e = ta.selectionEnd;
+      var sel = ta.value.slice(s, e) || placeholder || "";
+      ta.value = ta.value.slice(0, s) + before + sel + after + ta.value.slice(e);
+      ta.focus();
+      ta.selectionStart = s + before.length;
+      ta.selectionEnd = s + before.length + sel.length;
+      refresh();
+      ta.dispatchEvent(new Event("input"));
+    }
+    function prefixEach(prefix) {
+      var s = ta.selectionStart, e = ta.selectionEnd;
+      var head = ta.value.slice(0, s), body = ta.value.slice(s, e), tail = ta.value.slice(e);
+      if (!body) {
+        ta.value = head + prefix + tail;
+        ta.selectionStart = ta.selectionEnd = s + prefix.length;
+      } else {
+        var lines = body.split("\n").map(function (l) { return prefix + l; });
+        ta.value = head + lines.join("\n") + tail;
+        ta.selectionStart = s;
+        ta.selectionEnd = s + lines.join("\n").length;
+      }
+      ta.focus(); refresh(); ta.dispatchEvent(new Event("input"));
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".md-btn"), function (b) {
+      b.addEventListener("click", function () {
+        switch (b.getAttribute("data-md")) {
+          case "bold": return wrap("**", "**", "加粗文字");
+          case "italic": return wrap("*", "*", "斜体文字");
+          case "strike": return wrap("~~", "~~", "删除线");
+          case "code": return wrap("`", "`", "code");
+          case "link": return wrap("[", "](https://)", "链接文字");
+          case "quote": return prefixEach("> ");
+          case "list": return prefixEach("- ");
+          case "h": return prefixEach("## ");
+          case "hr": return wrap("\n---\n", "", "");
+        }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".md-tab"), function (tab) {
+      tab.addEventListener("click", function () {
+        var view = tab.getAttribute("data-view");
+        Array.prototype.forEach.call(document.querySelectorAll(".md-tab"), function (x) {
+          x.setAttribute("aria-selected", x === tab ? "true" : "false");
+        });
+        split.className = "md-split" + (view === "write" ? " only-write" : view === "preview" ? " only-prev" : "");
+        refresh();
+      });
+    });
+    ta.addEventListener("input", refresh);
+    ta.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Tab") return;
+      ev.preventDefault();
+      wrap("  ", "", "");
+    });
+    refresh();
+  })();
 
   boot();
 })();

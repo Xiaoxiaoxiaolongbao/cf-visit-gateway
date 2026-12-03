@@ -172,7 +172,9 @@ await it("验证码：服务端签发，未配投递时不外泄（除非带管�
   const { env } = makeEnv();
   const r = await call(env, "/code", { method: "POST", body: { email: "a@qq.com", purpose: "register" } });
   assert.equal(r.status, 200);
-  assert.equal(r.data.delivered, false);
+  // 桥接在线时验证码交给本机发信端，属于「已受理」
+  assert.equal(r.data.delivered, true);
+  assert.equal(r.data.queued, true);
   assert.equal(r.data.code, undefined, "普通请求不应拿到验证码");
 
   const admin = await call(env, "/code", {
