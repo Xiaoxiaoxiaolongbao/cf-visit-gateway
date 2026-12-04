@@ -1011,7 +1011,13 @@ var page_default = `<!DOCTYPE html>
         <p class="dl-item-meta">版本 1.2.5 &middot; 1.45 MB &middot; Windows 可执行文件 &middot; z y g j x . e x e</p>
         <a class="dl-item-btn" href="/dl/zygjx.exe" download>下载</a>
       </article>
-      <p class="tile-hint dl-note">每个条目右上角都是直链，可以右键复制；这里暂时只有一个。</p>
+      <article class="dl-item">
+        <a class="dl-item-link" href="/dl/plain-craft-launcher-2.exe" download>江苏省奶蛙中学.com/dl/plain-craft-launcher-2.exe</a>
+        <h3>Plain Craft Launcher 2</h3>
+        <p class="dl-item-meta">Minecraft 启动器 &middot; 5.48 MB &middot; Windows 可执行文件</p>
+        <a class="dl-item-btn" href="/dl/plain-craft-launcher-2.exe" download>下载</a>
+      </article>
+      <p class="tile-hint dl-note">每个条目右上角都是直链，可以右键复制。</p>
     </div>
   </dialog>
 </main>
@@ -2105,6 +2111,12 @@ var about_default = `<!DOCTYPE html>
           <td class="dl-mono">1.45 MB</td>
           <td><a class="dl-btn" href="/dl/zygjx.exe" download>下载</a></td>
         </tr>
+            <tr>
+              <td><span class="dl-name">Plain Craft Launcher 2</span><span class="dl-file">plain-craft-launcher-2.exe</span></td>
+              <td class="dl-ver">—</td>
+              <td class="dl-size">5.48 MB</td>
+              <td><a class="dl-btn" href="/dl/plain-craft-launcher-2.exe" download>下载</a></td>
+            </tr>
       </tbody>
     </table>
     <div class="dl-foot">
