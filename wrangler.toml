@@ -122,3 +122,11 @@ fallthrough = true
 
 [observability]
 enabled = true
+
+# 下载文件存储（R2）。开通 R2 并创建桶后，把下面两行取消注释即可：
+#   wrangler r2 bucket create naiwa-dl
+#   wrangler r2 object put naiwa-dl/dl/zygjx.exe --file=D:/...
+# 未启用时代码自动回退 KV。
+# [[r2_buckets]]
+# binding = "DOWNLOADS"
+# bucket_name = "naiwa-dl"

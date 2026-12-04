@@ -5481,7 +5481,7 @@ async function route(request, env, ctx) {
   if (gallery) return galleryImage(Number(gallery[1]));
   {
     const dl = /^\/dl\/([A-Za-z0-9._-]{1,80})$/.exec(url.pathname);
-    if (dl) return serveDownload(request, env, dl[1]);
+    if (dl) return serveDownload(request, env, dl[1], ctx);
   }
   const paths = await derivePaths(cfg.secret);
   if (url.pathname === "/admin") return handleAdminPage();
@@ -5566,14 +5566,9 @@ function truthy(value) {
   return ["1", "true", "yes", "on"].includes(String(value ?? "").trim().toLowerCase());
 }
 var HSTS = "max-age=31536000; includeSubDomains";
-async function serveDownload(request, env, name) {
-  if (request.method !== "GET" && request.method !== "HEAD") return notFound2();
-  if (!env.UPLOADS) return notFound2();
-  const obj = await env.UPLOADS.getWithMetadata(`dl:${String(name).toLowerCase()}`, { type: "arrayBuffer" });
-  if (!obj || !obj.value) return notFound2();
-  const type = obj.metadata && obj.metadata.contentType || guessType(name);
+function downloadHeaders(name, type) {
   const isManifest = /^(application\/json|text\/)/.test(type);
-  const headers = new Headers({
+  return new Headers({
     "content-type": type,
     "content-disposition": isManifest ? `inline; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}` : `attachment; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}`,
     "cache-control": isManifest ? "public, max-age=60, must-revalidate" : "public, max-age=31536000, immutable",
@@ -5581,10 +5576,78 @@ async function serveDownload(request, env, name) {
     "x-content-type-options": "nosniff",
     "strict-transport-security": HSTS,
     "referrer-policy": "no-referrer",
-    "access-control-allow-origin": "*"
+    "access-control-allow-origin": "*",
+    "accept-ranges": "bytes"
   });
-  if (request.method === "HEAD") return new Response(null, { headers });
-  return new Response(obj.value, { headers });
+}
+function rangeSlice(bytes, headers, rangeHeader) {
+  if (!rangeHeader) return null;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(rangeHeader).trim());
+  if (!m) return new Response(null, { status: 416, headers: { ...Object.fromEntries(headers), "content-range": `bytes */${bytes.length}` } });
+  const total = bytes.length;
+  let start, end;
+  if (m[1] === "" && m[2] !== "") {
+    const len = Math.min(Number(m[2]) || 0, total);
+    start = total - len;
+    end = total - 1;
+  } else {
+    start = Number(m[1]) || 0;
+    end = m[2] === "" ? total - 1 : Math.min(Number(m[2]) || 0, total - 1);
+  }
+  if (start >= total || start > end) {
+    return new Response(null, { status: 416, headers: { ...Object.fromEntries(headers), "content-range": `bytes */${total}` } });
+  }
+  const chunk = bytes.subarray(start, end + 1);
+  const out = new Headers(headers);
+  out.set("content-range", `bytes ${start}-${end}/${total}`);
+  out.set("content-length", String(chunk.length));
+  return new Response(chunk, { status: 206, headers: out });
+}
+function downloadCacheKey(request, name) {
+  const url = new URL(request.url);
+  return new Request(`${url.origin}/dl/${String(name).toLowerCase()}`, { method: "GET" });
+}
+async function serveDownload(request, env, name, ctx) {
+  if (request.method !== "GET" && request.method !== "HEAD") return notFound2();
+  const key = String(name).toLowerCase();
+  const isHead = request.method === "HEAD";
+  const cache = typeof caches !== "undefined" && caches.default ? caches.default : null;
+  const cacheKey = downloadCacheKey(request, key);
+  const wantsRange = Boolean(request.headers.get("range"));
+  if (cache && !isHead && !wantsRange) {
+    const hit = await cache.match(cacheKey);
+    if (hit) return hit;
+  }
+  if (env.DOWNLOADS) {
+    const head = await env.DOWNLOADS.head(`dl/${key}`);
+    if (head) {
+      const type2 = head.httpMetadata && head.httpMetadata.contentType || guessType(key);
+      const headers2 = downloadHeaders(key, type2);
+      if (isHead) return new Response(null, { headers: headers2 });
+      const obj2 = await env.DOWNLOADS.get(`dl/${key}`);
+      if (obj2) {
+        const res2 = new Response(obj2.body, { headers: headers2 });
+        if (cache && !/^(application\/json|text\/)/.test(type2) && ctx && ctx.waitUntil) {
+          ctx.waitUntil(cache.put(cacheKey, res2.clone()));
+        }
+        return res2;
+      }
+    }
+  }
+  if (!env.UPLOADS) return notFound2();
+  const obj = await env.UPLOADS.getWithMetadata(`dl:${key}`, { type: "arrayBuffer" });
+  if (!obj || !obj.value) return notFound2();
+  const type = obj.metadata && obj.metadata.contentType || guessType(key);
+  const headers = downloadHeaders(key, type);
+  if (isHead) return new Response(null, { headers });
+  const bytes = new Uint8Array(obj.value);
+  const ranged = rangeSlice(bytes, headers, request.headers.get("range"));
+  if (ranged) return ranged;
+  const res = new Response(obj.value, { headers });
+  if (cache && !/^(application\/json|text\/)/.test(type) && ctx && ctx.waitUntil) {
+    ctx.waitUntil(cache.put(cacheKey, res.clone()));
+  }
+  return res;
 }
 function guessType(name) {
   const ext = String(name).toLowerCase().split(".").pop();

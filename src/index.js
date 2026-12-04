@@ -111,7 +111,7 @@ async function route(request, env, ctx) {
   // ---- 文件直下：只认链接，不上海报页，也不列目录 ----
   {
     const dl = /^\/dl\/([A-Za-z0-9._-]{1,80})$/.exec(url.pathname);
-    if (dl) return serveDownload(request, env, dl[1]);
+    if (dl) return serveDownload(request, env, dl[1], ctx);
   }
 
   const paths = await derivePaths(cfg.secret);
@@ -219,15 +219,10 @@ function truthy(value) {
 const HSTS = "max-age=31536000; includeSubDomains";
 
 /** 从 KV 直下文件：attachment 触发下载；noindex，不列目录 */
-async function serveDownload(request, env, name) {
-  if (request.method !== "GET" && request.method !== "HEAD") return notFound();
-  if (!env.UPLOADS) return notFound();
-  const obj = await env.UPLOADS.getWithMetadata(`dl:${String(name).toLowerCase()}`, { type: "arrayBuffer" });
-  if (!obj || !obj.value) return notFound();
-  const type = (obj.metadata && obj.metadata.contentType) || guessType(name);
-  // 清单类（json/txt）给 inline + 短缓存：否则更新源会被 immutable 钉死一年
+/** 下载响应头：二进制一年 immutable，清单类短缓存（否则更新源会被钉死） */
+function downloadHeaders(name, type) {
   const isManifest = /^(application\/json|text\/)/.test(type);
-  const headers = new Headers({
+  return new Headers({
     "content-type": type,
     "content-disposition": isManifest
       ? `inline; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}`
@@ -238,9 +233,96 @@ async function serveDownload(request, env, name) {
     "strict-transport-security": HSTS,
     "referrer-policy": "no-referrer",
     "access-control-allow-origin": "*",
+    "accept-ranges": "bytes",
   });
-  if (request.method === "HEAD") return new Response(null, { headers });
-  return new Response(obj.value, { headers });
+}
+
+/**
+ * 解析 Range 头并切片。只支持单段 bytes=a-b / bytes=a- / bytes=-n。
+ * 返回 206 响应；语法不合法时返回 416；无 Range 时返回 null。
+ */
+function rangeSlice(bytes, headers, rangeHeader) {
+  if (!rangeHeader) return null;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(rangeHeader).trim());
+  if (!m) return new Response(null, { status: 416, headers: { ...Object.fromEntries(headers), "content-range": `bytes */${bytes.length}` } });
+  const total = bytes.length;
+  let start, end;
+  if (m[1] === "" && m[2] !== "") {
+    const len = Math.min(Number(m[2]) || 0, total);
+    start = total - len;
+    end = total - 1;
+  } else {
+    start = Number(m[1]) || 0;
+    end = m[2] === "" ? total - 1 : Math.min(Number(m[2]) || 0, total - 1);
+  }
+  if (start >= total || start > end) {
+    return new Response(null, { status: 416, headers: { ...Object.fromEntries(headers), "content-range": `bytes */${total}` } });
+  }
+  const chunk = bytes.subarray(start, end + 1);
+  const out = new Headers(headers);
+  out.set("content-range", `bytes ${start}-${end}/${total}`);
+  out.set("content-length", String(chunk.length));
+  return new Response(chunk, { status: 206, headers: out });
+}
+
+/** 边缘缓存键：去掉查询串，避免 ?x=1 打散缓存 */
+function downloadCacheKey(request, name) {
+  const url = new URL(request.url);
+  return new Request(`${url.origin}/dl/${String(name).toLowerCase()}`, { method: "GET" });
+}
+
+async function serveDownload(request, env, name, ctx) {
+  if (request.method !== "GET" && request.method !== "HEAD") return notFound();
+  const key = String(name).toLowerCase();
+  const isHead = request.method === "HEAD";
+  const cache = typeof caches !== "undefined" && caches.default ? caches.default : null;
+  const cacheKey = downloadCacheKey(request, key);
+
+  // 1) 边缘缓存（只对 GET 且不带 Range 的请求生效：缓存里存的是完整响应，
+  //    命中缓存时 Cloudflare 不会替我们切段，Range 必须走下面的切片逻辑）
+  const wantsRange = Boolean(request.headers.get("range"));
+  if (cache && !isHead && !wantsRange) {
+    const hit = await cache.match(cacheKey);
+    if (hit) return hit;
+  }
+
+  // 2) R2 优先（开通后启用；对象键 dl/<name>）
+  if (env.DOWNLOADS) {
+    const head = await env.DOWNLOADS.head(`dl/${key}`);
+    if (head) {
+      const type = (head.httpMetadata && head.httpMetadata.contentType) || guessType(key);
+      const headers = downloadHeaders(key, type);
+      if (isHead) return new Response(null, { headers });
+      const obj = await env.DOWNLOADS.get(`dl/${key}`);
+      if (obj) {
+        const res = new Response(obj.body, { headers });
+        if (cache && !/^(application\/json|text\/)/.test(type) && ctx && ctx.waitUntil) {
+          ctx.waitUntil(cache.put(cacheKey, res.clone()));
+        }
+        return res;
+      }
+    }
+  }
+
+  // 3) 回退 KV
+  if (!env.UPLOADS) return notFound();
+  const obj = await env.UPLOADS.getWithMetadata(`dl:${key}`, { type: "arrayBuffer" });
+  if (!obj || !obj.value) return notFound();
+  const type = (obj.metadata && obj.metadata.contentType) || guessType(key);
+  const headers = downloadHeaders(key, type);
+  if (isHead) return new Response(null, { headers });
+
+  // Range：断点续传 / 分段下载（不写边缘缓存，避免缓存住 206）
+  const bytes = new Uint8Array(obj.value);
+  const ranged = rangeSlice(bytes, headers, request.headers.get("range"));
+  if (ranged) return ranged;
+
+  const res = new Response(obj.value, { headers });
+  // 二进制放边缘缓存：下次不再读 KV，首包速度接近静态文件
+  if (cache && !/^(application\/json|text\/)/.test(type) && ctx && ctx.waitUntil) {
+    ctx.waitUntil(cache.put(cacheKey, res.clone()));
+  }
+  return res;
 }
 
 /** 按扩展名给下载内容定 MIME */
