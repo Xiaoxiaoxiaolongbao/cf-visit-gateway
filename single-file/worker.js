@@ -5568,9 +5568,10 @@ function truthy(value) {
 var HSTS = "max-age=31536000; includeSubDomains";
 function downloadHeaders(name, type) {
   const isManifest = /^(application\/json|text\/)/.test(type);
+  const isMedia = /^audio\//.test(type);
   return new Headers({
     "content-type": type,
-    "content-disposition": isManifest ? `inline; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}` : `attachment; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+    "content-disposition": isMedia ? `inline; filename="${name}"` : isManifest ? `inline; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}` : `attachment; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}`,
     "cache-control": isManifest ? "public, max-age=60, must-revalidate" : "public, max-age=31536000, immutable",
     "x-robots-tag": "noindex, nofollow",
     "x-content-type-options": "nosniff",
@@ -5659,6 +5660,10 @@ function guessType(name) {
     "7z": "application/x-7z-compressed",
     dmg: "application/x-apple-diskimage",
     exe: "application/octet-stream",
+    mp3: "audio/mpeg",
+    wav: "audio/wav",
+    ogg: "audio/ogg",
+    m4a: "audio/mp4",
     msix: "application/octet-stream",
     pdf: "application/pdf",
     txt: "text/plain; charset=utf-8",
