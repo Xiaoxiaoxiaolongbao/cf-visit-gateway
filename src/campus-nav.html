@@ -1,0 +1,119 @@
+<header class="campus-header">
+  <div class="campus-bar campus-width">
+    <a class="campus-brand" href="/" aria-label="江苏省奶蛙中学首页">
+      <svg viewBox="0 0 66 63" aria-hidden="true" fill="none" stroke="#122c4f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#ffd247" d="M32 7C19 7 14 16 12 25 11 31 3 34 4 43c1 10 13 15 27 15 17 0 29-5 30-15 1-7-5-10-8-18C49 13 45 7 32 7Z"/>
+        <path fill="#fff2b6" stroke="none" d="M12 50c10-12 28-13 41 0-9 8-33 8-41 0"/>
+        <path d="M17 29q4-7 9-1m10-1q4-7 9-1" stroke-width="3.1"/>
+        <path fill="#17283a" d="M20 34q12 1 23-3c0 15-15 21-23 3Z"/>
+        <path fill="#fff" stroke="none" d="m22 35 19-2-3 3-13 2Z"/>
+        <path fill="#ff8876" stroke="none" d="M27 42q6-5 11-2-4 6-11 2Z"/>
+        <path d="m12 36 2-2m0 4 3-3m30-2 2-2m1 4 2-3" stroke="#fa7338" stroke-width="2"/>
+        <path fill="#2a7bed" d="M14 18Q21-4 41 7l6 6Q27 12 14 18Z"/>
+        <path fill="#378ded" d="M14 18q13-12 36-7l5 3q-21 0-41 4ZM14 51q11 6 18 3 7 2 17-4l-3 8q-17 7-30 0Z"/>
+        <path fill="#fff" d="m30 54-6 6m10-6 6 5"/>
+        <path d="M53 6 56 2m1 7 6-3"/>
+      </svg>
+      <span><b>江苏省奶蛙中学</b><small>NAIWA MIDDLE SCHOOL</small></span>
+    </a>
+    <nav id="campus-links" class="campus-links" aria-label="校园导航">
+      <a href="/" data-section="home">首页</a>
+      <a href="/about" data-section="about">校园档案</a>
+      <a href="/#wall">弹幕墙</a>
+      <a href="/#gallery">校园风采</a>
+      <a href="/talk" data-section="talk">校园论坛</a>
+    </nav>
+    <div class="corner">
+      <button class="theme-btn" type="button" id="theme-btn" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu" aria-label="切换配色" title="切换配色">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 0 20c2.3 0 3-1.7 2-3-1.8-2.3-.7-4 1.5-4H18c6 0 4.3-13-6-13Z"/>
+          <g fill="currentColor" stroke="none"><circle cx="7" cy="10" r="1.5"/><circle cx="11" cy="6.9" r="1.5"/><circle cx="16.1" cy="8.3" r="1.5"/><circle cx="7.7" cy="15" r="1.5"/></g>
+        </svg>
+      </button>
+      <div class="theme-menu" id="theme-menu" hidden>
+        <button type="button" data-theme-opt="sky"><i class="sw-sky"></i>晴空蓝</button>
+        <button type="button" data-theme-opt="noir"><i class="sw-noir"></i>黑</button>
+        <button type="button" data-theme-opt="graphite"><i class="sw-graphite"></i>灰</button>
+        <button type="button" data-theme-opt="red"><i class="sw-red"></i>红白</button>
+        <button type="button" data-theme-opt="avocado"><i class="sw-avocado"></i>牛油果绿与白</button>
+      </div>
+      <a class="campus-mail" href="/#mail" aria-label="站长信箱">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <rect x="2" y="4.4" width="20" height="15.2" rx="3"/><path d="m3 6 9 7 9-7"/>
+        </svg>
+        <span>站长信箱</span>
+      </a>
+      <button type="button" aria-label="校园导航菜单" class="nav-toggle" aria-expanded="false" aria-controls="campus-links">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 5h18M3 12h18M3 19h18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+<script nonce="{{NONCE}}">
+  (function () {
+    "use strict";
+    var bar = document.querySelector(".campus-header");
+    var root = document.documentElement;
+    var theme = document.getElementById("theme-btn");
+    var menu = document.getElementById("theme-menu");
+    var toggle = bar.querySelector(".nav-toggle");
+    var links = document.getElementById("campus-links");
+    var choices = menu.querySelectorAll("[data-theme-opt]");
+
+    function mark(name) {
+      choices.forEach(function (el) {
+        el.setAttribute("aria-pressed", String(el.dataset.themeOpt === name));
+      });
+    }
+    // 先恢复配色，再给全景图赋值。首屏只请求一张，切换同类配色不重复加载。
+    function landscape() {
+      var art = document.querySelector("[data-campus-art]");
+      if (!art) return;
+      var night = ["noir", "graphite"].includes(root.dataset.theme);
+      var src = night ? "/naiwa-night.webp" : "/naiwa-campus.webp";
+      if (art.getAttribute("src") !== src) art.src = src;
+    }
+    document.addEventListener("DOMContentLoaded", landscape);
+    mark(root.dataset.theme || "sky");
+
+    function show(which) {
+      menu.hidden = which !== theme;
+      links.classList.toggle("open", which === toggle);
+      theme.setAttribute("aria-expanded", String(which === theme));
+      toggle.setAttribute("aria-expanded", String(which === toggle));
+    }
+    toggle.addEventListener("click", function () {
+      show(links.classList.contains("open") ? null : toggle);
+      if (links.classList.contains("open")) links.querySelector("a").focus();
+    });
+    theme.addEventListener("click", function () {
+      show(menu.hidden ? theme : null);
+    });
+    menu.addEventListener("click", function (e) {
+      var button = e.target.closest("[data-theme-opt]");
+      if (!button) return;
+      var name = button.dataset.themeOpt;
+      root.dataset.theme = name;
+      landscape();
+      try { localStorage.setItem("vg-theme", name); } catch (err) {}
+      mark(name);
+      show(null);
+      theme.focus();
+    });
+    document.addEventListener("click", function (e) {
+      if (!theme.contains(e.target) && !toggle.contains(e.target)) show(null);
+    });
+    document.addEventListener("focusin", function (e) {
+      if (!bar.contains(e.target)) show(null);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (!menu.hidden) theme.focus();
+      else if (links.classList.contains("open")) toggle.focus();
+      show(null);
+    });
+    window.matchMedia("(max-width: 950px)").addEventListener("change", function () { show(null); });
+  })();
+</script>

@@ -626,7 +626,7 @@ test("邮件页：mail 子域返回入口页，转发地址必须脱敏", async 
   assert.ok(normalHtml.includes("你是第"));
 });
 
-test("风采区：入口与弹窗在页面里，四张照片按原字节提供", async () => {
+test("风采区：入口与弹窗在页面里，六张照片按原字节提供", async () => {
   const env = makeEnv({ COUNTER: mockDO() });
   const site = await openSite(env);
 
@@ -645,7 +645,7 @@ test("风采区：入口与弹窗在页面里，四张照片按原字节提供",
   const galleryIdx = site.html.indexOf('id="gallery-open"');
   assert.ok(ctaIdx > 0 && galleryIdx > ctaIdx, "风采入口必须位于跳转按钮下方");
 
-  // 四张照片：响应字节与仓库文件逐字节一致
+  // 六张照片：响应字节与仓库文件逐字节一致
   const sha = (b) => createHash("sha256").update(b).digest("hex");
   for (const n of [1, 2, 3, 4, 5, 6]) {
     const res = await hit(env, `/gallery/${n}.jpg`);
@@ -662,18 +662,18 @@ test("风采区：入口与弹窗在页面里，四张照片按原字节提供",
   assert.equal((await hit(env, "/gallery/1.png")).res.status, 404);
 });
 
-test("配色：四套主题可选，切换按钮在右上角且默认跟随黑", async () => {
+test("配色：新增晴空蓝作为默认，四套原有主题和右上角切换按钮继续可用", async () => {
   const env = makeEnv({ COUNTER: mockDO() });
   const site = await openSite(env);
   const html = site.html;
 
-  // 四套主题的 CSS 与菜单项
-  for (const name of ["graphite", "red", "avocado"]) {
+  // 原有四套主题保留，首次访问显示晴空蓝
+  for (const name of ["noir", "graphite", "red", "avocado"]) {
     assert.ok(html.includes(`:root[data-theme="${name}"]`), `应有 ${name} 主题变量`);
   }
-  assert.ok(html.includes(':root, :root[data-theme="noir"]'), "黑应为默认主题");
+  assert.ok(html.includes('mark(root.dataset.theme || "sky")'), "新访客默认使用晴空蓝");
   const options = [...html.matchAll(/data-theme-opt="([a-z]+)"/g)].map((m) => m[1]).sort();
-  assert.deepEqual(options, ["avocado", "graphite", "noir", "red"], "菜单应有四个选项");
+  assert.deepEqual(options, ["avocado", "graphite", "noir", "red", "sky"]);
 
   // 切换按钮与菜单语义
   assert.ok(html.includes('id="theme-btn"'), "应有切换按钮");
@@ -695,6 +695,50 @@ test("配色：四套主题可选，切换按钮在右上角且默认跟随黑",
   const cornerIdx = html.indexOf('class="corner"');
   const themeIdx = html.indexOf('id="theme-btn"');
   assert.ok(themeIdx > cornerIdx, "切换按钮必须在右上角容器内");
+});
+
+test("校园插画：昼夜两幅图均从同域加载并保留原始字节", async () => {
+  const env = makeEnv({ COUNTER: mockDO() });
+  const site = await openSite(env);
+  for (const file of ["naiwa-campus.webp", "naiwa-night.webp"]) {
+    assert.ok(site.html.includes(`"/${file}"`));
+    const { res } = await hit(env, "/" + file);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("content-type"), "image/webp");
+    assert.match(res.headers.get("cache-control"), /max-age=\d+/);
+    const actual = Buffer.from(await res.arrayBuffer());
+    assert.deepEqual(actual, readFileSync(resolve(HERE, "../assets", file)));
+    assert.equal((await hit(env, "/assets/" + file)).res.status, 404);
+  }
+});
+
+test("校园导航、纪念卡与原有互动入口同在，公共页的内联代码都带本次 nonce", async () => {
+  const env = makeEnv({ COUNTER: mockDO() });
+  for (const path of ["/", "/index.html", "/about", "/talk"]) {
+    const { res } = await hit(env, path);
+    const html = await res.text();
+    assert.equal(res.status, 200);
+    assert.equal(html.includes("{{"), false);
+    const nonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(res.headers.get("content-security-policy"))[1];
+    for (const [tag] of html.matchAll(/<(?:script|style)\b[^>]*>/g)) {
+      assert.ok(tag.includes(`nonce="${nonce}"`), `${path} 的 ${tag} 应使用 CSP nonce`);
+    }
+    for (const href of ["/", "/about", "/#wall", "/#gallery", "/talk", "/#mail"]) {
+      assert.ok(html.includes(`href="${href}"`), href);
+    }
+    assert.equal([...html.matchAll(/aria-current="page"/g)].length, 1);
+    if (path === "/about") assert.equal([...html.matchAll(/<summary>/g)].length, 8);
+    if (path === "/" || path === "/index.html") {
+      for (const id of ["speak", "school-card", "card-name", "card-save", "dm-layer", "dm-send", "dlg-mail",
+        "dlg-dl", "file-input", "up-confirm", "terms-box", "grid-curated", "grid-user", "msg-query",
+        "read-wall", "dlg-wall", "wall-list"]) {
+        assert.equal(html.split(`id="${id}"`).length - 1, 1, id);
+      }
+      for (const file of ["zygjx.exe", "plain-craft-launcher-2.exe"]) {
+        assert.ok(html.includes(`href="/dl/${file}" download`));
+      }
+    }
+  }
 });
 
 test("直下：命中 KV 时按 attachment 返回，未知文件名 404", async () => {

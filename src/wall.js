@@ -373,8 +373,9 @@ export async function handleMessagePost(request, env, url, cfg) {
 }
 
 export async function handleMessageLookup(env, url) {
-  const code = String(url.searchParams.get("code") || "").trim();
-  if (!/^[a-f0-9]{10}$/i.test(code)) return json({ error: "查询码格式不对" }, 400);
+  // 保留早期 10 位查询码，同时接受 Vault 当前签发的 16 位查询码。
+  const code = String(url.searchParams.get("code") || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{10}(?:[a-f0-9]{6})?$/.test(code)) return json({ error: "查询码格式不对" }, 400);
   const got = await vaultCall(env, `/message?code=${encodeURIComponent(code)}`);
   if (!got || !got.item) return json({ error: "没有找到这条留言" }, 404);
   return json({ item: got.item });

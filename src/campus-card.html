@@ -1,0 +1,134 @@
+<dialog class="sheet" id="dlg-card" aria-labelledby="card-title">
+  <div class="sheet-head">
+    <div>
+      <p class="tile-kicker">Naiwa Middle School</p>
+      <h2 id="card-title">给你留了张校园卡！</h2>
+    </div>
+    <button class="sheet-x" type="button" data-close aria-label="关闭">&times;</button>
+  </div>
+  <div class="sheet-body">
+    <canvas id="school-card" width="1200" height="720" role="img" aria-label="奶蛙中学校园纪念卡"></canvas>
+    <label class="card-name" for="card-name">我该怎么称呼你？</label>
+    <input type="text" class="msg-field" id="card-name" placeholder="新同学" maxlength="10" autocomplete="off" aria-describedby="card-info">
+    <p class="msg-note" id="card-info">昵称只写在这张卡上，不上传、不保存。学号取自本次访问时的访客序号。</p>
+    <button type="button" class="save-card" id="card-save">保存校园卡图片</button>
+    <p class="msg-note" id="card-status" role="status" hidden></p>
+  </div>
+</dialog>
+<style nonce="{{NONCE}}">
+  #school-card { display: block; width: 100%; height: auto; border-radius: 15px; }
+  .card-name { display: block; margin: 18px 0 8px; font-size: 15px; font-weight: 700; }
+  .save-card { display: block; margin-top: 18px; padding: 12px 18px; width: 100%; }
+</style>
+<script nonce="{{NONCE}}">
+  (function () {
+    "use strict";
+    var get = function (id) { return document.getElementById(id); };
+    var canvas = get("school-card");
+    var name = get("card-name");
+    var scene = get("campus-art");
+    var original = document.querySelector(".naiwa-img");
+    var dialog = get("dlg-card");
+    var status = get("card-status");
+    var save = get("card-save");
+    var ink = "#112e51";
+    var yellow = "#ffd44b";
+    var blue = "#155fc2";
+    var font = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    var g = canvas.getContext("2d");
+
+    function report(message) {
+      status.hidden = false;
+      status.textContent = message;
+    }
+    function label(text, x, y, size, weight, color, max) {
+      g.font = weight + " " + size + "px " + font;
+      g.fillStyle = color;
+      g.fillText(text, x, y, max || 1050);
+    }
+    function box(x, y, width, height, radius, color) {
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, width, height, radius);
+      else g.rect(x, y, width, height);
+      g.fillStyle = color;
+      g.fill();
+    }
+    function draw() {
+      if (!g) {
+        report("浏览器无法绘制校园卡，换个浏览器试试吧。");
+        save.disabled = true;
+        return;
+      }
+      var nick = name.value.trim() || "新同学";
+      // 读取实际序号而非计数动画中途显示的值。没有后端时，卡面不造号。
+      var n = get("uv").dataset.value;
+      var number = n ? "NW " + n.padStart(6, "0") : "旁听生";
+      var date = new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" });
+      canvas.setAttribute("aria-label", nick + "的奶蛙中学校园纪念卡，" + number + "，报到日 " + date);
+      g.clearRect(0, 0, 1200, 720);
+      box(0, 0, 1200, 720, 44, ink);
+      box(10, 10, 1180, 700, 36, "#fffdf3");
+      g.save();
+      g.clip();
+      g.fillStyle = blue;
+      g.fillRect(0, 0, 1200, 162);
+      label("江苏省奶蛙中学", 56, 91, 64, 900, "#fff");
+      label("NAIWA  MIDDLE  SCHOOL    /    EST.  2026", 59, 133, 25, 700, "#dbefff");
+      box(826, 46, 320, 76, 38, yellow);
+      label("校园纪念卡", 886, 98, 40, 900, ink);
+      g.fillStyle = yellow;
+      g.fillRect(0, 603, 1200, 120);
+      label("校训   /   胸有成竹", 59, 671, 38, 900, ink);
+      label("虚构校园    ·    仅作纪念", 823, 669, 30, 600, ink);
+      g.restore();
+
+      label(nick, 58, 301, 84, 900, ink, 640);
+      label("学  号", 60, 410, 32, 600, "#415875");
+      label(number, 216, 413, 45, 900, blue, 430);
+      label("报到日", 60, 509, 32, 600, "#415875");
+      label(date, 216, 511, 40, 700, ink, 370);
+      box(750, 200, 396, 366, 22, ink);
+      g.save();
+      box(756, 206, 384, 354, 17, "#b2e1ff");
+      g.clip();
+      if (scene.naturalWidth) g.drawImage(scene, 912, 0, 860, 793, 756, 206, 384, 354);
+      else if (original.naturalWidth) g.drawImage(original, 770, 206, 354, 354);
+      else label("奶蛙", 872, 406, 76, 900, ink);
+      g.restore();
+
+      g.save();
+      g.translate(710, 482);
+      g.rotate(-.25);
+      g.strokeStyle = "#ce3829";
+      g.lineWidth = 7;
+      g.beginPath(); g.arc(0, 0, 96, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(0, 0, 85, 0, Math.PI * 2); g.stroke();
+      g.textAlign = "center";
+      label("★", 0, -26, 40, 900, "#ce3829");
+      label("已报到", 0, 26, 44, 900, "#ce3829");
+      label("NAIWA", 0, 61, 22, 800, "#ce3829");
+      g.restore();
+    }
+    function refresh() { if (dialog.open) draw(); }
+    get("get-card").addEventListener("click", function () { status.hidden = true; draw(); });
+    name.addEventListener("input", draw);
+    scene.addEventListener("load", refresh);
+    original.addEventListener("load", refresh);
+    new MutationObserver(refresh).observe(get("uv"), { attributes: true, attributeFilter: ["data-value"] });
+    save.addEventListener("click", function () {
+      draw();
+      canvas.toBlob(function (blob) {
+        if (!blob) { report("没能生成图片，请再试一下。"); return; }
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "奶蛙中学-校园纪念卡.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+        report("图片已生成，可以在浏览器的下载记录里查看。");
+      }, "image/png");
+    });
+  })();
+</script>

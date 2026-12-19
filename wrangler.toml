@@ -114,10 +114,11 @@ id = "f87d80ea1ea14a379d2dc549fe945e22"
 [[rules]]
 type = "Text"
 globs = ["**/*.html"]
+fallthrough = false
 
 [[rules]]
 type = "Data"
-globs = ["**/*.jpg", "**/*.ico", "**/*.png"]
+globs = ["**/*.jpg", "**/*.ico", "**/*.png", "**/*.webp"]
 fallthrough = true
 
 [observability]

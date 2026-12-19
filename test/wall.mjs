@@ -476,6 +476,17 @@ await it("私信：查询码为 16 位十六进制（8 字节随机）", async (
   assert.match((await res.json()).code, /^[a-f0-9]{16}$/);
 });
 
+await it("站长私信：新版 16 位码可以查询，拒绝截断、加长和非十六进制码", async () => {
+  const e = env({ VAULT: vaultStub(() => ({ item: { reply: "收到", replied: 1 } })) });
+  const get = (code) => call(`/api/wall/message?code=${code}`, {}, e);
+  const res = await get("aabbccdd00112233");
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).item.reply, "收到");
+  for (const code of ["aabbccdd0", "aabbccdd001", "aabbccdd0011223", "aabbccdd001122334", "aabbccdd001122zz"]) {
+    assert.equal((await get(code)).status, 400);
+  }
+});
+
 await it("未配置 API_SECRET 时拒绝签发管理会话", async () => {
   const e = { ...env(), API_SECRET: "", VAULT: vaultStub(() => ({ items: [] })) };
   const res = await call(

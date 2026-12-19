@@ -1,114 +1,132 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="noir">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>奶蛙中学 · 多角度</title>
 <meta name="description" content="奶蛙中学的八个切面：沿革、校训、课程、风物、招生、学籍、校史馆、软件下载。">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+{{CAMPUS_HEAD}}
 <style nonce="{{NONCE}}">
-  :root{
-    --black:#050506; --paper:#f5f5f7; --ink:#8a8a8f; --ink-soft:#63636a;
-    --hair:rgba(255,255,255,.085); --hair-strong:rgba(255,255,255,.16);
-    --hover-fill:rgba(255,255,255,.03);
-    --ok:#7ad0a0;
-    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
-    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    --ease:cubic-bezier(.16,1,.3,1);
+  .wrap { width: min(var(--shell), 1060px); margin: clamp(28px, 4vw, 58px) auto 70px; }
+  .top, .head, .dl-head, .intro { display: flex; align-items: center; gap: 12px; }
+  .top, .dl-head, .intro { justify-content: space-between; }
+  .back, .solid, .dl-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 17px; white-space: nowrap; border: 1px solid var(--hair);
+    background: var(--panel); font-size: 14px; font-weight: 700; border-radius: 30px;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--black);color:var(--paper);font-family:var(--sans)}
-  body{overflow-x:hidden;min-height:100%}
-  body::before{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-    background:
-      radial-gradient(70% 50% at 50% -10%,rgba(255,255,255,.075),transparent 72%),
-      radial-gradient(40% 30% at 12% 8%,rgba(255,255,255,.035),transparent 70%);
+  .back svg { width: 16px; height: 16px; }
+  .back:hover { background: var(--hover-fill); }
+  .solid, .dl-btn { background: var(--btn-bg); color: var(--btn-fg); border: none; }
+  .solid:hover, .dl-btn:hover { background: var(--btn-bg-hover); }
+  .kicker, .en, .dl-count, .dl-mono, .dl-size, .dl-ver, .dl-file {
+    font: 700 12px/1.6 var(--mono); color: var(--ink-soft);
   }
-  body::after{
-    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  .kicker, .en { margin: 0; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .intro { margin: 4px 0 32px; }
+  h1 { margin: 0; font: 900 clamp(30px, 4.2vw, 56px)/1.25 var(--display); }
+  .lead { margin: 22px 0 0; max-width: 38em; line-height: 1.95; color: var(--ink); }
+  .lead em { white-space: nowrap; font-style: normal; font-weight: 800; color: var(--paper); border-bottom: 3px solid var(--gold); }
+  .portrait { position: relative; margin: 22px 4% 0 30px; flex: none; width: clamp(164px, 18vw, 222px); padding: 9px 9px 13px; transform: rotate(6deg); background: white; color: var(--navy); text-align: center; box-shadow: 0 6px 18px #142c5029; }
+  .portrait img { display: block; width: 100%; height: auto; }
+  .portrait::before {
+    content: ""; position: absolute; left: 25%; top: -9px; width: 50%; height: 25px; transform: rotate(-12deg);
+    background: repeating-linear-gradient(45deg, #ffd764cf 0 6px, #ffe595ce 6px 12px);
   }
-  .wrap{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:clamp(24px,5vw,64px) clamp(18px,4vw,28px) 80px}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,5vw,52px)}
-  .back{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;border:1px solid var(--hair-strong);
-    color:var(--paper);text-decoration:none;font-size:12.5px;transition:background-color .25s var(--ease),border-color .25s var(--ease)}
-  .back:hover{background:var(--hover-fill);border-color:#4d4d54}
-  .back svg{width:13px;height:13px}
-  .kicker{margin:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft)}
-  h1{margin:.3em 0 0;font-size:clamp(26px,5.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.12}
-  .lead{margin:16px 0 0;font-size:14px;line-height:1.95;color:var(--ink);max-width:56ch}
-  .lead em{font-style:normal;color:var(--paper)}
-  .seam{height:1px;margin:clamp(26px,4vw,40px) 0 0;
-    background:linear-gradient(90deg,transparent,var(--hair-strong) 20%,var(--hair-strong) 80%,transparent)}
-  .angles{margin:0;padding:0;list-style:none;counter-reset:a}
-  .angle{position:relative;padding:clamp(20px,3.4vw,28px) 0;border-bottom:1px solid var(--hair)}
-  .angle:last-child{border-bottom:0}
-  .angle .head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .angle .no{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#5b5b62}
-  .angle h2{margin:0;font-size:clamp(16px,2.6vw,19px);font-weight:600;letter-spacing:-.01em}
-  .angle .en{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#6b6b73;margin-left:2px}
-  .angle p{margin:10px 0 0;font-size:13.5px;line-height:1.95;color:#b6b6be}
-  .angle p + p{margin-top:6px}
-  .angle b{font-weight:600;color:var(--paper)}
-  .angle .tag{display:inline-block;margin-top:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--hair);
-    font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
-
-  /* 软件下载：故意是空的 */
-  .dl{margin:clamp(34px,5vw,52px) 0 0;border:1px solid var(--hair);border-radius:14px;overflow:hidden}
-  .dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--hair)}
-  .dl-head h2{margin:0;font-size:15px;font-weight:600}
-  .dl-head .kicker{font-size:9px}
-  .dl-count{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
-  .dl-table{width:100%;border-collapse:collapse;font-size:12.5px}
-  .dl-table th{text-align:left;padding:10px 18px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;
-    text-transform:uppercase;color:#6f6f77;font-weight:400;border-bottom:1px solid var(--hair)}
-  .dl-table th:last-child,.dl-table td:last-child{text-align:right}
-  .dl-table td.dl-empty{padding:34px 18px;text-align:center}
-  .dl-empty .big{margin:0;font-family:var(--mono);font-size:34px;color:#3f3f46;letter-spacing:.1em}
-  .dl-empty p{margin:10px 0 0;font-size:12.5px;line-height:1.9;color:var(--ink-soft)}
-  .dl-table td{padding:14px 18px;border-bottom:1px solid var(--hair);vertical-align:middle}
-  .dl-name{display:block;font-size:13.5px;font-weight:600;color:var(--paper)}
-  .dl-file{display:block;margin-top:3px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#5b5b62}
-  .dl-mono{font-family:var(--mono);font-size:11.5px;color:#9a9aa2}
-  .dl-btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;text-decoration:none;
-    background:var(--paper);color:#0a0a0c;font-size:12.5px;font-weight:500;white-space:nowrap;
-    transition:background-color .25s var(--ease),transform .25s var(--ease)}
-  .dl-btn:hover{background:#fff;transform:translateY(-1px)}
-  .dl-btn:focus-visible{outline:2px solid var(--hair-strong);outline-offset:3px}
-  .dl-foot{padding:14px 18px;border-top:1px solid var(--hair);font-size:11px;line-height:1.8;color:#5b5b62}
-  .dl-foot code{font-family:var(--mono);font-size:10.5px;color:#8a8a92}
-
-  .end{margin:clamp(34px,5vw,54px) 0 0;display:flex;flex-wrap:wrap;gap:10px}
-  .end a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;text-decoration:none;
-    font-size:13px;border:1px solid var(--hair-strong);color:var(--paper);transition:background-color .25s var(--ease),transform .25s var(--ease)}
-  .end a:hover{background:var(--hover-fill);transform:translateY(-1px)}
-  .end a.solid{background:var(--paper);color:#0a0a0c;border-color:transparent}
-  .end a.solid:hover{background:#fff}
-  .foot{margin:26px 0 0;font-size:11px;line-height:1.9;color:#4d4d54;max-width:58ch}
-
-  /* 入场：逐条上浮；减少动效直接到位 */
-  .fx{opacity:0;transform:translateY(18px)}
-  .fx.in{opacity:1;transform:none;transition:opacity .8s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0) * 1ms)}
-  @media (prefers-reduced-motion: reduce){ .fx{opacity:1;transform:none} }
-
-  @media (max-width:560px){
-    .dl-table thead{display:none}
-    .dl-head{padding:14px}
-    .dl-foot{font-size:10.5px}
+  .portrait figcaption { margin-top: 7px; font-size: 14px; font-weight: 700; }
+  .angles {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--hair);
+    border-radius: 20px; box-shadow: 0 5px var(--panel), 0 6px var(--hair), 0 12px 30px -20px var(--panel-shadow);
+  }
+  .angle { display: flex; flex-direction: column; padding: clamp(22px, 2.6vw, 38px); }
+  .angle:nth-child(odd) { border-right: 1px dashed var(--hair-strong); }
+  .angle:nth-child(n+3) { border-top: 1px solid var(--hair); }
+  .head { margin-bottom: 6px; }
+  h2 { margin: 0; font: 900 23px/1.4 var(--display); }
+  .no {
+    display: inline-grid; width: 42px; height: 36px; place-items: center; color: var(--navy);
+    font: 900 17px var(--mono); transform: rotate(-6deg); border-radius: 5px; background: #badaff;
+  }
+  .angle:nth-child(4n+2) .no { background: #ffe288; transform: rotate(6deg); }
+  .angle:nth-child(4n+3) .no { background: #96e2c7; }
+  .angle:nth-child(4n) .no { background: #d8caff; transform: rotate(6deg); }
+  .angle p { margin: 10px 0 0; color: var(--ink); line-height: 1.9; font-size: 15px; }
+  .angle b { color: var(--paper); }
+  .tag { margin: 12px 0 20px; font-weight: 600; color: var(--ink-soft); font-size: 13px; }
+  details { margin-top: auto; border-radius: 12px; background: var(--black); }
+  summary {
+    display: flex; gap: 10px; align-items: center; list-style: none; cursor: pointer; padding: 12px 14px;
+    font-size: 14px; font-weight: 700; color: var(--accent);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "＋"; margin-left: auto; }
+  details[open] summary::after { content: "－"; }
+  details[open], summary:hover { background: var(--hover-fill); border-radius: 12px; }
+  .angle details p { margin: 0; padding: 0 15px 15px; font-size: 14px; }
+  .dl { margin-top: 44px; background: var(--panel); border: 1px solid var(--hair); border-radius: 18px; }
+  .dl-head { padding: 20px 24px; }
+  .dl-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .dl-table th, .dl-table td { padding: 12px 24px; border-block: 1px solid var(--hair); text-align: left; }
+  .dl-table th { font-size: 13px; color: var(--ink-soft); }
+  .dl-table th:last-child, .dl-table td:last-child { text-align: right; }
+  .dl-name { font-weight: 700; }
+  .dl-file { display: block; }
+  .dl-foot, .foot { color: var(--ink-soft); font-size: 13px; line-height: 1.85; }
+  .dl-foot { padding: 16px 24px; overflow-wrap: anywhere; }
+  .end { margin-top: 36px; }
+  .foot { max-width: 54em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fx.in { animation: turnPage .5s var(--ease) both; animation-delay: calc(var(--d, 0) * 1ms); }
+    @keyframes turnPage { from { opacity: .35; transform: translateY(10px); } }
+  }
+  @media (max-width: 760px) {
+    .angles { grid-template-columns: minmax(0, 1fr); }
+    .angle:nth-child(odd) { border-right: none; }
+    .angle:nth-child(2) { border-top: 1px solid var(--hair); }
+    .kicker, .en { font-size: 10px; }
+    .portrait { margin-left: 4px; width: 130px; }
+    .portrait figcaption { font-size: 11px; }
+    .intro { margin-top: 28px; align-items: flex-start; }
+    .lead { font-size: 15px; margin-top: 15px; }
+    .dl-head, .dl-foot { padding: 16px; }
+    .dl-table th, .dl-table td { padding: 12px; }
+  }
+  @media (max-width: 570px) {
+    .intro { display: block; margin-block: 25px; }
+    .portrait { margin: 28px auto 5px; width: 157px; }
+    h1 { font-size: 7.6vw; }
+    .dl-table thead { display: none; }
+    .dl-table tr { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 5px 12px; border-block: 1px solid var(--hair); padding: 16px; }
+    .dl-table td { padding: 0; border: none; }
+    .dl-table td:first-child { grid-column: 1 / 3; }
+    .dl-table td:last-child { grid-area: 1 / 3 / 3; }
+    .angle { padding: 20px 16px; }
+    .angle h2 { font-size: 21px; }
+    .en { font-size: 9px; }
+    .head { gap: 8px; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
+{{CAMPUS_NAV}}
+<main class="wrap">
   <div class="top">
     <p class="kicker">Naiwa Middle School · A Portrait in Eight Angles</p>
     <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>返回首页</a>
   </div>
 
-  <h1>奶蛙中学 · 多角度</h1>
-  <p class="lead">从一个角度描述一所学校，得到的是一份简介；从八个角度描述，得到的才是一所<em>真的学校</em>。以下每一段都只回答一个问题，并且只围绕同一件事：奶蛙。</p>
-  <div class="seam"></div>
+  <div class="intro">
+    <div>
+      <h1>奶蛙中学 · 多角度</h1>
+      <p class="lead">从一个角度描述一所学校，得到的是一份简介；从八个角度描述，得到的才是一所<em>真的学校</em>。以下每一段都只回答一个问题，并且只围绕同一件事：奶蛙。</p>
+    </div>
+    <figure class="portrait">
+      <img src="/naiwa.jpg" alt="奶蛙叉腰大笑" width="512" height="512">
+      <figcaption>值日生 · 奶蛙</figcaption>
+    </figure>
+  </div>
 
   <ol class="angles">
     <li class="angle fx">
@@ -116,6 +134,10 @@
       <p>奶蛙中学的前身是一张壁纸。某一天它被下载到本地，随后被裁成圆形，成为一所学校的全部校舍。</p>
       <p>建校年份写的是 <b>2026</b>，但真正的起点很难考证——毕竟在此之前，它已经在无数台电脑的桌面上站了很久。</p>
       <span class="tag">2026 · 江苏</span>
+      <details>
+        <summary>奶蛙，你的校址写在哪儿？</summary>
+        <p>在你桌面的右键菜单里。点开「个性化」，说不定还能看见我的旧校舍。</p>
+      </details>
     </li>
 
     <li class="angle fx">
@@ -123,6 +145,10 @@
       <p>四个字：<b>胸有成竹</b>。</p>
       <p>不解释，不展开，不做阅读理解。用姿势表达态度，是这所学校唯一被写进章程的教学法。</p>
       <span class="tag">四字 · 不解释</span>
+      <details>
+        <summary>奶蛙，校训要背吗？</summary>
+        <p>不用。两手往腰上一放，抬头，笑。对，就你现在这个样子！</p>
+      </details>
     </li>
 
     <li class="angle fx">
@@ -130,6 +156,10 @@
       <p>三门必修：<b>叉腰</b>、<b>指点</b>、<b>被截图</b>。选修课是「在不同分辨率的屏幕上保持同一副表情」。</p>
       <p>没有考试。因为每次有人打开这个网站，就已经是一场随堂测试。</p>
       <span class="tag">3 必修 · 0 考试</span>
+      <details>
+        <summary>奶蛙，今天带什么课本？</summary>
+        <p>把手带来就行。一只手叉腰，一只手指路。谁负责截图？就拜托同桌啦。</p>
+      </details>
     </li>
 
     <li class="angle fx">
@@ -137,6 +167,10 @@
       <p>校园里唯一的地标就是它自己。校门没有，操场没有，只有一圈很细的边线，像博物馆用来隔开观众的那道线。</p>
       <p>导览手册只有一句话：<b>常设展，无需门票</b>。</p>
       <span class="tag">1 处地标 · 0 张门票</span>
+      <details>
+        <summary>奶蛙，首页的操场哪来的？</summary>
+        <p>我请人画的！终于能在操场上跑两圈了。至于我为什么还站着……你先跑，我喊加油。</p>
+      </details>
     </li>
 
     <li class="angle fx">
@@ -144,6 +178,10 @@
       <p>不招生，只招<b>宿主机</b>。录取标准是「能打开一个网页」，录取通知就是页面加载完成的那一下。</p>
       <p>毕业条件同样宽松：关掉标签页即视为毕业，学籍保留在计数器的某一位上。</p>
       <span class="tag">全年招生 · 无需材料</span>
+      <details>
+        <summary>奶蛙，迟到了怎么办？</summary>
+        <p>我把上课铃往后拨了五分钟。你刚好赶上。</p>
+      </details>
     </li>
 
     <li class="angle fx">
@@ -151,6 +189,10 @@
       <p>这所学校没有花名册，只有计数器。你是第几位来到这个网站的访客，你就是第几号学生。</p>
       <p>编号单调递增，不可转让，也不办理挂失——刷新一次是同一个人，换个浏览器就是转学。</p>
       <span class="tag">编号制 · 不可转让</span>
+      <details>
+        <summary>奶蛙，我的校园卡呢？</summary>
+        <p>回到首页点「领取校园卡」，写上昵称，我来盖章。保存好图片，别让它夹在课本里跑丢啦。</p>
+      </details>
     </li>
 
     <li class="angle fx">
@@ -158,6 +200,10 @@
       <p>首页本身就是展厅：一件展品、一段展签、一面可以留言的墙，以及一份由访客共同编写的访客记录。</p>
       <p>馆内不设讲解员。需要讲解时，展品会用一条飞过去的弹幕自己说。</p>
       <span class="tag">常设 · 无需门票</span>
+      <details>
+        <summary>奶蛙，看展能拍照吗？</summary>
+        <p>当然能。拍之前告诉我一声，我好把笑容再放大一点。</p>
+      </details>
     </li>
 
     <li class="angle fx">
@@ -165,17 +211,21 @@
       <p>护送的这头是虚构的，路口那头是真的：树人堂、体育馆、联培部，十一栋楼按公开资料推拟过一版体块模型。</p>
       <p>那一版已经下线存档了。它认真做过的作业，现在收在抽屉里。</p>
       <span class="tag">已下线 · 存档</span>
+      <details>
+        <summary>奶蛙，你怎么一直指着那边？</summary>
+        <p>怕你逛得太开心，忘了来时要找的扬州中学。要出发的话，首页的黄色按钮就是路口。</p>
+      </details>
     </li>
   </ol>
 
-  <!-- 软件下载：只有模块，没有软件 -->
+  <!-- 软件下载：沿用原有直链 -->
   <section class="dl fx" aria-labelledby="dl-title">
     <div class="dl-head">
       <div>
         <p class="kicker">Downloads</p>
         <h2 id="dl-title">软件下载</h2>
       </div>
-      <span class="dl-count">1 个条目</span>
+      <span class="dl-count">2 个条目</span>
     </div>
     <table class="dl-table">
       <thead>
@@ -206,7 +256,7 @@
     <a class="solid" href="/">回到首页</a>
   </div>
   <p class="foot">以上八个角度均为同一件展品的不同切面；校舍、校训、课程、学籍、校史馆都在描述同一只奶蛙。它不提供学历，只提供一次访问。</p>
-</div>
+</main>
 
 <script nonce="{{NONCE}}">
 (function () {

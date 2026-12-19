@@ -1,7 +1,7 @@
 # cf-visit-gateway
 
 > 一个 Cloudflare Worker 搞定「访客统计 + 跳转网关」：打开页面就计数，点一下就去 `www.yzzx.org`。
-> 对外只暴露 `/`、`/favicon.svg`、`/naiwa.jpg` 三个公开资源，所有接口都藏在**密钥派生的不可猜路径**下，且客户端**拿不到任何密钥**。
+> 首页、校园档案、论坛、相册和弹幕墙使用同一个 Worker。访客计数与跳转使用密钥派生的路径。
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Runtime](https://img.shields.io/badge/runtime-Cloudflare%20Workers-f38020)
@@ -15,17 +15,19 @@
 ## 它做什么
 
 ```
-访客 ──GET / ──────────────► 统计页（独立访客 / 总访问 / 今日 / 跳转次数 / 近 7 天柱状图）
+访客 ──GET / ──────────────► 奶蛙中学首页（问候、访客序号、校园卡、弹幕、相册与站长信箱）
                              │ 页面用「时间窗签名」POST 到 /<prefix>/v 计入一次访问
                              ▼
-       点击「立即前往」──GET /<prefix>/g ──► 计入跳转次数 ──302──► https://www.yzzx.org
+       点击「前往扬州中学」──GET /<prefix>/g ──► 计入跳转次数 ──302──► https://www.yzzx.org
 ```
 
-除 `/` 与两个静态资源（`/favicon.svg`、`/naiwa.jpg`）外，**其余一切路径都返回完全相同的空 404**：没有 `/api/*`、没有 `/healthz`、没有 `/badge.svg`、没有 `/go`。
+首页点击奶蛙或对话框可以换一句值日生台词。校园卡由浏览器用昵称、当次访客序号和本地日期绘制，支持保存 1200 × 720 的 PNG。昵称不上传。计数不可用时卡面会写「旁听生」。弹幕墙的「慢慢看」按时间倒序展示当前公开弹幕。
+
+`src/campus-head.html` 与 `src/campus-nav.html` 提供三个页面共用的配色和导航。`src/campus-card.html` 只在首页加载。新访客默认使用晴空蓝，黑色与石墨灰使用夜景。原来保存的配色继续生效。
 
 ## 特性
 
-- **接口全隐藏**：所有端点路径由 `HMAC(API_SECRET, 固定盐)` 派生，前缀不可猜、可轮换；旧式 `/api/visit` 这类路径根本不存在，字典爆破与指纹扫描拿不到任何东西。
+- **统计接口**的路径前缀由 `HMAC(API_SECRET, 固定盐)` 派生，可轮换。未匹配的路径（包括旧式 `/api/visit`）返回空 404。
 - **客户端零密钥**：页面里注入的是「按 10 分钟时间窗轮换的 HMAC 签名」，不是密钥；签名无法反推密钥，且过期即失效。
 - **失败不可区分**：错路径、无签名、假签名、跨源、错令牌、内部异常——全部返回逐字节相同的空 404，不构成探测预言机。
 - **严格 CSP**：页面响应带 nonce 化的 `default-src 'none'` 策略，注入脚本会被浏览器直接拦掉。
@@ -110,10 +112,12 @@ npm run build:single
 
 | 路径 | 方法 | 鉴权 | 说明 |
 | --- | --- | --- | --- |
-| `/` | GET | 公开 | 统计页，唯一入口 |
-| `/favicon.svg` | GET | 公开 | 站点图标 |
-| `/naiwa.jpg` | GET | 公开 | 首页顶部的圆形奶蛙头像（512×512 JPEG，约 26 KB，缓存 1 天） |
-| `/gallery/1..4.jpg` | GET | 公开 | 「奶蛙中学风采」弹窗里的四张照片（宽度上限 800px，合计约 172 KB，缓存 7 天） |
+| `/`、`/index.html` | GET | 公开 | 奶蛙中学首页 |
+| `/about`、`/talk` | GET | 公开 | 校园档案与论坛入口，发帖、评论及点赞需登录 |
+| `/favicon.ico`、`/favicon.png` | GET | 公开 | 站点图标 |
+| `/naiwa.jpg` | GET | 公开 | 黑板上的圆形奶蛙头像（512×512 JPEG，约 26 KB，缓存 1 天） |
+| `/naiwa-campus.webp`、`/naiwa-night.webp` | GET | 公开 | 操场日景与夜景，按配色加载，缓存 1 天 |
+| `/gallery/1..6.jpg` | GET | 公开 | 「奶蛙中学风采」里的六张照片，缓存 7 天 |
 | `/{prefix}/g` | GET | 仅前缀 | 302 到目标站并计入跳转次数；**这是唯一可对外分享的隐藏路径** |
 | `/{prefix}/v` | POST | 前缀 + 签名 | 记录一次访问；**只返回位次相关字段**（`uv` / `first` / `configured` / `counted`） |
 | `/{prefix}/s` | GET | 前缀 + 签名 | 读取位次（同样只给 `uv`，不下发其它计数） |
@@ -123,8 +127,9 @@ npm run build:single
 | `/{prefix}/h` | GET | 前缀 + 令牌 | 运维自检 + **完整计数**（总访问 / 今日 / 跳转 / 独立访客） |
 | `/admin` | GET | 公开（页面本身） | 管理台：passkey 登录后删除弹幕与图片，接口在 `/admin/api/*` 且需鉴权 |
 | `/api/wall` | GET | 公开 | 读取留言与图片列表（只返回已发布内容） |
-| `/api/wall/danmaku` | POST | 公开 | 发弹幕：≤60 字、颜色 `#rrggbb`、字号 12–28；同一来源 60 秒最多 3 条 |
-| `/api/wall/upload` | POST | 公开 | 传图：≤10MB，按魔数只收 JPG/PNG/GIF/WebP；同一来源每小时最多 8 张 |
+| `/api/wall/danmaku` | POST | 公开 | 发弹幕，≤60 字、颜色 `#rrggbb`、字号 12–28，同一来源 60 秒最多 6 条 |
+| `/api/wall/upload` | POST | 公开 | 传图，1 KB 至 10 MB，只收 JPG/PNG/GIF/WebP，同一来源每小时最多 30 张 |
+| `/api/wall/message` | POST / GET | 凭查询码查看 | 提交私信后可凭 16 位查询码查看回复，兼容旧的 10 位查询码 |
 | `/img/<id>` | GET | 公开 | 取上传的图片（字节存 KV，长缓存 immutable） |
 | 其它任何路径 | — | — | 空 404 |
 
@@ -246,11 +251,11 @@ npm run audit
 
 ## 首页头像素材
 
-`assets/naiwa.jpg` 是首页顶部那个 190px 圆形头像，384×384、约 16 KB，由 Worker 从固定公开路径 `/naiwa.jpg` 按原字节提供（`Cache-Control: max-age=86400`），不在客户端产生任何外链请求。
+`assets/naiwa.jpg` 是黑板上的原始奶蛙头像，由 Worker 从固定公开路径 `/naiwa.jpg` 按原字节提供（`Cache-Control: max-age=86400`）。新增的日夜操场插画以这张图为参考生成，作为独立的 WebP 文件存放，原图和相册图片的路径与内容都没有改变。
 
 - 素材来源：社区素材仓库 [Nailong-Studio/wallpaper](https://github.com/Nailong-Studio/wallpaper)（MIT）里的 `4k/thumbs/奶蛙-4K-抱头震惊-02.jpg`，裁剪依据是可量化指标而非肉眼——该图在这批候选里主体最居中（深色轮廓质心相对画面中心仅偏 2.3% / 4.9%），圆形裁切最不容易切到本体。
 - 奶蛙是官方角色「奶龙」的民间衍生形象。仓库代码是 MIT，但角色美术的可用性需你自行确认；对外公开使用前请自行判断授权。
-- 想换成你自己的图：直接把图片覆盖到 `assets/naiwa.jpg`（建议正方形，≥384×384），然后 `npm run deploy`。页面里还留了一层内联 SVG 兜底，图片加载失败时不会出现破图。
+- 若需换图，建议另存正方形图片（≥384×384），调整对应模块的导入后运行 `npm run deploy`。
 - 想换姿势：`Nailong-Studio/wallpaper` 里还有 5 张 4K 姿势（捶头大笑 / 抱头震惊 / 叉腰指点 / 托腮沉思 / 张臂平衡），说一声我按同一套指标重新裁一张。
 ## 数据与隐私
 

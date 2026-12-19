@@ -18,10 +18,13 @@
  *     完全相同的空 404，不区分失败原因，避免变成探测预言机。
  */
 
-import PAGE from "./page.html";
+import HOME_TEMPLATE from "./page.html";
 import MAIL_PAGE from "./mail.html";
-import ABOUT from "./about.html";
-import TALK from "./talk.html";
+import ABOUT_TEMPLATE from "./about.html";
+import TALK_TEMPLATE from "./talk.html";
+import CAMPUS_HEAD from "./campus-head.html";
+import CAMPUS_NAV from "./campus-nav.html";
+import CAMPUS_CARD from "./campus-card.html";
 import {
   handleWallGet,
   handleDanmakuPost,
@@ -34,6 +37,8 @@ import {
   readWall,
 } from "./wall.js";
 import NAIWA_BYTES from "../assets/naiwa.jpg";
+import CAMPUS_BYTES from "../assets/naiwa-campus.webp";
+import NIGHT_BYTES from "../assets/naiwa-night.webp";
 import GALLERY_1 from "../assets/gallery/1.jpg";
 import GALLERY_2 from "../assets/gallery/2.jpg";
 import GALLERY_3 from "../assets/gallery/3.jpg";
@@ -52,6 +57,16 @@ export { Vault } from "./vault.js";
 export { Site } from "./site.js";
 
 const VERSION = "1.0.0";
+
+// 公共页面共用导航和配色。只在模块装载时拼接静态模板，请求级 nonce 和数据仍由各路由填入。
+function campusPage(template, section) {
+  return template
+    .replace("{{CAMPUS_HEAD}}", () => CAMPUS_HEAD)
+    .replace("{{CAMPUS_NAV}}", () => CAMPUS_NAV.replace(`data-section="${section}"`, 'aria-current="page"'));
+}
+const PAGE = campusPage(HOME_TEMPLATE, "home").replace("{{CAMPUS_CARD}}", () => CAMPUS_CARD);
+const ABOUT = campusPage(ABOUT_TEMPLATE, "about");
+const TALK = campusPage(TALK_TEMPLATE, "talk");
 
 const COOKIE_NAME = "_vid";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -94,11 +109,12 @@ async function route(request, env, ctx) {
     const av = /^\/av\/([A-Za-z0-9_-]{6,24})$/.exec(url.pathname);
     if (av) return handleAvatarGet(env, av[1]);
   }
-  if (url.pathname === "/") return servePage(cfg, env);
-  if (url.pathname === "/index.html") return servePage(cfg);
+  if (url.pathname === "/" || url.pathname === "/index.html") return servePage(cfg, env);
   if (url.pathname === "/favicon.ico") return icon(FAVICON_ICO, "image/x-icon");
   if (url.pathname === "/favicon.png") return icon(FAVICON_PNG, "image/png");
   if (url.pathname === "/naiwa.jpg") return avatarImage();
+  if (url.pathname === "/naiwa-campus.webp") return icon(CAMPUS_BYTES, "image/webp");
+  if (url.pathname === "/naiwa-night.webp") return icon(NIGHT_BYTES, "image/webp");
   if (url.pathname === "/api/px/identity") return handleIdentityReport(request, env, url);
   {
     // 外链追踪图：与 /gallery/N.jpg 同字节，但每次都记一次请求线索

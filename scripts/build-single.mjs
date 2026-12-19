@@ -43,7 +43,7 @@ await build({
   legalComments: "none",
   minify: false,
   banner: { js: banner },
-  loader: { ".html": "text", ".jpg": "binary", ".png": "binary", ".ico": "binary" },
+  loader: { ".html": "text", ".jpg": "binary", ".png": "binary", ".ico": "binary", ".webp": "binary" },
 });
 
 const { size } = await stat(outfile);

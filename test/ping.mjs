@@ -33,7 +33,7 @@ const env = (extra = {}) => ({
   TZ_OFFSET: "8",
   AUTO_REDIRECT: "0",
   MIN_INTERVAL_MS: "0",
-  API_SECRET: "test-secret-0123456789abcdef",
+  API_SECRET: crypto.randomUUID(),
   ...extra,
 });
 

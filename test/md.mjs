@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const html = readFileSync("D:/DHD/cf-visit-gateway/src/talk.html", "utf8");
+const html = readFileSync(new URL("../src/talk.html", import.meta.url), "utf8");
 const pick = (name) => {
   const i = html.indexOf(`function ${name}(`);
   if (i < 0) throw new Error(`找不到 ${name}`);
