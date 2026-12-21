@@ -11,7 +11,7 @@
 
 const encoder = new TextEncoder();
 
-/** 未配置 API_SECRET 时使用的默认盐。它写在开源代码里，因此只算混淆、不算保密。 */
+/** 未配置 API_SECRET 时使用的默认盐。它写在公开源码里，因此只算混淆、不算保密。 */
 export const DEFAULT_SECRET = "cf-visit-gateway:insecure-default-salt";
 
 const PATH_SALT = "cf-visit-gateway:paths:v1";

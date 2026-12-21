@@ -3,7 +3,7 @@
 > 一个 Cloudflare Worker 搞定「访客统计 + 跳转网关」：打开页面就计数，点一下就去 `www.yzzx.org`。
 > 首页、校园档案、论坛、相册和弹幕墙使用同一个 Worker。访客计数与跳转使用密钥派生的路径。
 
-![License](https://img.shields.io/badge/license-MIT-blue)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 ![Runtime](https://img.shields.io/badge/runtime-Cloudflare%20Workers-f38020)
 ![Storage](https://img.shields.io/badge/storage-Durable%20Objects-4f46e5)
 ![Secrets](https://img.shields.io/badge/client--side%20secrets-none-34d399)
@@ -254,7 +254,7 @@ npm run audit
 `assets/naiwa.jpg` 是黑板上的原始奶蛙头像，由 Worker 从固定公开路径 `/naiwa.jpg` 按原字节提供（`Cache-Control: max-age=86400`）。新增的日夜操场插画以这张图为参考生成，作为独立的 WebP 文件存放，原图和相册图片的路径与内容都没有改变。
 
 - 素材来源：社区素材仓库 [Nailong-Studio/wallpaper](https://github.com/Nailong-Studio/wallpaper)（MIT）里的 `4k/thumbs/奶蛙-4K-抱头震惊-02.jpg`，裁剪依据是可量化指标而非肉眼——该图在这批候选里主体最居中（深色轮廓质心相对画面中心仅偏 2.3% / 4.9%），圆形裁切最不容易切到本体。
-- 奶蛙是官方角色「奶龙」的民间衍生形象。仓库代码是 MIT，但角色美术的可用性需你自行确认；对外公开使用前请自行判断授权。
+- 奶蛙是官方角色「奶龙」的民间衍生形象。使用角色美术前，请单独确认相关权利人的授权。
 - 若需换图，建议另存正方形图片（≥384×384），调整对应模块的导入后运行 `npm run deploy`。
 - 想换姿势：`Nailong-Studio/wallpaper` 里还有 5 张 4K 姿势（捶头大笑 / 抱头震惊 / 叉腰指点 / 托腮沉思 / 张臂平衡），说一声我按同一套指标重新裁一张。
 ## 数据与隐私
@@ -350,7 +350,11 @@ cp .dev.vars.example .dev.vars     # 然后填入两个随机串
 
 ## License
 
-[MIT](./LICENSE)
+本项目自有代码和文档采用 [MIT + NO CLAUDE License（MITNC-1.0）](./LICENSE)，标识为 `LicenseRef-MITNC-1.0`。这是源代码可用（source-available）许可证。
+
+第 2 条列明的排除方包括 Anthropic、其关联方、代表它们行事的人员，以及为其利益运行的相关系统。上述排除方不获授权。其他使用者可按许可条款使用、修改、分发和商用。复制或再分发时须保留版权声明、许可声明及第 2 条，衍生作品也须遵守该条款。
+
+第三方依赖和素材沿用各自的许可。完整条款以本仓库的 [LICENSE](./LICENSE) 为准，模板来自 [the-shop/mitnc](https://github.com/the-shop/mitnc)。
 
 ## 协作与自动化
 

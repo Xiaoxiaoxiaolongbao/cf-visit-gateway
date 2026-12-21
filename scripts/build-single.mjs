@@ -8,7 +8,7 @@
  * 产物：single-file/worker.js（自动生成，请勿手改）
  */
 
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,6 +17,8 @@ import { build } from "esbuild";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const outfile = resolve(root, "single-file/worker.js");
+// 单文件版可以脱离仓库分发，打包时一并保留许可全文。
+const license = (await readFile(resolve(root, "LICENSE"), "utf8")).trimEnd();
 
 const banner = `/*
  * cf-visit-gateway —— 单文件版（自动生成，请勿手动编辑）
@@ -30,7 +32,11 @@ const banner = `/*
  *
  * 注意：单文件版只能使用 KV 后端（近似计数）。需要精确计数请用
  * wrangler 部署主项目（Durable Object 后端）。
- */`;
+ */
+
+/*!
+${license}
+*/`;
 
 await build({
   entryPoints: [resolve(root, "src/index.js")],

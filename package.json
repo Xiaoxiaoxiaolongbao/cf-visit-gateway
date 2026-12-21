@@ -11,7 +11,7 @@
     "redirect-gateway",
     "serverless"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "wrangler dev",
     "start": "wrangler dev",
