@@ -448,6 +448,14 @@ var page_default = `<!DOCTYPE html>
   .gallery-title small, .tile-hint { display: block; font: 400 12px/1.7 var(--sans); color: var(--ink-soft); }
   .tile-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .tile { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .changelog {
+    display: flex; align-items: center; gap: 18px; padding-block: clamp(22px, 2.5vw, 36px);
+    border-top: 2px dashed var(--hair);
+  }
+  .changelog svg { flex: none; width: 68px; height: auto; }
+  .changelog h2 { margin: 0; font: 900 20px/1.5 var(--display); }
+  .changelog p { margin: 4px 0 0; color: var(--ink); font-size: 15px; line-height: 1.8; text-wrap: pretty; }
+  .changelog time { color: var(--accent); font: 700 14px/1.8 var(--mono); white-space: nowrap; }
   .campus-footer { background: var(--panel); border-top: 1px solid var(--hair); }
   .campus-footer > div { display: flex; justify-content: space-between; align-items: center; padding-block: 20px; gap: 14px; }
   .campus-footer p { margin: 0; color: var(--ink-soft); }
@@ -484,6 +492,10 @@ var page_default = `<!DOCTYPE html>
     .album { padding-inline: 16px; }
     .bridge h2 { font-size: 20px; }
     .gallery-entry { gap: 10px; }
+    .changelog { gap: 12px; }
+    .changelog svg { width: 52px; }
+    .changelog h2 { font-size: 18px; }
+    .changelog p { text-wrap: balance; }
   }
   @media (max-width: 360px) { .album-heading .gallery-kicker { display: none; } }
 
@@ -909,6 +921,24 @@ var page_default = `<!DOCTYPE html>
           <span class="tile-hint">2 个条目</span>
         </button>
       </div>
+    </div>
+  </section>
+
+  <section class="changelog campus-width" id="changelog" aria-labelledby="changelog-title">
+    <svg viewBox="0 0 80 76" aria-hidden="true" fill="none" stroke="#142d4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M26 18c-6-6 5-7 0-13m14 9c-6-6 5-7 0-12m14 16c-6-6 5-7 0-13" stroke="var(--accent)"/>
+      <ellipse cx="40" cy="39" rx="34" ry="12" fill="#dd8b40"/>
+      <path d="M10 42q-3-8 11-17l4-4 5 4q10 4 11 18m-1 0q1-11 11-18l5-4 4 4q14 9 10 17" fill="#fff5d5"/>
+      <path d="M25 25l-4 6m35-6 4 6" stroke="#be7938" stroke-width="2"/>
+      <path d="M24 46q-4-11 10-19l6-6 6 6q14 8 10 19" fill="#fffbed"/>
+      <path d="M40 26v4m-4-2-3 3m11-3 3 3" stroke="#be7938" stroke-width="2"/>
+      <path d="M33 38v1m14-1v1m-10 1q3 4 6 0"/>
+      <path d="M6 39c0 14 68 14 68 0l-3 20c-2 13-60 13-62 0Z" fill="#f5ae52"/>
+      <path d="M8 49c5 12 59 12 64 0M24 57l1 9m31-9-1 9" stroke-width="2.2"/>
+    </svg>
+    <div>
+      <h2 id="changelog-title">更新日志</h2>
+      <p><time datetime="2026-12-28">[2026/12/28]</time>-我们优化了此版本的使用体验，然后吃了一屉小笼包-</p>
     </div>
   </section>
 
