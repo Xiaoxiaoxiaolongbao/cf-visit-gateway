@@ -241,7 +241,7 @@
         <p class="msg" role="status" id="rg-msg"></p>
         <div class="row"><button class="btn" id="rg-go" type="button">注册并登录</button></div>
         <p class="hint" id="bridge-state" role="status">发信端状态：检测中…</p>
-        <p class="hint">验证码由服务端签发、服务端校验。信由站长本机的发信端发出，<b>若那台机器没开机，会直接提示未开机</b>。</p>
+        <p class="hint">验证码由服务端签发和校验。发信端离线时，请稍后再试。</p>
       </div>
 
       <div data-pane="reset" role="tabpanel" id="pane-reset" aria-labelledby="tab-reset" hidden>
@@ -500,7 +500,7 @@
     api("/code", { method: "POST", body: JSON.stringify({ email: email, purpose: purpose }) }).then(function (r) {
       if (r.status !== 200) { setMsg(msgId, r.data.error || "获取失败", "err"); return; }
       if (r.data.delivered) setMsg(msgId, r.data.hint, "ok");
-      else setMsg(msgId, r.data.hint + (r.data.code ? "（管理员取码：" + r.data.code + "）" : "：请联系站长索取"), "ok");
+      else setMsg(msgId, r.data.hint + (r.data.code ? "（管理员取码：" + r.data.code + "）" : "。如需帮助，请联系 {{CONTACT_EMAIL}}"), "ok");
     }).catch(function () { setMsg(msgId, "网络错误", "err"); });
   }
   byId("rg-send").addEventListener("click", function () { sendCode("rg-email", "rg-msg", "register"); });

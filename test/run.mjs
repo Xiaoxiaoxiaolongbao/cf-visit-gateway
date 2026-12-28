@@ -599,21 +599,19 @@ test("静态资源：奶蛙头像按原字节提供，且页面确实引用它",
   assert.equal((await hit(env, "/assets/naiwa.jpg")).res.status, 404, "资源只从固定公开路径提供");
 });
 
-test("邮件页：mail 子域返回入口页，转发地址必须脱敏", async () => {
+test("mail 子域只展示公开联系地址，不泄露旧的转发目的地", async () => {
   const env = makeEnv({
     COUNTER: mockDO(),
     MAIL_ZONE_LABEL: "测试中学.com",
-    MAIL_FORWARD_TO: "228077668@qq.com",
-    MAIL_MX_DISABLE: "1",
+    MAIL_FORWARD_TO: "private-mailbox@example.net",
   });
   const res = await worker.fetch(new Request("https://mail.gateway.example/"), env, makeCtx());
   assert.equal(res.status, 200);
   const html = await res.text();
-
-  assert.ok(html.includes("学校邮箱"));
+  assert.ok(html.includes("<h1>联系我们</h1>"));
   assert.ok(html.includes("测试中学.com"));
-  assert.ok(html.includes("2280****68@qq.com"), "转发地址应脱敏展示");
-  assert.ok(!html.includes("228077668@qq.com"), "不得暴露完整转发地址");
+  assert.ok(html.includes('href="mailto:deepseekv5flash@gmail.com"'));
+  assert.ok(!html.includes("example.net") && !html.includes("mail.qq.com"));
   assert.ok(!html.includes("{{"), "占位符必须全部替换");
   assert.equal(res.headers.get("cache-control"), "no-store");
   assert.match(res.headers.get("content-security-policy"), /default-src 'none'/);
@@ -622,7 +620,7 @@ test("邮件页：mail 子域返回入口页，转发地址必须脱敏", async 
   // 普通域名不能走邮件页
   const normal = await worker.fetch(new Request("https://gateway.example/"), env, makeCtx());
   const normalHtml = await normal.text();
-  assert.ok(!normalHtml.includes("学校邮箱"));
+  assert.ok(!normalHtml.includes("<h1>联系我们</h1>"));
   assert.ok(normalHtml.includes("你是第"));
 });
 
@@ -723,14 +721,16 @@ test("校园导航、纪念卡与原有互动入口同在，公共页的内联�
     for (const [tag] of html.matchAll(/<(?:script|style)\b[^>]*>/g)) {
       assert.ok(tag.includes(`nonce="${nonce}"`), `${path} 的 ${tag} 应使用 CSP nonce`);
     }
-    for (const href of ["/", "/about", "/#wall", "/#gallery", "/talk", "/#mail"]) {
+    for (const href of ["/", "/about", "/#wall", "/#gallery", "/talk", "mailto:deepseekv5flash@gmail.com"]) {
       assert.ok(html.includes(`href="${href}"`), href);
     }
     assert.equal([...html.matchAll(/aria-current="page"/g)].length, 1);
+    assert.doesNotMatch(html, /站长信箱|站长邮箱|给站长留言|dlg-mail|msg-query|space\.bilibili\.com|github\.com\/Xiaoxiaoxiaolongbao/);
+    assert.deepEqual([...new Set(Array.from(html.matchAll(/href="mailto:([^"]+)"/g), (m) => m[1]))], ["deepseekv5flash@gmail.com"]);
     if (path === "/about") assert.equal([...html.matchAll(/<summary>/g)].length, 8);
     if (path === "/" || path === "/index.html") {
-      for (const id of ["speak", "school-card", "card-name", "card-save", "dm-layer", "dm-send", "dlg-mail",
-        "dlg-dl", "file-input", "up-confirm", "terms-box", "grid-curated", "grid-user", "msg-query",
+      for (const id of ["speak", "school-card", "card-name", "card-save", "dm-layer", "dm-send", "bun-loader", "bun-tip",
+        "dlg-dl", "file-input", "up-confirm", "terms-box", "grid-curated", "grid-user", "mail",
         "read-wall", "dlg-wall", "wall-list"]) {
         assert.equal(html.split(`id="${id}"`).length - 1, 1, id);
       }
@@ -738,6 +738,21 @@ test("校园导航、纪念卡与原有互动入口同在，公共页的内联�
         assert.ok(html.includes(`href="/dl/${file}" download`));
       }
     }
+  }
+});
+
+test("慢网提示内联在首页，保留快速加载、无脚本和减少动效的处理", async () => {
+  const { html } = await openSite(makeEnv({ COUNTER: mockDO() }));
+  assert.match(html, /id="bun-loader"[^>]* hidden>/);
+  assert.match(html, /<noscript><img src="\/naiwa-campus\.webp"/);
+  assert.ok(html.includes("prefers-reduced-motion: no-preference"));
+  assert.ok(html.includes('id="mail" href="mailto:deepseekv5flash@gmail.com"'));
+  assert.ok(html.includes("[2026/12/28]") && html.includes("我们优化了此版本的使用体验，然后吃了一屉小笼包"));
+  for (const phrase of [
+    "正在给服务器喂小笼包……", "正在说服 Cloudflare 努力工作……", "正在从扬州中学借用网线……",
+    "正在寻找失踪的数据库……", "正在等待开发者吃完早饭……", "服务器正在咀嚼，请稍候。",
+  ]) {
+    assert.equal(html.split(phrase).length, 2, phrase);
   }
 });
 

@@ -338,39 +338,9 @@ export async function handleUploadPost(request, env, url, cfg) {
   return json({ ok: true, item: { id, mime: kind.mime, bytes: buf.length, title } }, 201);
 }
 
-/* ------------------------------------------------------- 站长私信 */
+/* ------------------------------------------------------- 历史私信 */
 
 const MESSAGE_LIMIT = 500;
-
-export async function handleMessagePost(request, env, url, cfg) {
-  if (!vault(env)) return json({ error: "留言未启用" }, 503);
-  if (Number(request.headers.get("content-length") || 0) > 8192) return json({ error: "内容太长" }, 413);
-
-  const body = await request.json().catch(() => null);
-  if (!body) return json({ error: "格式错误" }, 400);
-  if (String(body.body || "").trim().length > MESSAGE_LIMIT) return json({ error: `超过 ${MESSAGE_LIMIT} 字` }, 400);
-
-  const ip = request.headers.get("cf-connecting-ip") || "0.0.0.0";
-  const iphash = await sha256Hex(`${ip}|${cfg.apiSecret || ""}`);
-  const fp = fingerprintsOf(request);
-
-  const skipLimit = await isOwner(request, url, cfg, env);
-  const rec = await vaultRaw(env, "/message", {
-    skipLimit,
-    name: body.name,
-    contact: body.contact,
-    body: body.body,
-    ip,
-    iphash,
-    bfp: fp.bfp,
-    dfp: fp.dfp,
-  });
-  if (rec.status !== 200 || !rec.data || rec.data.error) {
-    const code = rec.status === 403 ? 403 : rec.status === 429 ? 429 : 400;
-    return json({ error: (rec.data && rec.data.error) || "提交失败", blocked: code === 403 }, code);
-  }
-  return json({ ok: true, code: rec.data.code }, 201);
-}
 
 export async function handleMessageLookup(env, url) {
   // 保留早期 10 位查询码，同时接受 Vault 当前签发的 16 位查询码。

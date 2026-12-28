@@ -37,11 +37,11 @@
         <button type="button" data-theme-opt="red"><i class="sw-red"></i>红白</button>
         <button type="button" data-theme-opt="avocado"><i class="sw-avocado"></i>牛油果绿与白</button>
       </div>
-      <a class="campus-mail" href="/#mail" aria-label="站长信箱">
+      <a class="campus-mail" href="mailto:{{CONTACT_EMAIL}}" title="{{CONTACT_EMAIL}}" aria-label="联系我们，发送邮件至 {{CONTACT_EMAIL}}">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
           <rect x="2" y="4.4" width="20" height="15.2" rx="3"/><path d="m3 6 9 7 9-7"/>
         </svg>
-        <span>站长信箱</span>
+        <span>联系我们</span>
       </a>
       <button type="button" aria-label="校园导航菜单" class="nav-toggle" aria-expanded="false" aria-controls="campus-links">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -67,15 +67,6 @@
         el.setAttribute("aria-pressed", String(el.dataset.themeOpt === name));
       });
     }
-    // 先恢复配色，再给全景图赋值。首屏只请求一张，切换同类配色不重复加载。
-    function landscape() {
-      var art = document.querySelector("[data-campus-art]");
-      if (!art) return;
-      var night = ["noir", "graphite"].includes(root.dataset.theme);
-      var src = night ? "/naiwa-night.webp" : "/naiwa-campus.webp";
-      if (art.getAttribute("src") !== src) art.src = src;
-    }
-    document.addEventListener("DOMContentLoaded", landscape);
     mark(root.dataset.theme || "sky");
 
     function show(which) {
@@ -96,7 +87,6 @@
       if (!button) return;
       var name = button.dataset.themeOpt;
       root.dataset.theme = name;
-      landscape();
       try { localStorage.setItem("vg-theme", name); } catch (err) {}
       mark(name);
       show(null);

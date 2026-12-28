@@ -1,0 +1,192 @@
+<!-- 放在操场插画的原位。慢网时不额外请求动画文件，也不遮挡页面上的操作。 -->
+<style nonce="{{NONCE}}">
+  #bun-loader {
+    position: absolute; inset: 0 3% 0 48%; z-index: 1; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(8px, 1.2vw, 20px); color: var(--navy);
+  }
+  #bun-loader svg { display: block; width: min(86%, 660px); height: auto; max-height: 68%; overflow: visible; }
+  #bun-tip {
+    margin: 0; padding: .53em 1.12em; font: 700 clamp(14px, 1.2vw, 20px)/1.55 var(--sans);
+    background: #fffef7; border: 2px solid var(--navy); border-radius: 2em;
+    box-shadow: 0 3px var(--navy); text-align: center;
+  }
+  #bun-tip:empty { display: none; }
+  .panorama.waiting #campus-art, .panorama.waiting #wave { visibility: hidden; }
+  .panorama.waiting { background: linear-gradient(125deg, var(--sky-tint, #a3d7ff), var(--sky-edge, #ddf4ff)); }
+  @media (max-width: 780px) {
+    #bun-loader { inset: 2% 3% 5%; }
+    #bun-loader svg { width: 78%; }
+    #bun-tip { font-size: clamp(12px, 3.55vw, 16px); padding: .4em .85em; }
+    .panorama.waiting { background: transparent; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #bun-loader:not([hidden]) { animation: bun-in .16s ease-out; }
+    .pushing .bun-cart { animation: bun-nudge 1.35s ease-in-out infinite; }
+    .pushing .bun-body { transform-origin: 228px 200px; animation: bun-heave .675s ease-in-out infinite; }
+    .pushing .bun-foot { animation: bun-run .675s linear infinite; }
+    .pushing .bun-foot.back { animation-delay: -.3375s; }
+    .pushing .bun-wheel { transform-box: fill-box; transform-origin: center; animation: bun-roll 1.35s linear infinite; }
+    .pushing .bun-light { animation: bun-blink 1.35s ease-in-out infinite alternate; }
+    .pushing .bun-light.alt { animation-delay: -.9s; }
+    .pushing .bun-puff { animation: bun-puff 1.35s ease-out infinite; }
+    .pushing .bun-sweat { animation: bun-sweat 1.35s ease-in-out infinite; }
+  }
+  @keyframes bun-in { from { opacity: 0; } }
+  @keyframes bun-nudge { 0%, 100% { transform: translateX(-6px); } 55% { transform: translateX(8px); } }
+  @keyframes bun-heave { 50% { transform: translateY(1px) rotate(2deg) scaleX(.965); } }
+  @keyframes bun-run {
+    0%, 100% { transform: translate(14px, 0); }
+    46% { transform: translate(-13px, 0); }
+    70% { transform: translate(-9px, -10px); }
+    88% { transform: translate(10px, -6px); }
+  }
+  @keyframes bun-roll { to { transform: rotate(360deg); } }
+  @keyframes bun-blink { to { opacity: .26; } }
+  @keyframes bun-puff { from { opacity: 0; } 25% { opacity: 1; } to { transform: translate(-25px, -9px); opacity: 0; } }
+  @keyframes bun-sweat { 0%, 65% { opacity: 0; } 77% { opacity: 1; } to { transform: translate(-8px, 10px); opacity: 0; } }
+</style>
+<div id="bun-loader" role="img" aria-label="小笼包正推着服务器，校园插画加载中" hidden>
+  <svg viewBox="0 0 520 300" fill="none" stroke="#142d4c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <!-- 风、云和地面 -->
+    <path fill="#fff" opacity=".7" stroke="none" d="M53 97a19 19 0 0 1 19-18 30 30 0 0 1 57 3 15 15 0 0 1 18 15zM395 151a36 36 0 0 1 68-11q29-1 33 21H394Z"/>
+    <path stroke="#fff" stroke-width="6" d="M125 109h45m11 0h9M39 119h29m380 56h34"/>
+    <ellipse stroke="none" fill="#112d62" opacity=".16" cx="273" cy="272" rx="212" ry="12"/>
+    <path stroke-width="4" d="M41 271h27m15 0h359m12 0h12"/>
+    <path fill="#ffd447" stroke-width="3.8" d="M176 21q4 21 20 22-16 4-20 21-4-18-20-21 17-4 20-22Zm302 54q2 14 14 17-12 2-14 16-3-14-14-16 11-3 14-17Z"/>
+    <g class="bun-cart">
+      <!-- 带脚轮的机柜 -->
+      <g fill="#264677">
+        <circle cx="268" cy="256" r="15"/><circle cx="397" cy="256" r="15"/><circle cx="440" cy="240" r="13"/>
+      </g>
+      <circle cx="440" cy="240" r="5" fill="#a2c4e5" stroke="none"/>
+      <g stroke="#d8f3ff" stroke-width="4">
+        <path class="bun-wheel" d="M261 256h14m-7-7v14"/>
+        <path class="bun-wheel" d="M390 256h14m-7-7v14"/>
+      </g>
+      <path fill="#295698" d="M237 51q0-7 9-11l41-18q4-2 12-2h148q13 0 13 15v177q0 8-9 12l-39 20H249q-12 0-12-12Z"/>
+      <path fill="#bde9ff" d="m242 43 47-22 8-1h152l8 4-47 24H242Z"/>
+      <path stroke="#6b9ee6" stroke-width="4" d="M436 63v90m10-95v90"/>
+      <rect x="236" y="44" width="185" height="202" rx="14" fill="#579aea"/>
+      <path d="M243 118V59q0-8 8-8h148" stroke="#bde9ff" stroke-width="4"/>
+      <g fill="#193964" stroke-width="4">
+        <rect x="251" y="64" width="155" height="47" rx="8"/>
+        <rect x="251" y="123" width="155" height="47" rx="8"/>
+        <rect x="251" y="182" width="155" height="47" rx="8"/>
+      </g>
+      <path stroke="#9ec9ff" stroke-width="5" d="M270 81v13m11-13v13m11-13v13m11-13v13m11-13v13M270 140v13m11-13v13m11-13v13m11-13v13m11-13v13M270 199v13m11-13v13m11-13v13m11-13v13m11-13v13"/>
+      <g fill="#67ffbb" stroke="none">
+        <circle class="bun-light" cx="385" cy="87" r="6"/><circle class="bun-light alt" cx="385" cy="146" r="6"/><circle class="bun-light" cx="385" cy="205" r="6"/>
+        <path fill="#ffdb58" d="M351 83h15v8h-15zm0 59h15v8h-15zm0 59h15v8h-15Z"/>
+      </g>
+      <!-- 运动鞋和蹬地时的小烟团 -->
+      <path class="bun-puff" fill="#fff" stroke-width="3.5" d="M67 259q-9 3-14-4a9 9 0 1 1 5-15q9-5 14 3m-35 5h-6"/>
+      <g stroke-width="12">
+        <path d="m119 225-13 28m61-27-4 25"/>
+      </g>
+      <g class="bun-foot back">
+        <path fill="#ff9a3c" d="M147 250q0-9 13-10l8 5q23 2 23 17v6h-43Z"/>
+        <path d="M148 262h42" stroke-width="4"/>
+      </g>
+      <g class="bun-foot">
+        <path fill="#ffcc43" d="M87 251q0-9 13-10l9 5q25 1 24 18v5H89Z"/>
+        <path d="M89 262h43" stroke-width="4"/>
+      </g>
+      <!-- 包子两手始终贴住机柜，身体围绕手掌发力 -->
+      <path d="m180 191 39-21q1-14 11-13 7 1 5 16l-3 13-49 23" fill="#ffe3ad"/>
+      <g class="bun-body">
+        <path fill="#fc6449" d="M81 164q-19-27-46-22l14 13-19 7q33 14 51 2Zm-3 4q-22-2-36 22l22-2 3 8 19-24Z"/>
+        <path fill="#ffdf9b" d="M66 188q6-32 44-49l18-12q-4-15 9-13l9 4 9-3q10 4 6 14 39 19 46 57 9 49-53 54-92 7-88-52Z"/>
+        <path fill="#fff9e6" stroke="none" d="M70 190q6-30 43-49l18-12q-3-14 7-12l8 5 9-4q7 3 3 13 38 21 43 53-4 32-47 38-76 7-84-32Z"/>
+        <path stroke="#c58446" stroke-width="3.5" d="M130 133q-3 7-15 14m25-15-5 12m14-11 5 8m4-9 13 8"/>
+        <path fill="#fa5e48" d="M77 164q61 5 109-18l10 13q-57 28-126 20Z"/>
+        <path stroke="#fff5d0" stroke-width="3" d="M88 170q42 1 80-12"/>
+        <path stroke-width="5.5" d="m137 186 12 6-12 6m46-19-8 10 10 2"/>
+        <path fill="#ff8f74" stroke-width="4" d="M157 210q5-20 15-7l2 7Z"/>
+        <ellipse fill="#ffb19a" stroke="none" cx="126" cy="205" rx="11" ry="6"/>
+        <path fill="#fff5d5" d="m173 221 23-12 20 1q6-14 15-12 7 1 3 18-2 9-13 9l-19-1-10 7"/>
+        <path stroke="#bd7a44" stroke-width="3" d="m222 212 8 1"/>
+        <path class="bun-sweat" fill="#64dafe" stroke-width="3.5" d="M103 183q-23 14-12 21 15 8 12-21Z"/>
+      </g>
+      <path d="m202 91 18 22m-24 7 15 5m6-55 6 21" stroke="#ff8e34" stroke-width="7"/>
+    </g>
+  </svg>
+  <p id="bun-tip"></p>
+</div>
+<script nonce="{{NONCE}}">
+  (function () {
+    "use strict";
+    var art = document.getElementById("campus-art");
+    var loader = document.getElementById("bun-loader");
+    var tip = document.getElementById("bun-tip");
+    var root = document.documentElement;
+    var phrases = [
+      "正在给服务器喂小笼包……",
+      "正在说服 Cloudflare 努力工作……",
+      "正在从扬州中学借用网线……",
+      "正在寻找失踪的数据库……",
+      "正在等待开发者吃完早饭……",
+      "服务器正在咀嚼，请稍候。"
+    ];
+    var delay, rotation, cutoff;
+
+    function clearTimers() {
+      clearTimeout(delay);
+      clearInterval(rotation);
+      clearTimeout(cutoff);
+    }
+
+    function finish() {
+      if (!art.complete) return;
+      clearTimers();
+      var ok = art.naturalWidth > 0;
+      art.parentElement.classList.toggle("waiting", !ok);
+      loader.hidden = ok;
+      loader.classList.remove("pushing");
+      tip.textContent = "";
+      if (!ok) loader.setAttribute("aria-label", "操场插画未能加载，小笼包正在推服务器");
+    }
+
+    function show() {
+      if (art.complete) return finish();
+      var remaining = phrases.slice();
+      function next() {
+        var index = Math.floor(Math.random() * remaining.length);
+        tip.textContent = remaining.splice(index, 1)[0];
+      }
+      next();
+      loader.setAttribute("aria-label", "小笼包正推着服务器，校园插画加载中");
+      loader.hidden = false;
+      loader.classList.add("pushing");
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        rotation = setInterval(function () {
+          if (remaining.length) next();
+        }, 3000);
+      }
+      // 弱网下保留静态插画，避免无限等待动画。迟到的操场图仍可正常显示。
+      cutoff = setTimeout(function () {
+        clearTimers();
+        loader.classList.remove("pushing");
+        tip.textContent = "";
+      }, 18000);
+    }
+
+    function landscape() {
+      var night = ["noir", "graphite"].includes(root.dataset.theme);
+      var src = night ? "/naiwa-night.webp" : "/naiwa-campus.webp";
+      if (art.getAttribute("src") === src) return;
+      clearTimers();
+      loader.hidden = true;
+      art.parentElement.classList.add("waiting");
+      art.src = src;
+      if (art.complete) finish();
+      else delay = setTimeout(show, 900);
+    }
+
+    // 在解析到首屏时即请求当前主题的插画，不等待相册、统计或整页 load。
+    art.addEventListener("load", finish);
+    art.addEventListener("error", finish);
+    new MutationObserver(landscape).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    landscape();
+  })();
+</script>

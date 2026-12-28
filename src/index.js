@@ -25,6 +25,7 @@ import TALK_TEMPLATE from "./talk.html";
 import CAMPUS_HEAD from "./campus-head.html";
 import CAMPUS_NAV from "./campus-nav.html";
 import CAMPUS_CARD from "./campus-card.html";
+import CAMPUS_LOADER from "./campus-loader.html";
 import {
   handleWallGet,
   handleDanmakuPost,
@@ -32,7 +33,6 @@ import {
   handleImageGet,
   handleAdminPage,
   handleAdminApi,
-  handleMessagePost,
   handleMessageLookup,
   readWall,
 } from "./wall.js";
@@ -57,14 +57,18 @@ export { Vault } from "./vault.js";
 export { Site } from "./site.js";
 
 const VERSION = "1.0.0";
+const CONTACT_EMAIL = "deepseekv5flash@gmail.com";
 
 // 公共页面共用导航和配色。只在模块装载时拼接静态模板，请求级 nonce 和数据仍由各路由填入。
 function campusPage(template, section) {
   return template
     .replace("{{CAMPUS_HEAD}}", () => CAMPUS_HEAD)
-    .replace("{{CAMPUS_NAV}}", () => CAMPUS_NAV.replace(`data-section="${section}"`, 'aria-current="page"'));
+    .replace("{{CAMPUS_NAV}}", () => CAMPUS_NAV.replace(`data-section="${section}"`, 'aria-current="page"'))
+    .replaceAll("{{CONTACT_EMAIL}}", CONTACT_EMAIL);
 }
-const PAGE = campusPage(HOME_TEMPLATE, "home").replace("{{CAMPUS_CARD}}", () => CAMPUS_CARD);
+const PAGE = campusPage(HOME_TEMPLATE, "home")
+  .replace("{{CAMPUS_CARD}}", () => CAMPUS_CARD)
+  .replace("{{CAMPUS_LOADER}}", () => CAMPUS_LOADER);
 const ABOUT = campusPage(ABOUT_TEMPLATE, "about");
 const TALK = campusPage(TALK_TEMPLATE, "talk");
 
@@ -101,7 +105,7 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
 
   const isMailHost = url.hostname.startsWith("mail.");
-  if ((url.pathname === "/" || url.pathname === "/index.html") && isMailHost) return serveMailPage(cfg, url);
+  if ((url.pathname === "/" || url.pathname === "/index.html") && isMailHost) return serveMailPage(cfg);
   if (url.pathname === "/about") return serveAbout();
   if (url.pathname === "/talk") return serveTalk();
   if (url.pathname.startsWith("/api/talk")) return handleTalkApi(request, env, url);
@@ -137,7 +141,10 @@ async function route(request, env, ctx) {
   if (url.pathname === "/api/wall") return handleWallGet(env);
   if (url.pathname === "/api/wall/danmaku" && request.method === "POST") return handleDanmakuPost(request, env, url, cfg);
   if (url.pathname === "/api/wall/upload" && request.method === "POST") return handleUploadPost(request, env, url, cfg);
-  if (url.pathname === "/api/wall/message" && request.method === "POST") return handleMessagePost(request, env, url, cfg);
+  // 旧标签页不再接收新私信，历史查询码仍可使用。
+  if (url.pathname === "/api/wall/message" && request.method === "POST") {
+    return json({ error: `留言入口已关闭，请发邮件至 ${CONTACT_EMAIL}` }, 410);
+  }
   if (url.pathname === "/api/wall/message" && request.method === "GET") return handleMessageLookup(env, url);
   {
     const img = /^\/img\/([a-z0-9]{16,32})$/.exec(url.pathname);
@@ -195,9 +202,6 @@ function config(env) {
     adminToken: text(env?.ADMIN_TOKEN, "", 200),
     apiSecret: text(env?.API_SECRET, "", 200),
     mailZone: text(env?.MAIL_ZONE_LABEL, "", 120) || new URL(target).host,
-    mailDest: text(env?.MAIL_FORWARD_TO, "", 120),
-    mailDash: text(env?.MAIL_DASH_URL, "", 300),
-    mailProbeOff: String(env?.MAIL_MX_DISABLE ?? "") === "1",
     secret,
     hardened: secret !== DEFAULT_SECRET,
     badge: truthy(env?.ENABLE_BADGE),
@@ -463,43 +467,11 @@ async function servePage(cfg, env) {
 
 /* -------------------------------------------------------------- 邮件页 */
 
-/** 用 Cloudflare DoH 查 MX，判断 Email Routing 是否已生效（s-maxage 60s 由页面响应头控制，这里用 isolate 内存缓存） */
-let mxCache = { at: 0, value: null };
-
-async function probeMx(zone, disabled) {
-  if (disabled) return { state: "skip", text: "未查询（测试模式）", cls: "" };
-  if (mxCache.value && Date.now() - mxCache.at < 60000) return mxCache.value;
-
-  let value;
-  try {
-    const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(zone)}&type=MX`, {
-      headers: { accept: "application/dns-json" },
-      signal: AbortSignal.timeout(2500),
-    });
-    const body = await res.json();
-    const answers = (body.Answer || []).filter((a) => a.type === 15).map((a) => a.data);
-    if (!answers.length) value = { state: "off", text: "未启用", cls: "off" };
-    else if (answers.some((d) => /mx\.cloudflare\.net/i.test(d))) value = { state: "on", text: "已启用（Cloudflare Email Routing）", cls: "on" };
-    else value = { state: "other", text: `已指向其它服务商（${answers.length} 条 MX）`, cls: "on" };
-  } catch {
-    value = { state: "unknown", text: "查询失败", cls: "" };
-  }
-  mxCache = { at: Date.now(), value };
-  return value;
-}
-
-async function serveMailPage(cfg, url) {
+function serveMailPage(cfg) {
   const nonce = randomId(16);
-  const mx = await probeMx(url.hostname.replace(/^mail\./, ""), cfg.mailProbeOff);
-  const dest = cfg.mailDest ? maskAddress(cfg.mailDest) : "未配置转发目标";
-
-  const html = MAIL_PAGE.replaceAll("{{TITLE}}", escapeHtml(cfg.title))
-    .replaceAll("{{NONCE}}", nonce)
+  const html = MAIL_PAGE.replaceAll("{{NONCE}}", nonce)
     .replaceAll("{{ZONE}}", escapeHtml(cfg.mailZone))
-    .replaceAll("{{DEST}}", escapeHtml(dest))
-    .replaceAll("{{MX_TEXT}}", escapeHtml(mx.text))
-    .replaceAll("{{MX_CLASS}}", escapeHtml(mx.cls))
-    .replaceAll("{{DASH_URL}}", escapeHtml(cfg.mailDash));
+    .replaceAll("{{CONTACT_EMAIL}}", CONTACT_EMAIL);
 
   return new Response(html, {
     headers: {
@@ -513,16 +485,6 @@ async function serveMailPage(cfg, url) {
       "x-content-type-options": "nosniff",
     },
   });
-}
-
-/** 邮箱地址脱敏：228077668@qq.com -> 2280****68@qq.com */
-function maskAddress(address) {
-  const at = address.indexOf("@");
-  if (at <= 0) return address;
-  const local = address.slice(0, at);
-  const domain = address.slice(at);
-  if (local.length <= 4) return local[0] + "***" + domain;
-  return local.slice(0, 4) + "****" + local.slice(-2) + domain;
 }
 
 /* ---------------------------------------------------------------- 访问记录 */

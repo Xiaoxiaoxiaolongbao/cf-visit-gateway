@@ -330,50 +330,9 @@ await it("黑名单：被限制的 IP 发弹幕也返回 403", async () => {
   assert.ok(/限制发送/.test(data.error));
 });
 
-await it("站长私信：公开投递返回查询码，按码可取回回复", async () => {
-  let stored = null;
-  const e = env({
-    VAULT: vaultStub((path, body) => {
-      if (path === "/message") {
-        stored = { code: "abc1234567", body: body.body, reply: "", replied: 0 };
-        return { ok: true, id: "m1", code: "abc1234567" };
-      }
-      if (path === "/message") return { item: null };
-      return { items: [] };
-    }),
-  });
-
-  // 改写 stub：GET /message 走查询码分支
-  e.VAULT = {
-    idFromName: () => "stub",
-    get: () => ({
-      fetch: async (url, init) => {
-        const u = new URL(url);
-        const path = u.pathname;
-        const body = init && init.body ? JSON.parse(init.body) : {};
-        let out;
-        if (path === "/message" && init && init.method === "POST") {
-          out = { ok: true, id: "m1", code: "abc1234567" };
-        } else if (path === "/message" && u.searchParams.get("code") === "abc1234567") {
-          out = { item: { body: "希望加个夜间模式", reply: "收到，已排期", replied: 1, created: 1 } };
-        } else {
-          out = { error: "not found" };
-        }
-        return new Response(JSON.stringify(out), { status: 200, headers: { "content-type": "application/json" } });
-      },
-    }),
-  };
-
-  const post = await call(
-    "/api/wall/message",
-    { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "7.7.7.7" }, body: JSON.stringify({ name: "小王", body: "希望加个夜间模式" }) },
-    e,
-  );
-  assert.equal(post.status, 201);
-  const created = await post.json();
-  assert.match(created.code, /^[a-f0-9]{10}$/);
-
-  const got = await call(`/api/wall/message?code=${created.code}`, {}, e);
+await it("旧版 10 位私信查询码仍可取回历史回复", async () => {
+  const e = env({ VAULT: vaultStub(() => ({ item: { reply: "收到，已排期", replied: 1 } })) });
+  const got = await call("/api/wall/message?code=abc1234567", {}, e);
   assert.equal(got.status, 200);
   const item = (await got.json()).item;
   assert.equal(item.replied, 1);
@@ -465,15 +424,17 @@ await it("上传：WebP(VP8L) 声明超大尺寸同样被拒（换子格式不�
   assert.equal(res.status, 413, "VP8L 大图应被拒");
 });
 
-await it("私信：查询码为 16 位十六进制（8 字节随机）", async () => {
-  const e = env({ VAULT: vaultStub(() => ({ ok: true, id: "m", code: "aabbccdd00112233" })) });
+await it("旧私信入口已关闭，POST 返回联系邮箱且不写入存储", async () => {
+  let called = false;
+  const e = env({ VAULT: vaultStub(() => { called = true; return {}; }) });
   const res = await call(
     "/api/wall/message",
     { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ body: "hi" }) },
     e,
   );
-  assert.equal(res.status, 201);
-  assert.match((await res.json()).code, /^[a-f0-9]{16}$/);
+  assert.equal(res.status, 410);
+  assert.match((await res.json()).error, /deepseekv5flash@gmail\.com/);
+  assert.equal(called, false);
 });
 
 await it("站长私信：新版 16 位码可以查询，拒绝截断、加长和非十六进制码", async () => {
