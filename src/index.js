@@ -22,6 +22,7 @@ import HOME_TEMPLATE from "./page.html";
 import MAIL_PAGE from "./mail.html";
 import ABOUT_TEMPLATE from "./about.html";
 import TALK_TEMPLATE from "./talk.html";
+import CANTEEN_TEMPLATE from "./canteen.html";
 import CAMPUS_HEAD from "./campus-head.html";
 import CAMPUS_NAV from "./campus-nav.html";
 import CAMPUS_CARD from "./campus-card.html";
@@ -71,6 +72,7 @@ const PAGE = campusPage(HOME_TEMPLATE, "home")
   .replace("{{CAMPUS_LOADER}}", () => CAMPUS_LOADER);
 const ABOUT = campusPage(ABOUT_TEMPLATE, "about");
 const TALK = campusPage(TALK_TEMPLATE, "talk");
+const CANTEEN = campusPage(CANTEEN_TEMPLATE, "canteen");
 
 const COOKIE_NAME = "_vid";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -106,7 +108,8 @@ async function route(request, env, ctx) {
 
   const isMailHost = url.hostname.startsWith("mail.");
   if ((url.pathname === "/" || url.pathname === "/index.html") && isMailHost) return serveMailPage(cfg);
-  if (url.pathname === "/about") return serveAbout();
+  if (url.pathname === "/about") return serveCampusPage(ABOUT);
+  if (url.pathname === "/canteen") return serveCampusPage(CANTEEN);
   if (url.pathname === "/talk") return serveTalk();
   if (url.pathname.startsWith("/api/talk")) return handleTalkApi(request, env, url);
   {
@@ -375,10 +378,10 @@ function guessType(name) {
   return map[ext] || "application/octet-stream";
 }
 
-/** 奶蛙中学 · 多角度（纯静态宣传页，含下载模块） */
-function serveAbout() {
+/** 校园档案和课间挑战都不需要请求外部资源或访问后端数据。 */
+function serveCampusPage(template) {
   const nonce = randomId(16);
-  const html = ABOUT.replaceAll("{{NONCE}}", nonce);
+  const html = template.replaceAll("{{NONCE}}", nonce);
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",

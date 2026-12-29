@@ -119,7 +119,7 @@
   :is([data-theme="noir"], [data-theme="graphite"]) .hero-scene :focus-visible { outline-color: var(--gold); }
 
   /* 手绘路牌 */
-  .guide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: clamp(26px, 3.2vw, 54px); }
+  .guide { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-block: clamp(26px, 3.2vw, 54px); }
   .shortcut {
     display: flex; align-items: center; justify-content: center; text-align: left;
     position: relative; padding: 12px 6px; gap: clamp(10px, 1.1vw, 22px); border: 0; background: none;
@@ -134,6 +134,13 @@
   .chev { width: 20px; fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .shortcut:hover .spot { transform: translateY(-6px) rotate(-7deg); }
   .shortcut:hover b { color: var(--accent); }
+  @media (min-width: 781px) and (max-width: 1250px) {
+    .guide .chev { display: none; }
+    .guide .spot { width: 5.5vw; }
+    .guide .shortcut { gap: .68vw; }
+    .guide .shortcut b { font-size: clamp(15px, 1.65vw, 18px); }
+    .guide .shortcut small { font-size: clamp(11px, 1.16vw, 13px); }
+  }
   @media (min-width: 1976px) {
     .hero-scene { min-height: 40vw; }
     .welcome { width: 80%; }
@@ -177,6 +184,13 @@
     .shortcut { gap: 8px; justify-content: flex-start; padding: 10px 0 10px 9%; }
     .shortcut:nth-child(odd)::before { display: none; }
     .spot { width: clamp(50px, 13.8vw, 78px); }
+    .guide .quick-play {
+      grid-column: 1 / -1; justify-content: center; padding: 7px 10px; margin-top: 6px; gap: 10px;
+      border: 1px solid var(--hair); border-radius: 14px; background: var(--panel);
+    }
+    .quick-play .spot { width: 42px; }
+    .quick-play span { display: flex; align-items: center; gap: 9px; }
+    .quick-play .chev { display: block; width: 16px; }
     .shortcut b { font-size: clamp(16px, 3.5vw, 19px); }
     .shortcut small { margin-top: 2px; }
   }
@@ -669,6 +683,14 @@
       <span><b>软件下载</b><small>打开我的工具箱</small></span>
       <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 5 5 5-5 5"/></svg>
     </button>
+    <a class="shortcut quick-play" href="/canteen">
+      <svg class="spot" viewBox="0 0 96 88" aria-hidden="true">
+        <ellipse cx="48" cy="77" rx="33" ry="5" fill="#ffd596"/>
+        <use href="#bun-basket" x="8" y="5" width="80" height="76"/>
+      </svg>
+      <span><b>课间挑战</b><small>十秒接小笼包</small></span>
+      <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 5 5 5-5 5"/></svg>
+    </a>
   </nav>
 
   <div class="campus-width commons">
@@ -767,7 +789,8 @@
   </section>
 
   <section class="changelog campus-width" id="changelog" aria-labelledby="changelog-title">
-    <svg viewBox="0 0 80 76" aria-hidden="true" fill="none" stroke="#142d4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <a href="/canteen" title="蒸笼还热，来接一屉！" aria-label="去食堂挑战十秒接小笼包">
+    <svg id="bun-basket" viewBox="0 0 80 76" aria-hidden="true" fill="none" stroke="#142d4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M26 18c-6-6 5-7 0-13m14 9c-6-6 5-7 0-12m14 16c-6-6 5-7 0-13" stroke="var(--accent)"/>
       <ellipse cx="40" cy="39" rx="34" ry="12" fill="#dd8b40"/>
       <path d="M10 42q-3-8 11-17l4-4 5 4q10 4 11 18m-1 0q1-11 11-18l5-4 4 4q14 9 10 17" fill="#fff5d5"/>
@@ -778,6 +801,7 @@
       <path d="M6 39c0 14 68 14 68 0l-3 20c-2 13-60 13-62 0Z" fill="#f5ae52"/>
       <path d="M8 49c5 12 59 12 64 0M24 57l1 9m31-9-1 9" stroke-width="2.2"/>
     </svg>
+    </a>
     <div>
       <h2 id="changelog-title">更新日志</h2>
       <p><time datetime="2026-12-28">[2026/12/28]</time>-我们优化了此版本的使用体验，然后吃了一屉小笼包-</p>

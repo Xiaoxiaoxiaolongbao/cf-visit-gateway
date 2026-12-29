@@ -9,7 +9,7 @@
   })();
 </script>
 <style nonce="{{NONCE}}">
-  /* 首页、档案和论坛共用同一套配色。变量名沿用原有表单与弹窗。 */
+  /* 校园公共页面共用同一套配色。变量名沿用原有表单与弹窗。 */
   :root {
     color-scheme: light;
     --black: #f7faff;
@@ -135,7 +135,7 @@
     letter-spacing: .136em; margin-top: 4px; color: var(--ink); white-space: nowrap;
   }
   .campus-links, .corner { display: flex; align-items: center; }
-  .campus-links { gap: clamp(22px, 2.65vw, 48px); }
+  .campus-links { gap: clamp(18px, 2vw, 38px); white-space: nowrap; }
   .campus-links a {
     position: relative; padding-block: 10px; font-size: clamp(15px, 1.1vw, 17px); font-weight: 700;
     color: var(--ink); transition: color .2s;
@@ -178,8 +178,12 @@
 
   @media (max-width: 1130px) {
     :root { --shell: 91%; }
-    .campus-links { gap: 21px; }
+    .campus-links { gap: 16px; }
     .corner { gap: 8px; }
+  }
+  @media (min-width: 951px) and (max-width: 1050px) {
+    .campus-links a { font-size: 14px; }
+    .campus-links { gap: 12px; }
   }
   @media (max-width: 950px) {
     :root { --header-h: 68px; }
@@ -188,7 +192,7 @@
       display: none; position: absolute; left: 0; right: 0; top: 100%; gap: 0;
       padding: 12px 5% 20px; background: var(--panel); box-shadow: 0 12px 18px -8px var(--panel-shadow);
     }
-    .campus-links.open { display: grid; }
+    .campus-links.open { display: grid; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
     .campus-links a[aria-current]::after { left: 0; width: 30px; }
     .campus-mail { order: -1; }
   }

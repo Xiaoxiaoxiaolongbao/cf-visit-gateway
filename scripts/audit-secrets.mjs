@@ -51,7 +51,7 @@ const SECRET_ENV_NAMES = [
 
 /** 真正会发给浏览器的文件：整份内容都必须干净 */
 const CLIENT_FILES = [
-  "src/page.html", "src/about.html", "src/talk.html", "src/mail.html",
+  "src/page.html", "src/about.html", "src/talk.html", "src/mail.html", "src/canteen.html",
   "src/campus-head.html", "src/campus-nav.html", "src/campus-card.html", "src/campus-loader.html",
 ];
 

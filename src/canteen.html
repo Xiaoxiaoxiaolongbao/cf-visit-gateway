@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>十秒接小笼包 · 江苏省奶蛙中学</title>
+<link rel="icon" href="/favicon.png" sizes="64x64">
+{{CAMPUS_HEAD}}
+<style nonce="{{NONCE}}">
+  main { width: min(1040px, 94%); margin: auto; padding-block: clamp(16px, 4vh, 52px) 18px; }
+  .arcade { --line: #102e50; color: var(--line); font-family: var(--display); user-select: none; }
+  .hud, .hud > div, .switch, .play-btn, .instructions, .instructions > span, .controls, .result-actions {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hud { justify-content: space-between; padding: 0 4px 16px; color: var(--paper); gap: 10px; }
+  .hud > div { gap: 8px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .hud b { font: 900 26px/1 var(--mono); letter-spacing: -.04em; }
+  .hud svg { width: 31px; height: 31px; }
+  .hud .time { min-width: 112px; justify-content: flex-start; }
+  .time.urgent { color: var(--err); }
+  .hud .best { margin-left: auto; margin-right: 14px; }
+  .hud .points { padding-left: 20px; }
+  .switch, .key {
+    padding: 0; height: 42px; width: 42px; border-radius: 50%;
+    border: 1px solid var(--hair-strong); background: var(--panel); color: var(--paper);
+  }
+  .switch:hover, .key:hover { background: var(--hover-fill); }
+  .switch svg { width: 21px; height: 21px; }
+  #sound[aria-pressed="true"] .muted, #sound[aria-pressed="false"] .audible { display: none; }
+  .playfield {
+    border: 3px solid var(--line); border-radius: 26px; box-shadow: 0 6px 0 var(--line);
+    position: relative; overflow: hidden; isolation: isolate; container-type: inline-size;
+    height: clamp(370px, calc(100vh - var(--header-h) - 192px), 605px);
+    height: clamp(370px, calc(100svh - var(--header-h) - 192px), 605px);
+    background: linear-gradient(#60bfff, #bceaff 48%, #fff5d2 85%);
+  }
+  :is([data-theme="noir"],[data-theme="graphite"]) .playfield {
+    background: linear-gradient(#122356, #314b8d 48%, #feab82 95%);
+  }
+  .scene, #field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .scene { min-width: 720px; left: 50%; transform: translateX(-50%); }
+  .scene .night { display: none; }
+  :is([data-theme="noir"],[data-theme="graphite"]) .scene .day { display: none; }
+  :is([data-theme="noir"],[data-theme="graphite"]) .scene .night { display: inline; }
+  :is([data-theme="noir"],[data-theme="graphite"]) .scene .clouds { opacity: .18; }
+  :is([data-theme="noir"],[data-theme="graphite"]) .scene .grounds { filter: brightness(.64) saturate(.8) hue-rotate(22deg); }
+  #field { pointer-events: auto; outline: none; touch-action: pan-y; cursor: ew-resize; }
+  #field.playing { touch-action: none; }
+  #field:focus-visible { box-shadow: inset 0 0 0 5px #ffd44a; border-radius: 22px; }
+  .intro, .cover { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; }
+  .intro { pointer-events: none; padding-bottom: 7%; }
+  .intro p {
+    margin: 0 0 9px; border: 2px solid var(--line); border-radius: 5px; padding: 5px 17px;
+    font-weight: 900; font-size: clamp(13px, 1.65cqw, 18px); letter-spacing: .12em;
+    color: white; background: #da4035; transform: rotate(-3deg); box-shadow: 0 3px 0 var(--line);
+  }
+  .intro h1 {
+    margin: 0 -.36em .36em 0; color: white; font: 1000 clamp(33px, 7.55cqw, 81px)/1.32 var(--display);
+    transform: rotate(-4deg) skewX(-6deg); -webkit-text-stroke: .118em var(--line);
+    paint-order: stroke fill; text-shadow: -.022em .092em 0 var(--line); white-space: nowrap;
+  }
+  .intro h1 span { color: #ffda3d; }
+  .play-btn, #save {
+    border: 2.5px solid var(--line); border-radius: 50px; gap: .5em; color: var(--line);
+    background: #ffda41; font-size: clamp(17px, 2cqw, 21px); font-weight: 900; line-height: 1.3;
+    box-shadow: 0 5px var(--line); padding: .72em 1.7em; pointer-events: auto;
+    transition: transform .15s, background .15s; touch-action: manipulation;
+  }
+  .play-btn svg { width: 1em; height: 1em; }
+  .play-btn:hover { transform: translateY(-2px); background: #ffe879; }
+  .play-btn:active, #save:active { transform: translateY(3px); box-shadow: 0 2px var(--line); }
+  .playfield button:focus-visible { outline: 4px solid #006dd2; outline-offset: 4px; }
+  .cover { background: #08234380; }
+  .cover > .play-btn { margin-bottom: 8px; }
+  .receipt {
+    width: min(90%, 412px); position: relative; color: var(--line); background: #fffbed;
+    padding: clamp(18px, 3vh, 30px) 24px; text-align: center; border-radius: 16px;
+    border: 3px solid var(--line); box-shadow: 0 6px var(--line);
+  }
+  .receipt h2, .receipt p { margin: 0; }
+  .receipt h2 { font-size: 16px; letter-spacing: .12em; }
+  .receipt .score { line-height: 1.1; font-weight: 800; margin-block: 5px 10px; }
+  .score b { font: 900 clamp(42px, 7vh, 66px)/1 var(--mono); color: #105ebd; }
+  #medal { font-size: 21px; font-weight: 900; transform: rotate(-3deg); color: #b42a21; }
+  #breakdown { border-block: 2px dashed #dabd83; margin-block: 13px; padding-block: 9px; font: 600 15px/1.6 var(--mono); }
+  #remark { font-size: 14px; }
+  .result-actions { margin-top: 18px; gap: 12px; }
+  .result-actions button, #save { font-size: 16px; padding: .7em 1.1em; }
+  #save { background: #fff; }
+  #save:hover { background: #eef6ff; }
+  #save-status { font-size: 12px; margin-top: 12px; }
+  .instructions { gap: 22px; color: var(--ink); font-size: 15px; font-weight: 600; padding: 22px 3px 0; }
+  .instructions > span { gap: 7px; }
+  .instructions b { color: var(--paper); font: 800 17px var(--mono); }
+  .instructions canvas { width: 31px; height: 31px; }
+  .controls { gap: 10px; margin-left: auto; }
+  .key { font-weight: 900; font-size: 21px; height: 38px; width: 54px; border-radius: 10px; touch-action: none; }
+  .key:active { background: #ffd44a; color: var(--navy); }
+  .touch { display: none; }
+  @media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
+  @media (max-width: 780px) {
+    main { width: calc(100% - 26px); padding-top: 16px; }
+    .hud { padding: 0 0 12px; gap: 8px; }
+    .hud > div { font-size: 13px; gap: 4px; }
+    .hud .time { min-width: 0; }
+    .hud .points { padding: 0; }
+    .hud b { font-size: 21px; }
+    .hud svg { width: 24px; height: 24px; }
+    .hud .best { margin: 0; }
+    .switch { width: 36px; height: 36px; }
+    .switch svg { width: 18px; height: 18px; }
+    .instructions { gap: 16px; padding-top: 18px; font-size: 13px; }
+    .instructions > span { gap: 4px; }
+    .key { width: 46px; height: 40px; }
+    .controls { gap: 7px; }
+    .intro { padding-bottom: 1%; }
+    .intro h1 { font-size: 8cqw; }
+    .playfield { border-radius: 20px; }
+  }
+  @media (max-width: 600px) {
+    .scene { min-width: 980px; }
+    .playfield { height: clamp(346px, calc(100svh - var(--header-h) - 179px), 660px); }
+    .intro { padding: 0 0 2%; }
+    .intro h1 { margin-block: 4px 21px; font-size: min(12.5cqw, 9.5vh); }
+    .intro p { font-size: 12px; }
+    .instructions { flex-wrap: wrap; gap: 6px 26px; }
+    .controls { width: 100%; justify-content: space-between; }
+    .controls .key { width: 22%; min-height: 44px; }
+    .controls .mouse { font-size: 12px; }
+    .instructions canvas { width: 27px; height: 27px; }
+    .hud .points svg { display: none; }
+    .hud .best .full { display: none; }
+    .receipt { padding: 16px 12px 19px; }
+    .result-actions { gap: 8px; }
+    .result-actions button, #save { padding: .7em .9em; font-size: 14px; }
+  }
+  @media (max-width: 360px) {
+    .hud > div { font-size: 12px; }
+    .hud b { font-size: 18px; }
+    .hud svg { width: 20px; }
+    .switch { width: 32px; height: 34px; }
+    .instructions { gap: 4px 14px; }
+    .result-actions button, #save { font-size: 13px; }
+  }
+  @media (max-height: 690px) {
+    .intro { padding: 0 0 4%; }
+    .intro h1 { font-size: min(9.6cqw, 8.6vh); margin-block: 3px 12px; }
+    .intro p { font-size: 12px; }
+    #start { font-size: 16px; }
+  }
+  @media (max-height: 550px) and (orientation: landscape) {
+    .campus-header { position: relative; }
+    main { padding-block: 8px; }
+    .hud { padding-bottom: 7px; }
+    .playfield { height: max(260px, calc(100svh - 64px)); }
+    .intro { padding: 0 0 3vh; }
+    .intro h1 { font-size: min(7.5cqw, 14vh); margin-block: 0 12px; }
+    .intro p { display: none; }
+    .receipt { padding: 8px 18px 14px; }
+    .score b { font-size: 33px; }
+    .receipt .score { margin: 0; }
+    #breakdown { padding-block: 3px; margin-block: 5px; }
+    .result-actions { margin-top: 7px; }
+    .result-actions button, #save { font-size: 14px; padding: .55em 1em; }
+    #save-status { margin-top: 6px; }
+    .instructions { padding-top: 12px; }
+  }
+</style>
+</head>
+<body>
+{{CAMPUS_NAV}}
+<main>
+  <div class="arcade">
+    <div class="hud">
+      <div class="time">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="#fff9ed" stroke="#122c4f" stroke-width="2.2" stroke-linecap="round">
+          <path d="M16 3v4m-4-5h8m4 6 3-3"/><circle cx="16" cy="18" r="12" fill="#ff715a"/>
+          <circle cx="16" cy="18" r="9" stroke="none"/><path d="M16 12v6l4 2"/>
+        </svg>
+        <b id="seconds">10.0</b> 秒
+      </div>
+      <div class="points">
+        <svg viewBox="0 0 32 32" aria-hidden="true" stroke="#122c4f" stroke-width="2.2" stroke-linejoin="round" fill="#ffd441">
+          <path d="m16 2 4.5 9 10 1.5-7.2 7 1.8 10L16 25l-9.1 4.5 1.8-10-7.2-7 10-1.5Z"/>
+        </svg>
+        <b id="points">0</b> 分
+      </div>
+      <div class="best" aria-label="本机最高分">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="#ffcf43" stroke="#122c4f" stroke-width="2.2" stroke-linejoin="round">
+          <path d="M7 7H2q0 10 8 10m15-10h5q0 10-8 10M14 18v7l-6 1v3h16v-3l-6-1v-7"/><path d="M7 4h18c0 10-3 16-9 16S7 14 7 4Z"/>
+          <path fill="#fff" stroke="none" d="m15 7-4 5 4 3Z"/>
+        </svg>
+        <span class="full">本机</span>最高 <b id="best">0</b>
+      </div>
+      <div>
+        <button type="button" class="switch" id="sound" aria-pressed="false" title="音效" aria-label="音效">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4 5 9H2v6h3l6 5Z"/>
+            <path class="muted" d="m16 9 6 6m0-6-6 6"/><path class="audible" d="M15 8q4 4 0 8m4-12q7 8 0 16"/>
+          </svg>
+        </button>
+        <button type="button" class="switch" id="pause" aria-label="暂停挑战" title="暂停（空格）" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="playfield">
+
+      <svg class="scene" aria-hidden="true" viewBox="0 0 1000 560" preserveAspectRatio="none">
+        <defs>
+          <path id="cloud" fill="#fff" d="M0 0q-4-25 23-24c4-39 63-48 75-7q32-6 36 14Q159-18 162 0Z"/>
+          <g id="wing" stroke="#537dac" stroke-width="3" stroke-linejoin="round">
+            <path d="M0 0h236v99H0Z" fill="#fff1cf"/>
+            <path d="M-10 0 14-26h208l22 26Z" fill="#f68260"/>
+            <path d="M6 20h220v20H6Zm0 45h220v20H6Z" fill="#83c2e3"/>
+            <path d="M33 20v20m32 0V20m32 0v20m32 0V20m32 0v20m32 0V20M33 65v20m32 0V65m32 0v20m32 0V65m32 0v20m32 0V65"/>
+            <path d="M0 51h236" stroke="#e3ae70" stroke-width="6"/>
+          </g>
+          <g id="tree" stroke="#31858c" stroke-width="3.5" stroke-linecap="round">
+            <path d="M-3-25c-66-3-31-105 3-105s67 105-3 105" fill="#61c99b"/>
+            <path d="M-24-89q4-13 15-21" stroke="#b4ee99" stroke-width="8"/>
+            <path d="M0 0v-79m0 33 17-18m-17 5-14-16" fill="none"/>
+          </g>
+          <path id="glint" fill="#fff6af" d="M0-9Q0-1 8 0 0 1 0 9 0 1-8 0 0-1 0-9"/>
+        </defs>
+        <g class="day sun-moon" fill="#fffbb0">
+          <circle cx="720" cy="114" r="51" opacity=".26"/><circle cx="720" cy="114" r="39"/>
+        </g>
+        <g class="night">
+          <path class="sun-moon" d="M725 74a40 40 0 1 0 38 53q-51 9-38-53" fill="#fff6bd"/>
+          <use href="#glint" x="60" y="222"/><use href="#glint" x="283" y="93"/>
+          <use href="#glint" x="398" y="176"/><use href="#glint" x="843" y="140"/>
+          <use href="#glint" x="613" y="130"/><use href="#glint" x="482" y="80"/>
+          <use href="#glint" x="920" y="248"/><use href="#glint" x="632" y="229"/>
+        </g>
+        <g class="clouds" opacity=".89">
+          <use href="#cloud" transform="translate(-44 158) scale(1.35)"/>
+          <use href="#cloud" transform="translate(215 168) scale(.76)"/>
+          <use href="#cloud" transform="translate(610 171) scale(.95)"/>
+          <use href="#cloud" transform="translate(843 235) scale(1.5)"/>
+          <use href="#cloud" transform="translate(30 330) scale(1.7)"/>
+          <use href="#cloud" transform="translate(561 336) scale(1.95)"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round">
+          <path d="M-8 217Q191 229 166 104q-21-45-53 1c-22 52 76 66 128 5" stroke-dasharray="6 9"/>
+          <path d="m232 102 54-25-24 42-13-13-10 6Z" stroke="#4379a7" fill="white" stroke-linejoin="round"/>
+          <path d="m239 112 47-35-37 29" stroke="#4379a7"/>
+        </g>
+        <g class="grounds">
+          <path fill="#93d6cc" d="M0 330q70-23 132 41 95-78 183 12 105-72 180 17 120-100 253-19 64-48 141-2 50-47 111-56v180H0Z"/>
+          <path fill="#61b8aa" d="M0 395q56-45 141 21 48-28 101 13 66-51 126-13 89-39 159 17 70-53 163-10 80-50 157 0 75-64 153-30v117H0Z"/>
+          <g opacity=".9">
+            <use href="#wing" x="231" y="387"/><use href="#wing" x="533" y="387"/>
+            <g stroke="#537dac" stroke-width="3" stroke-linejoin="round">
+              <g id="flag" visibility="hidden"><path d="M500 312v-65" fill="none"/><path d="M500 247q24 12 50 3l-12 12 12 9q-26 9-50-3Z" fill="#fa674f"/></g>
+              <path d="M446 343h108v141H446Z" fill="#ffe2aa"/><path d="m432 345 68-53 68 53Z" fill="#fa765a"/>
+              <g id="clock"><circle cx="500" cy="376" r="23" fill="#fff"/><path d="M500 359v17l-12 5" fill="none"/></g>
+              <path d="M479 485v-52a21 21 0 0 1 42 0v52" fill="#80b6db"/>
+            </g>
+          </g>
+          <use href="#tree" transform="translate(215 483) scale(.83)"/><use href="#tree" transform="translate(808 484) scale(1.17)"/>
+          <use href="#tree" transform="translate(28 490) scale(1.45)"/><use href="#tree" transform="translate(938 491) scale(1.27)"/>
+          <path fill="#90d974" stroke="#55aa82" stroke-width="3" d="M0 450q34-27 78 0 47-68 116 0 48-37 79 9 45-24 78 7 40-41 89 5l130 1q23-32 61-17 39-42 78-2 57-60 101-7 44-39 72 0 67-50 118-15v129H0Z"/>
+          <path fill="#fff0ce" d="M0 490q494-63 1000 0v70H0Z"/>
+          <path fill="#fa9774" d="M0 499q494-63 1000 0v61H0Z"/>
+          <path fill="none" stroke="#ffddbd" stroke-width="3" d="M0 516q494-63 1000 0M0 534q494-63 1000 0"/>
+        </g>
+      </svg>
+      <canvas id="field" tabindex="0" aria-label="移动蒸笼接住小笼包，按空格暂停或继续" aria-describedby="rules"></canvas>
+      <div class="intro" id="intro">
+        <p>课间十秒挑战</p>
+        <h1>接住<span>小笼包</span>！</h1>
+        <button type="button" id="start" class="play-btn">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2q0-2 2-1l13 8q2 1 0 2L6 19q-2 1-2-1Z"/></svg>
+          开始挑战
+        </button>
+      </div>
+      <div class="cover" id="paused" hidden>
+        <button class="play-btn" id="resume" type="button">接着玩</button>
+      </div>
+      <div class="cover" id="result" hidden>
+        <section class="receipt" aria-live="polite">
+          <h2>奶蛙中学 · 食堂小票</h2>
+          <p class="score"><b id="final"></b> 分</p>
+          <p id="medal"></p>
+          <p id="breakdown"></p>
+          <p id="remark"></p>
+          <div class="result-actions">
+            <button type="button" class="play-btn" id="restart">再来一局</button>
+            <button type="button" id="save">保存小票</button>
+          </div>
+          <p role="status" id="save-status" hidden>小票打印机卡纸了，请重试。</p>
+        </section>
+      </div>
+    </div>
+    <div class="instructions" id="rules">
+      <span><canvas aria-hidden="true" id="regular" width="96" height="96"></canvas>原味包 <b>+1</b></span>
+      <span><canvas aria-hidden="true" id="gold" width="96" height="96"></canvas>黄金包 <b>+3</b></span>
+      <div class="controls">
+        <button type="button" class="key" id="left" aria-label="向左移动蒸笼">←</button>
+        <span class="mouse">鼠标或方向键移动蒸笼</span>
+        <span class="touch">左右拖动蒸笼</span>
+        <button type="button" class="key" id="right" aria-label="向右移动蒸笼">→</button>
+      </div>
+    </div>
+    <noscript>开启 JavaScript 后就可以接小笼包啦。</noscript>
+  </div>
+</main>
+<script nonce="{{NONCE}}">
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const field = $("field");
+  const ctx = field.getContext("2d");
+  const ink = "#102e50";
+  const font = getComputedStyle(field).getPropertyValue("--display");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  // 以包子半径 44 为基准。图例、游戏和纪念小票共用同一组画笔。
+  function path(c, d, color, stroke = "", width = 3) {
+    const shape = new Path2D(d);
+    if (color) { c.fillStyle = color; c.fill(shape); }
+    if (stroke) { c.lineWidth = width; c.strokeStyle = stroke; c.stroke(shape); }
+  }
+
+  function oval(c, x, y, rx, ry, color, stroke = "", width = 3) {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.fillStyle = color;
+    c.fill();
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
+  }
+
+  function spark(c, x, y, size) {
+    c.save();
+    c.translate(x, y);
+    c.scale(size / 12, size / 12);
+    path(c, "M0 -14 Q2 -2 11 0 Q2 2 0 14 Q-2 2 -11 0 Q-2 -2 0 -14Z", "#ffea58", ink, 2.4);
+    c.restore();
+  }
+
+  function bun(c, x, y, radius, gold, angle = 0, wave = false) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(radius / 44, radius / 44);
+    c.lineCap = c.lineJoin = "round";
+    const dough = gold ? "#ffda38" : "#fffae9";
+    const crease = gold ? "#e88c0f" : "#edbe88";
+    if (wave) {
+      path(c, "M-33 14Q-62 9 -55 -4Q-50 -10 -46 -1L-32 4M33 14Q62 9 55 -4Q50 -10 46 -1L32 4", dough, ink);
+      path(c, "M-24 30q-7 18 4 15l9-12M22 29q17 11 10 15q-8 3-18-11", dough, ink);
+    }
+    const outline = "M-12-28Q-24-40-10-37Q-3-45 6-38Q24-41 13-28C27-24 43-9 42 10Q41 36 0 36Q-41 36-42 10C-43-10-27-23-12-28Z";
+    path(c, outline, dough);
+    path(c, "M-41 10Q-33 28 1 26Q38 24 36-9Q44 5 41 17Q32 37 0 36Q-39 34-41 10", gold ? "#ffa221" : "#ffdaab");
+    path(c, "M-9-29Q-25-19-27-8M-4-27Q-11-20-11-15M5-27Q11-22 12-15M9-29Q24-20 26-10M-10-29Q0-24 10-29", "", crease, 3.2);
+    path(c, "M-33 2q-1 4 0 6", "", "#fff", 4);
+    path(c, outline, "", ink, 3.6);
+    oval(c, -24, 13, 6.2, 3.7, "#ff8b78");
+    oval(c, 24, 13, 6.2, 3.7, "#ff8b78");
+    oval(c, -15, 5, 3.6, 5.3, ink);
+    if (gold) path(c, "M19 1l-7 5 8 2", "", ink, 3.8);
+    else oval(c, 15, 5, 3.6, 5.3, ink);
+    path(c, "M-6 9Q0 12 6 9Q5 23 0 21Q-5 21-6 9Z", "#ff6e62", ink, 2.6);
+    if (gold) spark(c, 30, -23, 11);
+    c.restore();
+  }
+  bun($("regular").getContext("2d"), 48, 48, 45, false);
+  bun($("gold").getContext("2d"), 48, 48, 45, true);
+
+  let w, h, scale, wood, rim, half, radius;
+  let basket = .5;
+  const backdrop = document.createElement("canvas");
+
+  function paintShop() {
+    backdrop.width = field.width;
+    backdrop.height = field.height;
+    const c = backdrop.getContext("2d");
+    c.scale(scale, scale);
+    c.lineJoin = "round";
+    const n = Math.round(w / clamp(h * .12, 46, 74)) | 1;
+    const step = w / n;
+    const lip = Math.min(step * .46, h * .058);
+    c.fillStyle = "#58372242";
+    c.fillRect(0, 0, w, lip * 1.7);
+    for (let i = 0; i < n; i++) {
+      c.save();
+      c.translate(step * i, 0);
+      c.scale(step / 60, lip / 30);
+      path(c, "M0-3H60V30Q60 54 30 54Q0 54 0 30Z", i % 2 ? "#fff4d1" : "#ff6955", ink, 2.2);
+      path(c, "M0 30H60Q60 54 30 54Q0 54 0 30", i % 2 ? "#ffdfab" : "#e44736", ink, 2.2);
+      path(c, "M8-2V20", "", "#ffffff52", 5);
+      c.restore();
+    }
+    c.translate(0, h - wood);
+    c.fillStyle = "#ffcc77";
+    c.fillRect(0, 0, w, wood);
+    c.fillStyle = "#ed9252";
+    c.fillRect(0, wood * .57, w, wood);
+    c.fillStyle = "#ffe399";
+    c.fillRect(0, 2, w, 5);
+    c.fillStyle = ink;
+    c.fillRect(0, 0, w, 3);
+    c.fillRect(0, wood * .57, w, 2);
+    for (let x = -60; x < w + 120; x += 145) {
+      c.save();
+      c.translate(x, 0);
+      path(c, "M0 0l-12 22v36M14 12h43m4 0h5M43 31h68", "", "#ad562991", 2);
+      c.restore();
+    }
+  }
+
+  function paintBasket(x, bounce) {
+    const c = ctx;
+    const unit = half / 80;
+    oval(c, x, h - wood * .73, half * 1.12, 9 * unit, "#76391d60");
+    c.save();
+    c.translate(x, rim + 52 * unit);
+    c.scale(unit * (1 + bounce * .05), unit * (1 - bounce * .14));
+    c.translate(0, -52);
+    c.lineJoin = "round";
+    path(c, "M-77 0V39Q-77 52 0 52T77 39V0Z", "#ef9d42", ink, 3.5);
+    path(c, "M-75 6v28q75 22 150 0V6Z", "#ffd274");
+    path(c, "M-70 4V39l15 5V8M55 6v38l15-4V5", "#dd8131");
+    path(c, "M-76 29Q0 51 76 29", "", "#b97033", 2);
+    path(c, "M-45 9v31M45 9v31", "", "#b97033", 3);
+    oval(c, 0, 0, 79, 16, "#ffdf8a", ink, 3.5);
+    oval(c, 0, -1, 69, 9, "#b56433", "#84421d", 2);
+    path(c, "M-46 10Q0 18 46 10", "", "#fff1b6", 3);
+    path(c, "M-22 16h44v31h-44Z", "#df4837", ink, 2.8);
+    c.fillStyle = "#fffbde";
+    c.textAlign = "center";
+    c.font = "900 24px " + font;
+    c.fillText("蛙", 0, 40);
+    c.restore();
+  }
+
+  function paintIntro(t) {
+    const small = innerWidth <= 600 && h >= 340;
+    const size = Math.min(w * (small ? .087 : .073), h * (small ? .116 : .15));
+    const bob = reduced.matches ? 0 : 6 * Math.sin(t * 2.6);
+    for (const dir of [-1, 1]) {
+      const x = w * (.5 + dir * .35);
+      const y = h * (small ? .258 : .44) + dir * bob;
+      bun(ctx, x, y, size, dir > 0, .24 * dir, true);
+      spark(ctx, x + dir * size * .86, y - size * 1.35, size * .19);
+      spark(ctx, x - dir * size * 1.08, y + size * 1.02, size * .14);
+    }
+  }
+
+  // 先排好到达笼口的时间和落点。慢帧跨过落点时仍只判定一次。
+  const duration = 10;
+  const bestKey = "naiwa-canteen-best-v1";
+  let mode = "intro", elapsed = 0, last = 0, frame = 0;
+  let drops = [], popped = [], regular = 0, gold = 0, best = 0;
+  const score = () => regular + 3 * gold;
+  try {
+    const saved = Number(localStorage.getItem(bestKey));
+    if (Number.isInteger(saved) && saved >= 0 && saved <= 22) best = saved;
+  } catch {}
+  $("best").textContent = best;
+
+  function makeDrops() {
+    let x = .5;
+    return Array.from({ length: 16 }, (_, i) => {
+      const low = Math.max(.09, x - .36), high = Math.min(.91, x + .36);
+      if (i) x = low + Math.random() * (high - low);
+      return { x, gold: i % 5 === 4, arrival: 1.3 + i * .55, travel: 1.3 - i * .023 };
+    });
+  }
+
+  let audio;
+  function pop(golden) {
+    if ($("sound").getAttribute("aria-pressed") !== "true" || !audio) return;
+    const osc = audio.createOscillator(), vol = audio.createGain(), now = audio.currentTime;
+    osc.frequency.setValueAtTime(golden ? 620 : 320, now);
+    osc.frequency.exponentialRampToValueAtTime(golden ? 1460 : 870, now + .085);
+    vol.gain.setValueAtTime(.075, now);
+    vol.gain.exponentialRampToValueAtTime(.0001, now + .12);
+    osc.connect(vol).connect(audio.destination);
+    osc.start(now);
+    osc.stop(now + .13);
+  }
+
+  if (!window.AudioContext) $("sound").hidden = true;
+  $("sound").addEventListener("click", async () => {
+    const active = $("sound").getAttribute("aria-pressed") === "true";
+    $("sound").setAttribute("aria-pressed", String(!active));
+    if (!active) {
+      try {
+        audio ||= new AudioContext();
+        await audio.resume();
+        pop(false);
+      } catch { $("sound").hidden = true; }
+    }
+    if (mode === "playing") field.focus({ preventScroll: true });
+  });
+
+  function advance(dt) {
+    elapsed = Math.min(duration, elapsed + dt);
+    $("seconds").textContent = (Math.ceil((duration - elapsed) * 10) / 10).toFixed(1);
+    $("seconds").parentElement.classList.toggle("urgent", elapsed >= 7);
+    for (const item of drops) {
+      if (item.checked || elapsed < item.arrival) continue;
+      item.checked = true;
+      if (Math.abs(item.x - basket) * w > half * .94) continue;
+      item.caught = true;
+      if (item.gold) gold++;
+      else regular++;
+      $("points").textContent = score();
+      popped.push(item);
+      pop(item.gold);
+    }
+    popped = popped.filter(item => elapsed - item.arrival < .48);
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(backdrop, 0, 0, w, h);
+    if (mode === "intro") paintIntro(t);
+    let bounce = 0;
+    for (const item of drops) {
+      const p = 1 + (elapsed - item.arrival) / item.travel;
+      if (item.caught || p < 0 || p > 1.5) continue;
+      const r = radius * (item.gold ? 1.12 : 1);
+      const x = w * item.x;
+      const y = (rim - r * .54) * (.46 * p + .54 * p * p);
+      if (item.gold) {
+        oval(ctx, x, y, r * 1.28, r * 1.28, "#fff33d61");
+        spark(ctx, x - r, y + r * .57, r * .34);
+      }
+      bun(ctx, x, y, r, item.gold, reduced.matches ? 0 : .25 * Math.sin(p * 5 + x));
+    }
+    for (const item of popped) {
+      const p = (elapsed - item.arrival) / .48;
+      const x = w * item.x, y = rim - radius * (1.5 + (reduced.matches ? 0 : 2.8 * p));
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (1 - p) * 3);
+      ctx.textAlign = "center";
+      ctx.font = "900 " + Math.round(radius * 1.36) + "px " + font;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 5;
+      ctx.fillStyle = item.gold ? "#ffe237" : "white";
+      ctx.strokeText(item.gold ? "+3" : "+1", x, y);
+      ctx.fillText(item.gold ? "+3" : "+1", x, y);
+      if (!reduced.matches) {
+        bounce = Math.max(0, Math.sin(p * Math.PI * 2)) * (1 - p);
+        for (const d of [-1, 1]) spark(ctx, x + d * radius * (1 + p), y, radius * .33);
+      }
+      ctx.restore();
+    }
+    paintBasket(w * basket, bounce);
+  }
+
+  const held = new Set();
+  let dragging = null;
+  function move(to) {
+    basket = clamp(to, (half + 2) / w, 1 - (half + 2) / w);
+  }
+  function resetInput() { held.clear(); dragging = null; }
+  function tick(now) {
+    frame = 0;
+    const dt = Math.max(0, (now - last) / 1000);
+    if (mode === "intro" && dt < .032 && !held.size && !reduced.matches) {
+      queueFrame();
+      return;
+    }
+    last = now;
+    const dir = Number(held.has(1)) - Number(held.has(-1));
+    if (dir) move(basket + dir * Math.min(.1, dt) * 1.12);
+    if (mode === "playing") advance(dt);
+    draw(now / 1000);
+    if (mode === "playing" && elapsed >= duration) finish();
+    if (mode === "playing" || (mode === "intro" && (!reduced.matches || held.size))) queueFrame();
+  }
+  function queueFrame() {
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+  function resize() {
+    w = field.clientWidth;
+    h = field.clientHeight;
+    if (!w || !h) return;
+    scale = Math.min(2, devicePixelRatio || 1);
+    // 背景随窗口铺满，太阳、月亮和钟面保持正圆。
+    const sceneWidth = document.querySelector(".scene").clientWidth;
+    const aspect = (h / 560) / (sceneWidth / 1000);
+    const skyX = innerWidth <= 600 ? 500 + 148 * w / sceneWidth : 720;
+    for (const body of document.querySelectorAll(".sun-moon")) {
+      body.setAttribute("transform", "translate(" + skyX + " 0) scale(" + aspect + " 1) translate(-720 0)");
+    }
+    $("clock").setAttribute("transform", "translate(500 0) scale(" + aspect + " 1) translate(-500 0)");
+    field.width = Math.round(w * scale);
+    field.height = Math.round(h * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    wood = clamp(h * .085, 26, 48);
+    half = clamp(w * .092, Math.min(50, w * .16), Math.min(90, h * .21));
+    rim = h - wood * .73 - half * .65;
+    radius = clamp(half * .39, 18, 31);
+    move(basket);
+    paintShop();
+    draw(performance.now() / 1000);
+  }
+
+  function play() {
+    if (mode !== "paused") {
+      elapsed = regular = gold = 0;
+      $("points").textContent = "0";
+      $("seconds").textContent = "10.0";
+      $("seconds").parentElement.classList.remove("urgent");
+      $("intro").hidden = $("result").hidden = $("save-status").hidden = true;
+      $("flag").removeAttribute("visibility");
+      drops = makeDrops();
+      popped = [];
+      basket = .5;
+    }
+    resetInput();
+    $("paused").hidden = true;
+    $("pause").hidden = false;
+    mode = "playing";
+    field.classList.add("playing");
+    field.focus({ preventScroll: true });
+    if (innerHeight < 551 && innerWidth > innerHeight) {
+      window.scrollTo({ top: document.querySelector("main").offsetTop, behavior: "instant" });
+    }
+    last = performance.now();
+    queueFrame();
+  }
+
+  function pause() {
+    resetInput();
+    if (mode !== "playing") return;
+    mode = "paused";
+    field.classList.remove("playing");
+    $("pause").hidden = true;
+    $("paused").hidden = false;
+    $("resume").focus({ preventScroll: true });
+  }
+  $("start").onclick = $("restart").onclick = $("resume").onclick = play;
+  $("pause").onclick = pause;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  window.addEventListener("blur", pause);
+  window.addEventListener("pagehide", pause);
+  const canMove = () => mode === "intro" || mode === "playing";
+  function steer(event) {
+    if (!canMove() || (event.pointerType !== "mouse" && dragging !== event.pointerId)) return;
+    const rect = field.getBoundingClientRect();
+    move((event.clientX - rect.left) / rect.width);
+    if (mode === "intro") queueFrame();
+  }
+  field.addEventListener("pointerdown", event => {
+    if (!canMove() || !event.isPrimary) return;
+    dragging = event.pointerId;
+    field.setPointerCapture(dragging);
+    steer(event);
+  });
+  field.addEventListener("pointermove", steer);
+  field.addEventListener("lostpointercapture", () => { dragging = null; });
+
+  function push(dir) {
+    if (!canMove()) return;
+    if (!held.has(dir)) move(basket + dir * .044);
+    held.add(dir);
+    queueFrame();
+  }
+  for (const dir of [-1, 1]) {
+    const btn = $(dir === -1 ? "left" : "right");
+    btn.addEventListener("pointerdown", event => {
+      btn.setPointerCapture(event.pointerId);
+      push(dir);
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      btn.addEventListener(type, () => held.delete(dir));
+    }
+    btn.addEventListener("click", event => {
+      if (!event.detail) { push(dir); held.delete(dir); }
+    });
+  }
+  const directions = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    if (event.code === "Escape" || (event.code === "Space" && event.target === field)) {
+      if (!event.repeat && mode === "playing") { event.preventDefault(); pause(); }
+    } else if (directions[event.code] && (mode === "playing" || event.target === field)) {
+      event.preventDefault();
+      push(directions[event.code]);
+    }
+  });
+  document.addEventListener("keyup", event => held.delete(directions[event.code]));
+
+  function award(points) {
+    if (points === 22) return ["包揽全场", "一个没漏！食堂阿姨申请调阅回放。"];
+    if (points >= 16) return ["食堂接班人", "明天早上六点，来窗口接班。"];
+    if (points >= 10) return ["蒸笼特长生", "体育老师说，这也算接力。"];
+    if (points >= 5) return ["课间干饭王", "上课铃响了，最后一个揣兜里。"];
+    if (points > 0) return ["小笼包观察员", "接住的归你，没接住的归校长。"];
+    return ["空气美食家", "蒸汽管饱，今天这顿算我的。"];
+  }
+  let ticketDate;
+  function finish() {
+    mode = "finished";
+    field.classList.remove("playing");
+    resetInput();
+    ticketDate = new Date();
+    if (score() > best) {
+      best = score();
+      $("best").textContent = best;
+      try { localStorage.setItem(bestKey, String(best)); } catch {}
+    }
+    $("pause").hidden = true;
+    $("result").hidden = false;
+    $("final").textContent = score();
+    [$("medal").textContent, $("remark").textContent] = award(score());
+    $("breakdown").textContent = "原味包 × " + regular + "　黄金包 × " + gold;
+    $("restart").focus({ preventScroll: true });
+  }
+
+  function printTicket() {
+    const paper = document.createElement("canvas");
+    paper.width = 840;
+    paper.height = 1120;
+    const c = paper.getContext("2d");
+    c.fillStyle = "#c6e9ff";
+    c.fillRect(0, 0, 840, 1120);
+    c.strokeStyle = "#a0d7ff";
+    c.lineWidth = 2;
+    for (let i = 0; i < 1120; i += 40) {
+      c.beginPath();
+      c.moveTo(0, i); c.lineTo(840, i);
+      c.moveTo(i, 0); c.lineTo(i, 1120);
+      c.stroke();
+    }
+    c.fillStyle = ink;
+    c.fillRect(78, 78, 704, 998);
+    c.fillStyle = "#fffbed";
+    c.fillRect(64, 60, 704, 998);
+    c.strokeStyle = ink;
+    c.lineWidth = 4;
+    c.strokeRect(64, 60, 704, 998);
+    for (let i = 0; i < 17; i++) {
+      oval(c, 96 + i * 40, 91, 8, 8, "#98bbce");
+      oval(c, 96 + i * 40, 1028, 8, 8, "#98bbce");
+    }
+    function label(text, x, y, size, color = ink, align = "center") {
+      c.fillStyle = color;
+      c.font = "900 " + size + "px " + font;
+      c.textAlign = align;
+      c.fillText(text, x, y, 610);
+    }
+    c.setLineDash([12, 10]);
+    for (const y of [265, 544, 786]) {
+      c.beginPath();
+      c.moveTo(106, y); c.lineTo(726, y); c.stroke();
+    }
+    c.setLineDash([]);
+    label("江苏省奶蛙中学", 416, 179, 54);
+    label("食 堂 小 票   /   课 间 十 秒 挑 战", 416, 228, 25);
+    bun(c, 245, 408, 97, true, -.18, true);
+    spark(c, 122, 303, 22);
+    spark(c, 353, 502, 14);
+    label(score(), 520, 465, 164, "#105ebd");
+    label("分", 661, 461, 45);
+    for (const [index, count] of [regular, gold].entries()) {
+      const y = 618 + index * 96;
+      bun(c, 163, y, 36, index === 1);
+      label(index ? "黄金包" : "原味包", 225, y + 13, 35, ink, "left");
+      label("× " + count, 446, y + 13, 34, ink, "left");
+      label("+" + count * (index ? 3 : 1), 690, y + 13, 39, ink, "right");
+    }
+    c.save();
+    c.translate(416, 854);
+    c.rotate(-.054);
+    c.strokeStyle = "#cb4033";
+    c.lineWidth = 6;
+    c.strokeRect(-175, -40, 350, 80);
+    label($("medal").textContent, 0, 17, 46, "#cb4033");
+    c.restore();
+    label($("remark").textContent, 416, 953, 30);
+    label(ticketDate.toLocaleDateString("zh-CN") + "    ·    仅作纪念，不能抵饭钱", 416, 996, 22, "#546c84");
+    return paper;
+  }
+  $("save").onclick = () => {
+    const status = $("save-status");
+    status.hidden = true;
+    try {
+      printTicket().toBlob(blob => {
+        if (!blob) { status.hidden = false; return; }
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "奶蛙中学-食堂小票.png";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }, "image/png");
+    } catch { status.hidden = false; }
+  };
+
+  new ResizeObserver(resize).observe(field);
+  reduced.addEventListener("change", () => { if (mode === "intro") queueFrame(); });
+  resize();
+  queueFrame();
+})();
+</script>
+</body>
+</html>

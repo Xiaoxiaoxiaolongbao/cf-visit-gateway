@@ -712,7 +712,7 @@ test("校园插画：昼夜两幅图均从同域加载并保留原始字节", as
 
 test("校园导航、纪念卡与原有互动入口同在，公共页的内联代码都带本次 nonce", async () => {
   const env = makeEnv({ COUNTER: mockDO() });
-  for (const path of ["/", "/index.html", "/about", "/talk"]) {
+  for (const path of ["/", "/index.html", "/about", "/talk", "/canteen"]) {
     const { res } = await hit(env, path);
     const html = await res.text();
     assert.equal(res.status, 200);
@@ -721,7 +721,7 @@ test("校园导航、纪念卡与原有互动入口同在，公共页的内联�
     for (const [tag] of html.matchAll(/<(?:script|style)\b[^>]*>/g)) {
       assert.ok(tag.includes(`nonce="${nonce}"`), `${path} 的 ${tag} 应使用 CSP nonce`);
     }
-    for (const href of ["/", "/about", "/#wall", "/#gallery", "/talk", "mailto:deepseekv5flash@gmail.com"]) {
+    for (const href of ["/", "/about", "/#wall", "/#gallery", "/talk", "/canteen", "mailto:deepseekv5flash@gmail.com"]) {
       assert.ok(html.includes(`href="${href}"`), href);
     }
     assert.equal([...html.matchAll(/aria-current="page"/g)].length, 1);
@@ -739,6 +739,21 @@ test("校园导航、纪念卡与原有互动入口同在，公共页的内联�
       }
     }
   }
+});
+
+test("课间挑战从首页进入，游戏和食堂小票只在独立页面加载", async () => {
+  const env = makeEnv({ COUNTER: mockDO() });
+  const { html: home } = await openSite(env);
+  assert.equal(home.split('href="/canteen"').length - 1, 3);
+  assert.doesNotMatch(home, /naiwa-canteen-best|id="field"/);
+  const { res } = await hit(env, "/canteen");
+  assert.match(res.headers.get("content-security-policy"), /default-src 'none'/);
+  const html = await res.text();
+  assert.match(html, /href="\/canteen" aria-current="page"/);
+  for (const id of ["field", "start", "pause", "resume", "left", "right", "best", "result", "save", "restart"]) {
+    assert.equal(html.split(`id="${id}"`).length - 1, 1, id);
+  }
+  assert.doesNotMatch(html, /<script[^>]*\bsrc=|\bfetch\(|\bXMLHttpRequest\b/);
 });
 
 test("慢网提示内联在首页，保留快速加载、无脚本和减少动效的处理", async () => {
